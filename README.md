@@ -2,7 +2,7 @@
 
 LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and reads the result aloud. It implements the five cross-lingual text simplification (CLTS) strategies from my MSc thesis. Every output is validated before it can be spoken.
 
-> Status: Day 2 of 5. Text and voice input, both UI modes, validation, the speech gate, Hebrew speech preparation and TTS work. DictaBERT morphology (Day 3), ivrit.ai ASR (Day 4) and the evaluation (Day 5) are next.
+> Status: Day 3 of 5. Text and voice input, both UI modes, validation, the speech gate, Hebrew speech preparation, DictaBERT morphology and TTS work. ivrit.ai ASR (Day 4) and the evaluation (Day 5) are next.
 
 ## Two ways to use it
 
@@ -12,7 +12,7 @@ LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and 
 ## Quick start
 
 ```bash
-uv sync
+uv sync --extra morph         # without --extra morph: no DictaBERT, rule-based Hebrew only
 cp .env.example .env          # add OPENAI_API_KEY (and optionally ELEVENLABS_API_KEY)
 uv run linguasimple ui        # Gradio app on http://127.0.0.1:7860
 uv run linguasimple translate -d en-he -s direct --speak out.mp3 "Your text here"
@@ -30,6 +30,15 @@ uv run linguasimple translate -d en-he -s direct --speak out.mp3 "Your text here
    - dates and times: "12/01/2027 בשעה 9:30" → "שנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי";
    - percentages and shekels: "שני אחוז", "מאה ועשרים שקלים";
    - about 40 acronyms: "ד״ר" → "דוקטור", "בת״א" → "בתל אביב".
+
+**Hebrew morphology (DictaBERT-joint)** runs locally on CPU. It downloads about 0.7 GB once, loads in about 10–20 s, and takes about 0.5 s per text. The model version is pinned in `configs/app.yaml`. It is used for three things:
+- **Number gender** comes from the parse rather than word endings. The parse knows which noun a number counts, so irregular plurals come out right ("3 מוסדות" → "שלושה", "5 צפרדעים" → "חמש"), and numbers that count nothing ("גיל 65", "בשנת 2024") use the counting form.
+- **Agreement check:** subject–verb and noun–adjective gender/number mismatches in Hebrew outputs ("הילדים משחק") become `error` issues. They trigger a revision but never block speech, since the parser can be wrong. Known miss: when the parser attaches a mismatched adjective to the verb ("קנינו ספרים חדשה"), the error is not seen.
+- **Research panel:** Hebrew simplicity features (sentence length, dependency depth, lemma diversity) and named entities.
+
+Without the `morph` extra, or with `hebrew.morphology: off`, everything falls back to the rule-based versions. Tests use saved model output ([tests/data/dictabert_samples.json](tests/data/dictabert_samples.json)), so CI needs no model. `LINGUASIMPLE_MODEL_TESTS=1` checks that output against the live model.
+
+**Known TTS limit:** ElevenLabs follows Hebrew vowel marks but ignores the dagesh, so nikud cannot turn "לספר" into "lasapar" (it says "lasafar"). Homographs such as ספר (book / barber) are still open.
 
 **Voice input** uses OpenAI `gpt-transcribe`, which transcribes in the spoken language. `gpt-4o-mini-transcribe` was rejected: on a spoken "translate this into Hebrew: …" request it sometimes translated the audio or dropped the instruction.
 
@@ -74,7 +83,7 @@ LINGUASIMPLE_LIVE_TESTS=1 uv run pytest -m live   # real OpenAI/TTS calls
 uv run ruff check src tests && uv run pyright
 ```
 
-Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms), `speech_prep`, `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (Mode B sessions), `orchestrator.py`, `cli.py` and `ui/`.
+Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms, DictaBERT morphology), `speech_prep`, `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (Mode B sessions), `orchestrator.py`, `cli.py` and `ui/`.
 
 ## Privacy
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +84,12 @@ def _dir_auto(text: str) -> str:
 def build_app(orchestrator: Orchestrator) -> gr.Blocks:
     conversation = Conversation(orchestrator)
 
+    def _hebrew_report(text: str) -> dict[str, Any] | str:
+        try:
+            return orchestrator.hebrew_report(text) or "DictaBERT not installed or turned off"
+        except Exception as exc:
+            return f"analysis failed: {exc}"
+
     # --- Mode A ----------------------------------------------------------------------------
 
     def transcribe_a(path: str | None):
@@ -127,6 +134,8 @@ def build_app(orchestrator: Orchestrator) -> gr.Blocks:
             "prompt_hash": summary["prompt_hash"],
             "usage": summary["usage"],
         }
+        if target is Lang.HE:
+            research["hebrew_morphology"] = _hebrew_report(summary["final_text"])
         return (
             gr.Textbox(value=summary["final_text"], rtl=target is Lang.HE),
             _status_markdown(summary, _tts_note(result)),
@@ -162,6 +171,8 @@ def build_app(orchestrator: Orchestrator) -> gr.Blocks:
                 "attempts": summary["attempts"],
                 "spoken_text": turn.pipeline.speakable.text if turn.pipeline.speakable else None,
             }
+            if turn.pipeline.outcome.result.request.target_lang is Lang.HE:
+                research["hebrew_morphology"] = _hebrew_report(summary["final_text"])
         elif turn.explanation is not None:
             exp = turn.explanation
             sources = ", ".join(exp.sources) or "none"
@@ -297,5 +308,7 @@ def build_app(orchestrator: Orchestrator) -> gr.Blocks:
 
 def launch(port: int = 7860, share: bool = False) -> None:
     orchestrator = Orchestrator.from_environment()
+    # Load DictaBERT in the background so the UI starts at once.
+    threading.Thread(target=orchestrator.preload, daemon=True).start()
     app = build_app(orchestrator)
     app.launch(server_port=port, share=share)

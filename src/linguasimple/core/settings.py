@@ -88,11 +88,17 @@ class NLUConfig(BaseModel):
     model_role: str = "mini"
 
 
+class HebrewConfig(BaseModel):
+    morphology: str = "dictabert"  # dictabert | off
+    dictabert_revision: str = "7b1256fc0846e22d1af431eae299e2dcecee2778"
+
+
 class AppConfig(BaseModel):
     llm: LLMConfig
     clts: CLTSConfig = Field(default_factory=CLTSConfig)
     asr: ASRConfig = Field(default_factory=ASRConfig)
     nlu: NLUConfig = Field(default_factory=NLUConfig)
+    hebrew: HebrewConfig = Field(default_factory=HebrewConfig)
     tts: TTSConfig
     paths: PathsConfig = Field(default_factory=PathsConfig)
     root: Path = Field(default_factory=Path.cwd, exclude=True)

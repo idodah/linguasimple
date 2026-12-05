@@ -4,14 +4,16 @@ Hebrew numbers agree in gender with the counted noun: "2 טבליות" is read "
 but "2 ימים" is "שני ימים" (masculine). Numbers that count nothing (ages, years, page numbers)
 use the feminine counting form: "גיל 65" -> "גיל שישים וחמש".
 
-The counted noun's gender is found with a lexicon of units and exceptions plus plural-suffix
-rules (-ות feminine, -ים masculine). Day 3 replaces this guess with DictaBERT morphology.
+The counted noun's gender comes from DictaBERT when it is installed (see morphology.py).
+Otherwise, and for numbers the parse does not cover, a lexicon of units and exceptions plus
+plural-suffix rules (-ות feminine, -ים masculine) is used.
 Dates and times (12/03/2024, 10:30) are left as digits for now.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from typing import Literal
 
 Gender = Literal["m", "f"]
@@ -205,9 +207,19 @@ def _parse(raw: str) -> tuple[int, str | None] | None:
     return int(integer), (fraction or None)
 
 
-def verbalize_numbers(text: str) -> str:
-    """Rewrite digits in Hebrew text as gender-agreeing Hebrew words for TTS."""
-    text = _SHEKEL_BEFORE.sub(r"\1 ₪", text)
+def normalize_shekel(text: str) -> str:
+    """₪120 -> 120 ₪, so the currency follows the number like any counted noun."""
+    return _SHEKEL_BEFORE.sub(r"\1 ₪", text)
+
+
+def verbalize_numbers(text: str, counted: Mapping[int, str] | None = None) -> str:
+    """Rewrite digits in Hebrew text as gender-agreeing Hebrew words for TTS.
+
+    `counted` (from DictaBERT, keyed by the offset of each number's first digit in
+    normalize_shekel(text)) gives the counted noun's gender, or "label" when the number counts
+    nothing. Numbers it does not cover fall back to the word-ending rules and lexicons above.
+    """
+    text = normalize_shekel(text)
     out: list[str] = []
     pos = 0
     for m in _NUMBER.finditer(text):
@@ -222,9 +234,15 @@ def verbalize_numbers(text: str) -> str:
         prev = _PREV_WORD.search(text, 0, m.start())
         nxt = _NEXT_WORD.match(text, end)
         noun = nxt.group("word") if nxt else None
-        gender = noun_gender(noun) if noun and not m.group("pct") else None
-        if _is_label(prev.group("word") if prev else None):
-            gender = None  # "גיל 65 צריכים": the next word is not what is counted
+        hint = counted.get(m.start("num")) if counted else None
+        if hint in ("m", "f"):
+            gender: Gender | None = hint  # type: ignore[assignment]
+        elif hint == "label":
+            gender = None
+        else:
+            gender = noun_gender(noun) if noun and not m.group("pct") else None
+            if _is_label(prev.group("word") if prev else None):
+                gender = None  # "גיל 65 צריכים": the next word is not what is counted
 
         if m.group("pct"):
             words = decimal(integer, fraction) if fraction else before_noun(integer, "m")

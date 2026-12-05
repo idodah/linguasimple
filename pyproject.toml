@@ -16,6 +16,14 @@ dependencies = [
     "truststore>=0.10.5",
 ]
 
+[project.optional-dependencies]
+# Local Hebrew NLP (DictaBERT morphology, Dicta nikud). Optional: without it the app falls back
+# to rule-based Hebrew processing. Install with: uv sync --extra morph
+morph = [
+    "torch>=2.15.0",
+    "transformers>=5.26.0",
+]
+
 [project.scripts]
 linguasimple = "linguasimple.cli:main"
 
@@ -30,6 +38,8 @@ packages = ["src/linguasimple"]
 # Use the OS certificate store: needed on networks that inspect HTTPS (otherwise uv fails with
 # "invalid peer certificate: UnknownIssuer"). Harmless elsewhere, including CI.
 native-tls = true
+# The project lives in OneDrive, which refuses hardlinks into its folders.
+link-mode = "copy"
 
 [dependency-groups]
 dev = [

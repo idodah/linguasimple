@@ -2,11 +2,30 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 
 from linguasimple.core.langid import hebrew_share
 from linguasimple.core.types import Issue, Lang, Severity
+from linguasimple.hebrew.morphology import MorphAnalyzer, agreement_errors
+
+log = logging.getLogger(__name__)
+
+
+def hebrew_agreement_issues(text: str, analyzer: MorphAnalyzer) -> list[Issue]:
+    """Gender/number agreement errors found by DictaBERT. ERROR, never CRITICAL: they trigger a
+    revision but never block speech, because the parser itself can be wrong."""
+    try:
+        errors = agreement_errors(analyzer.analyze(text))
+    except Exception:
+        log.exception("morphological analysis failed; agreement check skipped")
+        return []
+    return [
+        Issue(check="hebrew.agreement", severity=Severity.ERROR, message=e.message())
+        for e in errors
+    ]
+
 
 # Minimum share of Hebrew letters (among Hebrew + Latin letters) for Hebrew output, and the
 # maximum share for English output. Hebrew text legitimately contains English names and terms.

@@ -1,0 +1,1652 @@
+{
+ "מטופלים מעל גיל 65 לא צריכים לקחת יותר מ-2 טבליות ביום.": {
+  "text": "מטופלים מעל גיל 65 לא צריכים לקחת יותר מ-2 טבליות ביום.",
+  "tokens": [
+   {
+    "token": "מטופלים",
+    "offsets": {
+     "start": 0,
+     "end": 7
+    },
+    "syntax": {
+     "word": "מטופלים",
+     "dep_head_idx": 6,
+     "dep_func": "nsubj",
+     "dep_head": "לקחת"
+    },
+    "seg": [
+     "מטופלים"
+    ],
+    "lex": "טופל",
+    "morph": {
+     "token": "מטופלים",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "מעל",
+    "offsets": {
+     "start": 8,
+     "end": 11
+    },
+    "syntax": {
+     "word": "מעל",
+     "dep_head_idx": 2,
+     "dep_func": "case",
+     "dep_head": "גיל"
+    },
+    "seg": [
+     "מעל"
+    ],
+    "lex": "על",
+    "morph": {
+     "token": "מעל",
+     "pos": "ADP",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "גיל",
+    "offsets": {
+     "start": 12,
+     "end": 15
+    },
+    "syntax": {
+     "word": "גיל",
+     "dep_head_idx": 0,
+     "dep_func": "nmod",
+     "dep_head": "מטופלים"
+    },
+    "seg": [
+     "גיל"
+    ],
+    "lex": "גיל",
+    "morph": {
+     "token": "גיל",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "65",
+    "offsets": {
+     "start": 16,
+     "end": 18
+    },
+    "syntax": {
+     "word": "65",
+     "dep_head_idx": 2,
+     "dep_func": "compound:smixut",
+     "dep_head": "גיל"
+    },
+    "seg": [
+     "65"
+    ],
+    "lex": "65",
+    "morph": {
+     "token": "65",
+     "pos": "NUM",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "לא",
+    "offsets": {
+     "start": 19,
+     "end": 21
+    },
+    "syntax": {
+     "word": "לא",
+     "dep_head_idx": 6,
+     "dep_func": "advmod",
+     "dep_head": "לקחת"
+    },
+    "seg": [
+     "לא"
+    ],
+    "lex": "לא",
+    "morph": {
+     "token": "לא",
+     "pos": "ADV",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "צריכים",
+    "offsets": {
+     "start": 22,
+     "end": 28
+    },
+    "syntax": {
+     "word": "צריכים",
+     "dep_head_idx": 6,
+     "dep_func": "aux",
+     "dep_head": "לקחת"
+    },
+    "seg": [
+     "צריכים"
+    ],
+    "lex": "צריך",
+    "morph": {
+     "token": "צריכים",
+     "pos": "AUX",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "לקחת",
+    "offsets": {
+     "start": 29,
+     "end": 33
+    },
+    "syntax": {
+     "word": "לקחת",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "לקחת"
+    ],
+    "lex": "[BLANK]",
+    "morph": {
+     "token": "לקחת",
+     "pos": "VERB",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "יותר",
+    "offsets": {
+     "start": 34,
+     "end": 38
+    },
+    "syntax": {
+     "word": "יותר",
+     "dep_head_idx": 11,
+     "dep_func": "advmod",
+     "dep_head": "טבליות"
+    },
+    "seg": [
+     "יותר"
+    ],
+    "lex": "יותר",
+    "morph": {
+     "token": "יותר",
+     "pos": "ADV",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "מ",
+    "offsets": {
+     "start": 39,
+     "end": 40
+    },
+    "syntax": {
+     "word": "מ",
+     "dep_head_idx": 7,
+     "dep_func": "fixed",
+     "dep_head": "יותר"
+    },
+    "seg": [
+     "מ"
+    ],
+    "lex": "מ",
+    "morph": {
+     "token": "מ",
+     "pos": "ADP",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "-",
+    "offsets": {
+     "start": 40,
+     "end": 41
+    },
+    "syntax": {
+     "word": "-",
+     "dep_head_idx": 7,
+     "dep_func": "punct",
+     "dep_head": "יותר"
+    },
+    "seg": [
+     "-"
+    ],
+    "lex": "-",
+    "morph": {
+     "token": "-",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "2",
+    "offsets": {
+     "start": 41,
+     "end": 42
+    },
+    "syntax": {
+     "word": "2",
+     "dep_head_idx": 11,
+     "dep_func": "nummod",
+     "dep_head": "טבליות"
+    },
+    "seg": [
+     "2"
+    ],
+    "lex": "2",
+    "morph": {
+     "token": "2",
+     "pos": "NUM",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "טבליות",
+    "offsets": {
+     "start": 43,
+     "end": 49
+    },
+    "syntax": {
+     "word": "טבליות",
+     "dep_head_idx": 6,
+     "dep_func": "obj",
+     "dep_head": "לקחת"
+    },
+    "seg": [
+     "טבליות"
+    ],
+    "lex": "[BLANK]",
+    "morph": {
+     "token": "טבליות",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "ביום",
+    "offsets": {
+     "start": 50,
+     "end": 54
+    },
+    "syntax": {
+     "word": "ביום",
+     "dep_head_idx": 11,
+     "dep_func": "nmod",
+     "dep_head": "טבליות"
+    },
+    "seg": [
+     "ב",
+     "יום"
+    ],
+    "lex": "יום",
+    "morph": {
+     "token": "ביום",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 54,
+     "end": 55
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 6,
+     "dep_func": "punct",
+     "dep_head": "לקחת"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 6,
+  "ner_entities": []
+ },
+ "הבנות הלכה לבית הספר בתל אביב.": {
+  "text": "הבנות הלכה לבית הספר בתל אביב.",
+  "tokens": [
+   {
+    "token": "הבנות",
+    "offsets": {
+     "start": 0,
+     "end": 5
+    },
+    "syntax": {
+     "word": "הבנות",
+     "dep_head_idx": 1,
+     "dep_func": "nsubj",
+     "dep_head": "הלכה"
+    },
+    "seg": [
+     "ה",
+     "בנות"
+    ],
+    "lex": "בת",
+    "morph": {
+     "token": "הבנות",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur"
+     },
+     "prefixes": [
+      "DET"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "הלכה",
+    "offsets": {
+     "start": 6,
+     "end": 10
+    },
+    "syntax": {
+     "word": "הלכה",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "הלכה"
+    ],
+    "lex": "הלכה",
+    "morph": {
+     "token": "הלכה",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "לבית",
+    "offsets": {
+     "start": 11,
+     "end": 15
+    },
+    "syntax": {
+     "word": "לבית",
+     "dep_head_idx": 1,
+     "dep_func": "obl",
+     "dep_head": "הלכה"
+    },
+    "seg": [
+     "ל",
+     "בית"
+    ],
+    "lex": "בית",
+    "morph": {
+     "token": "לבית",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "הספר",
+    "offsets": {
+     "start": 16,
+     "end": 20
+    },
+    "syntax": {
+     "word": "הספר",
+     "dep_head_idx": 2,
+     "dep_func": "compound:smixut",
+     "dep_head": "לבית"
+    },
+    "seg": [
+     "ה",
+     "ספר"
+    ],
+    "lex": "ספר",
+    "morph": {
+     "token": "הספר",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "בתל",
+    "offsets": {
+     "start": 21,
+     "end": 24
+    },
+    "syntax": {
+     "word": "בתל",
+     "dep_head_idx": 2,
+     "dep_func": "nmod",
+     "dep_head": "לבית"
+    },
+    "seg": [
+     "ב",
+     "תל"
+    ],
+    "lex": "תל",
+    "morph": {
+     "token": "בתל",
+     "pos": "PROPN",
+     "feats": {},
+     "prefixes": [
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "אביב",
+    "offsets": {
+     "start": 25,
+     "end": 29
+    },
+    "syntax": {
+     "word": "אביב",
+     "dep_head_idx": 4,
+     "dep_func": "compound:smixut",
+     "dep_head": "בתל"
+    },
+    "seg": [
+     "אביב"
+    ],
+    "lex": "אביב",
+    "morph": {
+     "token": "אביב",
+     "pos": "PROPN",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 29,
+     "end": 30
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 1,
+     "dep_func": "punct",
+     "dep_head": "הלכה"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 1,
+  "ner_entities": [
+   {
+    "phrase": "בתל אביב",
+    "label": "GPE",
+    "start": 21,
+    "end": 29,
+    "token_start": 4,
+    "token_end": 5
+   }
+  ]
+ },
+ "נסגרו 3 מוסדות בעיר.": {
+  "text": "נסגרו 3 מוסדות בעיר.",
+  "tokens": [
+   {
+    "token": "נסגרו",
+    "offsets": {
+     "start": 0,
+     "end": 5
+    },
+    "syntax": {
+     "word": "נסגרו",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "נסגרו"
+    ],
+    "lex": "נסגר",
+    "morph": {
+     "token": "נסגרו",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "3",
+    "offsets": {
+     "start": 6,
+     "end": 7
+    },
+    "syntax": {
+     "word": "3",
+     "dep_head_idx": 2,
+     "dep_func": "nummod",
+     "dep_head": "מוסדות"
+    },
+    "seg": [
+     "3"
+    ],
+    "lex": "3",
+    "morph": {
+     "token": "3",
+     "pos": "NUM",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "מוסדות",
+    "offsets": {
+     "start": 8,
+     "end": 14
+    },
+    "syntax": {
+     "word": "מוסדות",
+     "dep_head_idx": 0,
+     "dep_func": "nsubj",
+     "dep_head": "נסגרו"
+    },
+    "seg": [
+     "מוסדות"
+    ],
+    "lex": "מוסד",
+    "morph": {
+     "token": "מוסדות",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "בעיר",
+    "offsets": {
+     "start": 15,
+     "end": 19
+    },
+    "syntax": {
+     "word": "בעיר",
+     "dep_head_idx": 2,
+     "dep_func": "nmod",
+     "dep_head": "מוסדות"
+    },
+    "seg": [
+     "ב",
+     "עיר"
+    ],
+    "lex": "בעיר",
+    "morph": {
+     "token": "בעיר",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET",
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 19,
+     "end": 20
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 0,
+     "dep_func": "punct",
+     "dep_head": "נסגרו"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 0,
+  "ner_entities": []
+ },
+ "בבריכה היו 5 צפרדעים ירוקות.": {
+  "text": "בבריכה היו 5 צפרדעים ירוקות.",
+  "tokens": [
+   {
+    "token": "בבריכה",
+    "offsets": {
+     "start": 0,
+     "end": 6
+    },
+    "syntax": {
+     "word": "בבריכה",
+     "dep_head_idx": 1,
+     "dep_func": "obl",
+     "dep_head": "היו"
+    },
+    "seg": [
+     "ב",
+     "בריכה"
+    ],
+    "lex": "בריכה",
+    "morph": {
+     "token": "בבריכה",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET",
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "היו",
+    "offsets": {
+     "start": 7,
+     "end": 10
+    },
+    "syntax": {
+     "word": "היו",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "היו"
+    ],
+    "lex": "היי",
+    "morph": {
+     "token": "היו",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "5",
+    "offsets": {
+     "start": 11,
+     "end": 12
+    },
+    "syntax": {
+     "word": "5",
+     "dep_head_idx": 3,
+     "dep_func": "nummod",
+     "dep_head": "צפרדעים"
+    },
+    "seg": [
+     "5"
+    ],
+    "lex": "5",
+    "morph": {
+     "token": "5",
+     "pos": "NUM",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "צפרדעים",
+    "offsets": {
+     "start": 13,
+     "end": 20
+    },
+    "syntax": {
+     "word": "צפרדעים",
+     "dep_head_idx": 1,
+     "dep_func": "nsubj",
+     "dep_head": "היו"
+    },
+    "seg": [
+     "צפרדעים"
+    ],
+    "lex": "צפרדע",
+    "morph": {
+     "token": "צפרדעים",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "ירוקות",
+    "offsets": {
+     "start": 21,
+     "end": 27
+    },
+    "syntax": {
+     "word": "ירוקות",
+     "dep_head_idx": 3,
+     "dep_func": "amod",
+     "dep_head": "צפרדעים"
+    },
+    "seg": [
+     "ירוקות"
+    ],
+    "lex": "ירוק",
+    "morph": {
+     "token": "ירוקות",
+     "pos": "ADJ",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 27,
+     "end": 28
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 1,
+     "dep_func": "punct",
+     "dep_head": "היו"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 1,
+  "ner_entities": []
+ },
+ "קנינו ספרים חדשה.": {
+  "text": "קנינו ספרים חדשה.",
+  "tokens": [
+   {
+    "token": "קנינו",
+    "offsets": {
+     "start": 0,
+     "end": 5
+    },
+    "syntax": {
+     "word": "קנינו",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "קנינו"
+    ],
+    "lex": "קנה",
+    "morph": {
+     "token": "קנינו",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Fem,Masc",
+      "Number": "Plur",
+      "Person": "1",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "ספרים",
+    "offsets": {
+     "start": 6,
+     "end": 11
+    },
+    "syntax": {
+     "word": "ספרים",
+     "dep_head_idx": 0,
+     "dep_func": "obj",
+     "dep_head": "קנינו"
+    },
+    "seg": [
+     "ספרים"
+    ],
+    "lex": "ספר",
+    "morph": {
+     "token": "ספרים",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "חדשה",
+    "offsets": {
+     "start": 12,
+     "end": 16
+    },
+    "syntax": {
+     "word": "חדשה",
+     "dep_head_idx": 0,
+     "dep_func": "advmod",
+     "dep_head": "קנינו"
+    },
+    "seg": [
+     "חדשה"
+    ],
+    "lex": "חדש",
+    "morph": {
+     "token": "חדשה",
+     "pos": "ADJ",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 16,
+     "end": 17
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 0,
+     "dep_func": "punct",
+     "dep_head": "קנינו"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 0,
+  "ner_entities": []
+ },
+ "הילדים משחק בחצר.": {
+  "text": "הילדים משחק בחצר.",
+  "tokens": [
+   {
+    "token": "הילדים",
+    "offsets": {
+     "start": 0,
+     "end": 6
+    },
+    "syntax": {
+     "word": "הילדים",
+     "dep_head_idx": 1,
+     "dep_func": "nsubj",
+     "dep_head": "משחק"
+    },
+    "seg": [
+     "ה",
+     "ילדים"
+    ],
+    "lex": "ילד",
+    "morph": {
+     "token": "הילדים",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur"
+     },
+     "prefixes": [
+      "DET"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "משחק",
+    "offsets": {
+     "start": 7,
+     "end": 11
+    },
+    "syntax": {
+     "word": "משחק",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "משחק"
+    ],
+    "lex": "שיחק",
+    "morph": {
+     "token": "משחק",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Person": "3"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "בחצר",
+    "offsets": {
+     "start": 12,
+     "end": 16
+    },
+    "syntax": {
+     "word": "בחצר",
+     "dep_head_idx": 1,
+     "dep_func": "obl",
+     "dep_head": "משחק"
+    },
+    "seg": [
+     "ב",
+     "חצר"
+    ],
+    "lex": "חצר",
+    "morph": {
+     "token": "בחצר",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET",
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 16,
+     "end": 17
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 1,
+     "dep_func": "punct",
+     "dep_head": "משחק"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 1,
+  "ner_entities": []
+ },
+ "הרופאה החדשה בדקה את המטופלים.": {
+  "text": "הרופאה החדשה בדקה את המטופלים.",
+  "tokens": [
+   {
+    "token": "הרופאה",
+    "offsets": {
+     "start": 0,
+     "end": 6
+    },
+    "syntax": {
+     "word": "הרופאה",
+     "dep_head_idx": 2,
+     "dep_func": "nsubj",
+     "dep_head": "בדקה"
+    },
+    "seg": [
+     "ה",
+     "רופאה"
+    ],
+    "lex": "רופאה",
+    "morph": {
+     "token": "הרופאה",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "החדשה",
+    "offsets": {
+     "start": 7,
+     "end": 12
+    },
+    "syntax": {
+     "word": "החדשה",
+     "dep_head_idx": 0,
+     "dep_func": "amod",
+     "dep_head": "הרופאה"
+    },
+    "seg": [
+     "ה",
+     "חדשה"
+    ],
+    "lex": "חדש",
+    "morph": {
+     "token": "החדשה",
+     "pos": "ADJ",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "בדקה",
+    "offsets": {
+     "start": 13,
+     "end": 17
+    },
+    "syntax": {
+     "word": "בדקה",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "בדקה"
+    ],
+    "lex": "בדקת",
+    "morph": {
+     "token": "בדקה",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "את",
+    "offsets": {
+     "start": 18,
+     "end": 20
+    },
+    "syntax": {
+     "word": "את",
+     "dep_head_idx": 4,
+     "dep_func": "case:acc",
+     "dep_head": "המטופלים"
+    },
+    "seg": [
+     "את"
+    ],
+    "lex": "את",
+    "morph": {
+     "token": "את",
+     "pos": "ADP",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "המטופלים",
+    "offsets": {
+     "start": 21,
+     "end": 29
+    },
+    "syntax": {
+     "word": "המטופלים",
+     "dep_head_idx": 2,
+     "dep_func": "obj",
+     "dep_head": "בדקה"
+    },
+    "seg": [
+     "ה",
+     "מטופלים"
+    ],
+    "lex": "טופל",
+    "morph": {
+     "token": "המטופלים",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur"
+     },
+     "prefixes": [
+      "DET"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 29,
+     "end": 30
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 2,
+     "dep_func": "punct",
+     "dep_head": "בדקה"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 2,
+  "ner_entities": []
+ },
+ "דני ורותי הלכו לים.": {
+  "text": "דני ורותי הלכו לים.",
+  "tokens": [
+   {
+    "token": "דני",
+    "offsets": {
+     "start": 0,
+     "end": 3
+    },
+    "syntax": {
+     "word": "דני",
+     "dep_head_idx": 2,
+     "dep_func": "nsubj",
+     "dep_head": "הלכו"
+    },
+    "seg": [
+     "דני"
+    ],
+    "lex": "דני",
+    "morph": {
+     "token": "דני",
+     "pos": "PROPN",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "ורותי",
+    "offsets": {
+     "start": 4,
+     "end": 9
+    },
+    "syntax": {
+     "word": "ורותי",
+     "dep_head_idx": 0,
+     "dep_func": "conj",
+     "dep_head": "דני"
+    },
+    "seg": [
+     "ו",
+     "רותי"
+    ],
+    "lex": "רותי",
+    "morph": {
+     "token": "ורותי",
+     "pos": "PROPN",
+     "feats": {},
+     "prefixes": [
+      "CCONJ"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "הלכו",
+    "offsets": {
+     "start": 10,
+     "end": 14
+    },
+    "syntax": {
+     "word": "הלכו",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "הלכו"
+    ],
+    "lex": "[BLANK]",
+    "morph": {
+     "token": "הלכו",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "לים",
+    "offsets": {
+     "start": 15,
+     "end": 18
+    },
+    "syntax": {
+     "word": "לים",
+     "dep_head_idx": 2,
+     "dep_func": "obl",
+     "dep_head": "הלכו"
+    },
+    "seg": [
+     "ל",
+     "ים"
+    ],
+    "lex": "ים",
+    "morph": {
+     "token": "לים",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "DET",
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 18,
+     "end": 19
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 2,
+     "dep_func": "punct",
+     "dep_head": "הלכו"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 2,
+  "ner_entities": [
+   {
+    "phrase": "דני",
+    "label": "PER",
+    "start": 0,
+    "end": 3,
+    "token_start": 0,
+    "token_end": 0
+   },
+   {
+    "phrase": "ורותי",
+    "label": "PER",
+    "start": 4,
+    "end": 9,
+    "token_start": 1,
+    "token_end": 1
+   }
+  ]
+ },
+ "בשנת 2024 נפתחו 12 מרפאות חדשות.": {
+  "text": "בשנת 2024 נפתחו 12 מרפאות חדשות.",
+  "tokens": [
+   {
+    "token": "בשנת",
+    "offsets": {
+     "start": 0,
+     "end": 4
+    },
+    "syntax": {
+     "word": "בשנת",
+     "dep_head_idx": 2,
+     "dep_func": "obl",
+     "dep_head": "נפתחו"
+    },
+    "seg": [
+     "ב",
+     "שנת"
+    ],
+    "lex": "שנה",
+    "morph": {
+     "token": "בשנת",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Sing"
+     },
+     "prefixes": [
+      "ADP"
+     ],
+     "suffix": false
+    }
+   },
+   {
+    "token": "2024",
+    "offsets": {
+     "start": 5,
+     "end": 9
+    },
+    "syntax": {
+     "word": "2024",
+     "dep_head_idx": 0,
+     "dep_func": "compound:smixut",
+     "dep_head": "בשנת"
+    },
+    "seg": [
+     "2024"
+    ],
+    "lex": "2021",
+    "morph": {
+     "token": "2024",
+     "pos": "NUM",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "נפתחו",
+    "offsets": {
+     "start": 10,
+     "end": 15
+    },
+    "syntax": {
+     "word": "נפתחו",
+     "dep_head_idx": -1,
+     "dep_func": "root",
+     "dep_head": "."
+    },
+    "seg": [
+     "נפתחו"
+    ],
+    "lex": "נפתח",
+    "morph": {
+     "token": "נפתחו",
+     "pos": "VERB",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "12",
+    "offsets": {
+     "start": 16,
+     "end": 18
+    },
+    "syntax": {
+     "word": "12",
+     "dep_head_idx": 4,
+     "dep_func": "nummod",
+     "dep_head": "מרפאות"
+    },
+    "seg": [
+     "12"
+    ],
+    "lex": "12",
+    "morph": {
+     "token": "12",
+     "pos": "NUM",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "מרפאות",
+    "offsets": {
+     "start": 19,
+     "end": 25
+    },
+    "syntax": {
+     "word": "מרפאות",
+     "dep_head_idx": 2,
+     "dep_func": "nsubj",
+     "dep_head": "נפתחו"
+    },
+    "seg": [
+     "מרפאות"
+    ],
+    "lex": "מרפאה",
+    "morph": {
+     "token": "מרפאות",
+     "pos": "NOUN",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": "חדשות",
+    "offsets": {
+     "start": 26,
+     "end": 31
+    },
+    "syntax": {
+     "word": "חדשות",
+     "dep_head_idx": 4,
+     "dep_func": "amod",
+     "dep_head": "מרפאות"
+    },
+    "seg": [
+     "חדשות"
+    ],
+    "lex": "חדשה",
+    "morph": {
+     "token": "חדשות",
+     "pos": "ADJ",
+     "feats": {
+      "Gender": "Fem",
+      "Number": "Plur"
+     },
+     "prefixes": [],
+     "suffix": false
+    }
+   },
+   {
+    "token": ".",
+    "offsets": {
+     "start": 31,
+     "end": 32
+    },
+    "syntax": {
+     "word": ".",
+     "dep_head_idx": 2,
+     "dep_func": "punct",
+     "dep_head": "נפתחו"
+    },
+    "seg": [
+     "."
+    ],
+    "lex": ".",
+    "morph": {
+     "token": ".",
+     "pos": "PUNCT",
+     "feats": {},
+     "prefixes": [],
+     "suffix": false
+    }
+   }
+  ],
+  "root_idx": 2,
+  "ner_entities": [
+   {
+    "phrase": "בשנת 2024",
+    "label": "TIMEX",
+    "start": 0,
+    "end": 9,
+    "token_start": 0,
+    "token_end": 1
+   }
+  ]
+ }
+}

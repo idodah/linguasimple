@@ -12,22 +12,27 @@ from linguasimple.core.types import (
     Attempt,
     CLTSRequest,
     CLTSResult,
+    Lang,
     LLMCall,
     OutcomeStatus,
     Severity,
     ValidationReport,
 )
+from linguasimple.hebrew.morphology import MorphAnalyzer
 from linguasimple.providers.llm import LLMClient, string_fields
-from linguasimple.validation.checks import run_deterministic_checks
+from linguasimple.validation.checks import hebrew_agreement_issues, run_deterministic_checks
 from linguasimple.validation.judge import Judge, verdict_to_issues
 
 
 class Validator:
-    def __init__(self, judge: Judge | None) -> None:
+    def __init__(self, judge: Judge | None, analyzer: MorphAnalyzer | None = None) -> None:
         self._judge = judge
+        self._analyzer = analyzer
 
     def validate(self, request: CLTSRequest, output: str) -> ValidationReport:
         issues = run_deterministic_checks(request.source_text, output, request.target_lang)
+        if request.target_lang is Lang.HE and self._analyzer is not None and output.strip():
+            issues += hebrew_agreement_issues(output, self._analyzer)
         report = ValidationReport(issues=issues)
         # Skip the (paid) judge when a cheap check already failed critically.
         if self._judge is None or report.count(Severity.CRITICAL):

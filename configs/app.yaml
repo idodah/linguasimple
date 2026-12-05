@@ -35,6 +35,13 @@ asr:
 nlu:
   model_role: mini   # key under llm.models used for Mode B request understanding
 
+hebrew:
+  # dictabert: local DictaBERT-joint for number gender, agreement checks and Hebrew features
+  #            (needs `uv sync --extra morph`; falls back to rules if not installed).
+  # off:       rule-based only.
+  morphology: dictabert
+  dictabert_revision: 7b1256fc0846e22d1af431eae299e2dcecee2778   # pinned: reproducible, reviewed code
+
 tts:
   # elevenlabs is used when ELEVENLABS_API_KEY is set; otherwise openai.
   # One voice speaks both Hebrew and English.

@@ -13,6 +13,13 @@ from linguasimple.clts.strategies import StrategyContext
 from linguasimple.core.gate import SpeakableText, SpeechGateError, ValidatedOutput
 from linguasimple.core.settings import AppConfig, Secrets, load_config, load_secrets
 from linguasimple.core.types import CLTSRequest, Lang
+from linguasimple.hebrew.morphology import (
+    DictaBertAnalyzer,
+    MorphAnalyzer,
+    agreement_errors,
+    load_analyzer,
+    simplicity_features,
+)
 from linguasimple.nlu.llm_nlu import LLMNLU
 from linguasimple.providers.asr import ASRProvider, OpenAIASR, Transcript
 from linguasimple.providers.llm import Cache, LLMClient, OpenAILLM
@@ -45,6 +52,7 @@ class Orchestrator:
         llm: LLMClient,
         tts: TTSProvider | None,
         asr: ASRProvider | None = None,
+        morph: MorphAnalyzer | None = None,
         judge_enabled: bool = True,
     ) -> None:
         self.config = config
@@ -52,6 +60,7 @@ class Orchestrator:
         self._llm = llm
         self.tts = tts
         self.asr = asr
+        self.morph = morph
         self.nlu = LLMNLU(llm, self.prompts, config.llm.model(config.nlu.model_role))
         self.explainer = ExplainAgent(
             llm, Glossary(config.path(config.paths.glossary)), config.llm.model("generation")
@@ -60,7 +69,7 @@ class Orchestrator:
         judge = Judge(llm, self.prompts, config.llm.model("judge")) if judge_enabled else None
         self.pipeline = CLTSPipeline(
             strategy_ctx=ctx,
-            validator=Validator(judge),
+            validator=Validator(judge, morph),
             reviser=Reviser(llm, self.prompts, config.llm.model("generation")),
             max_refinements=config.clts.max_refinements,
         )
@@ -95,7 +104,24 @@ class Orchestrator:
         else:
             tts = OpenAITTS(client, config.tts.openai, cache)
         asr = OpenAIASR(client, config.asr.model, cache)
-        return cls(config, llm, tts, asr)
+        morph = load_analyzer(config.hebrew.morphology, config.hebrew.dictabert_revision)
+        return cls(config, llm, tts, asr, morph)
+
+    def preload(self) -> None:
+        """Load local models now rather than on the first Hebrew request."""
+        if isinstance(self.morph, DictaBertAnalyzer):
+            self.morph.load()
+
+    def hebrew_report(self, text: str) -> dict[str, object] | None:
+        """Morphology summary of a Hebrew text for the research panel."""
+        if self.morph is None:
+            return None
+        analysis = self.morph.analyze(text)
+        return {
+            "features": simplicity_features(analysis),
+            "entities": [{"text": e.text, "label": e.label} for e in analysis.entities],
+            "agreement_errors": [e.message() for e in agreement_errors(analysis)],
+        }
 
     def transcribe(self, audio: Path | bytes, language: Lang | None = None) -> Transcript:
         if self.asr is None:
@@ -110,7 +136,7 @@ class Orchestrator:
     ) -> tuple[SpeakableText, AudioResult]:
         if self.tts is None:
             raise RuntimeError("no TTS provider configured")
-        speakable = prepare_for_speech(validated)
+        speakable = prepare_for_speech(validated, self.morph)
         return speakable, self.tts.synthesize(speakable, speed=speed)
 
     def run(self, request: CLTSRequest, speak: bool = True, speed: float = 1.0) -> PipelineResult:
