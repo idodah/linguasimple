@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +22,13 @@ from linguasimple.hebrew.morphology import (
     simplicity_features,
 )
 from linguasimple.nlu.llm_nlu import LLMNLU
-from linguasimple.providers.asr import ASRProvider, OpenAIASR, Transcript
+from linguasimple.providers.asr import (
+    ASRProvider,
+    FasterWhisperASR,
+    OpenAIASR,
+    RoutedASR,
+    Transcript,
+)
 from linguasimple.providers.llm import Cache, LLMClient, OpenAILLM
 from linguasimple.providers.tts import AudioResult, ElevenLabsTTS, OpenAITTS, TTSProvider
 from linguasimple.speech_prep.prepare import prepare_for_speech
@@ -31,10 +38,35 @@ from linguasimple.validation.pipeline import CLTSPipeline, Outcome, Reviser, Val
 
 def use_system_tls() -> None:
     """Use the OS certificate store (needed behind TLS-inspecting proxies or antivirus)."""
+    # Windows without Developer Mode cannot symlink; the HF cache copies instead. Not an error.
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     if os.environ.get("LINGUASIMPLE_SYSTEM_TLS", "1") == "1":
         import truststore
 
         truststore.inject_into_ssl()
+
+
+def build_asr(config: AppConfig, api: ASRProvider, cache: Cache | None) -> ASRProvider:
+    """Hebrew goes to the local ivrit.ai model when configured and installed; else the API."""
+    if config.asr.hebrew != "ivrit":
+        return api
+    try:
+        import faster_whisper  # noqa: F401  # pyright: ignore[reportMissingImports]
+    except ImportError:
+        logging.getLogger(__name__).warning(
+            "ivrit.ai ASR disabled: install with `uv sync --extra asr`; using the API for Hebrew"
+        )
+        return api
+    spec = config.asr.local[config.asr.hebrew_local]
+    hebrew = FasterWhisperASR(
+        spec.repo,
+        spec.revision,
+        config.asr.device,
+        config.asr.compute_type,
+        config.asr.beam_size,
+        cache,
+    )
+    return RoutedASR(hebrew, api)
 
 
 @dataclass
@@ -103,14 +135,16 @@ class Orchestrator:
             )
         else:
             tts = OpenAITTS(client, config.tts.openai, cache)
-        asr = OpenAIASR(client, config.asr.model, cache)
+        asr = build_asr(config, OpenAIASR(client, config.asr.model, cache), cache)
         morph = load_analyzer(config.hebrew.morphology, config.hebrew.dictabert_revision)
         return cls(config, llm, tts, asr, morph)
 
     def preload(self) -> None:
-        """Load local models now rather than on the first Hebrew request."""
+        """Load local models now rather than on the first request that needs them."""
         if isinstance(self.morph, DictaBertAnalyzer):
             self.morph.load()
+        if isinstance(self.asr, RoutedASR):
+            self.asr.hebrew.load()
 
     def hebrew_report(self, text: str) -> dict[str, object] | None:
         """Morphology summary of a Hebrew text for the research panel."""

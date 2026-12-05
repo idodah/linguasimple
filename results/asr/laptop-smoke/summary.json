@@ -1,0 +1,138 @@
+[
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "10",
+  "system": "ivrit",
+  "n": 5,
+  "wer": 0.4583,
+  "wer_ci95": [
+   0.1299,
+   0.873
+  ],
+  "cer": 0.411,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "10",
+  "system": "openai",
+  "n": 5,
+  "wer": 0.0139,
+  "wer_ci95": [
+   0.0,
+   0.0353
+  ],
+  "cer": 0.0075,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "clean",
+  "system": "ivrit",
+  "n": 5,
+  "wer": 0.2639,
+  "wer_ci95": [
+   0.0676,
+   0.5593
+  ],
+  "cer": 0.203,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": 0.0
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "clean",
+  "system": "openai",
+  "n": 5,
+  "wer": 0.0556,
+  "wer_ci95": [
+   0.0,
+   0.1039
+  ],
+  "cer": 0.0276,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "10",
+  "system": "ivrit",
+  "n": 5,
+  "wer": 0.3053,
+  "wer_ci95": [
+   0.1238,
+   0.5227
+  ],
+  "cer": 0.1452,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "10",
+  "system": "openai",
+  "n": 5,
+  "wer": 0.2947,
+  "wer_ci95": [
+   0.1091,
+   0.5652
+  ],
+  "cer": 0.1507,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "clean",
+  "system": "ivrit",
+  "n": 5,
+  "wer": 0.2105,
+  "wer_ci95": [
+   0.0769,
+   0.4253
+  ],
+  "cer": 0.0607,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": 1.0
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "clean",
+  "system": "openai",
+  "n": 5,
+  "wer": 0.1684,
+  "wer_ci95": [
+   0.0732,
+   0.3261
+  ],
+  "cer": 0.0551,
+  "numeral_recall": null,
+  "numbers": 0,
+  "real_time_factor": null,
+  "language_id_accuracy": null
+ }
+]

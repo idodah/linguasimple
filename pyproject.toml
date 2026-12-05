@@ -23,6 +23,11 @@ morph = [
     "torch>=2.15.0",
     "transformers>=5.26.0",
 ]
+# Local Whisper models (ivrit.ai Hebrew). PyAV 17+ dropped an argument faster-whisper 1.2 uses.
+asr = [
+    "av<17",
+    "faster-whisper>=1.2.1",
+]
 
 [project.scripts]
 linguasimple = "linguasimple.cli:main"

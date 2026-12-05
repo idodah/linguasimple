@@ -2,7 +2,7 @@
 
 LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and reads the result aloud. It implements the five cross-lingual text simplification (CLTS) strategies from my MSc thesis. Every output is validated before it can be spoken.
 
-> Status: Day 3 of 5. Text and voice input, both UI modes, validation, the speech gate, Hebrew speech preparation, DictaBERT morphology and TTS work. ivrit.ai ASR (Day 4) and the evaluation (Day 5) are next.
+> Status: Day 4 of 5. Text and voice input (ivrit.ai for Hebrew), both UI modes, validation, the speech gate, Hebrew speech preparation, DictaBERT morphology, TTS and the ASR evaluation harness work. The full evaluation (Day 5) is next.
 
 ## Two ways to use it
 
@@ -12,7 +12,7 @@ LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and 
 ## Quick start
 
 ```bash
-uv sync --extra morph         # without --extra morph: no DictaBERT, rule-based Hebrew only
+uv sync --all-extras          # morph: DictaBERT (~0.7 GB); asr: ivrit.ai Whisper (~1.6 GB). Both optional
 cp .env.example .env          # add OPENAI_API_KEY (and optionally ELEVENLABS_API_KEY)
 uv run linguasimple ui        # Gradio app on http://127.0.0.1:7860
 uv run linguasimple translate -d en-he -s direct --speak out.mp3 "Your text here"
@@ -40,7 +40,22 @@ Without the `morph` extra, or with `hebrew.morphology: off`, everything falls ba
 
 **Known TTS limit:** ElevenLabs follows Hebrew vowel marks but ignores the dagesh, so nikud cannot turn "לספר" into "lasapar" (it says "lasafar"). Homographs such as ספר (book / barber) are still open.
 
-**Voice input** uses OpenAI `gpt-transcribe`, which transcribes in the spoken language. `gpt-4o-mini-transcribe` was rejected: on a spoken "translate this into Hebrew: …" request it sometimes translated the audio or dropped the instruction.
+**Voice input** always transcribes in the spoken language, never translates.
+- **Hebrew:** ivrit.ai's Whisper large-v3-turbo fine-tune runs locally through faster-whisper, at int8 on CPU and float16 on a GPU, with voice activity detection and word timestamps. On a 12-core laptop CPU it runs at about 0.8× real time.
+- **English, and Hebrew without the `asr` extra:** OpenAI `gpt-transcribe`. `gpt-4o-mini-transcribe` was rejected: on a spoken "translate this into Hebrew: …" request it sometimes translated the audio or dropped the instruction.
+- **Routing:** ivrit.ai's fine-tune lost Whisper's language detection; it labels English speech as Hebrew with 99.9999% confidence. So routing uses the transcript: Hebrew model first, and if the text is mostly Latin script, the audio is transcribed again by the API.
+
+**ASR evaluation** ([src/linguasimple/evaluation/asr_eval.py](src/linguasimple/evaluation/asr_eval.py)) compares ivrit.ai, vanilla Whisper large-v3-turbo and the OpenAI API:
+- **Data:** FLEURS test (CC-BY-4.0, pinned revision) and your own recordings ([eval_data/own_recordings/references.tsv](eval_data/own_recordings/references.tsv): 30 sentences tagged numbers, names, code-switching, homographs, negation).
+- **Conditions:** clean audio, and white noise at 10 and 5 dB SNR.
+- **Metrics:** WER and CER with bootstrap 95% confidence intervals, numeral recall, real-time factor, and language-ID accuracy.
+- **Hebrew-aware normalization:** removes nikud and punctuation, joins prefix hyphens (ב-2024), reads digits as words, and ignores number gender, so formatting differences don't count as errors.
+- **Running it:** it runs on CPU or on a SLURM GPU cluster; see [cluster/README.md](cluster/README.md).
+
+```bash
+uv run python -m linguasimple.evaluation.asr_eval --n 100 --systems ivrit,whisper,openai --snr clean,10,5 \
+    --own-dir eval_data/own_recordings
+```
 
 **Mode B understanding** is one forced function call (`route_request`) that returns an intent and slots. Code then checks the result: a source text that is not literally in the message is discarded. A keyword-based baseline (`nlu/rules.py`) is the fallback and the comparison point.
 
@@ -83,8 +98,8 @@ LINGUASIMPLE_LIVE_TESTS=1 uv run pytest -m live   # real OpenAI/TTS calls
 uv run ruff check src tests && uv run pyright
 ```
 
-Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms, DictaBERT morphology), `speech_prep`, `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (Mode B sessions), `orchestrator.py`, `cli.py` and `ui/`.
+Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms, DictaBERT morphology), `speech_prep`, `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (Mode B sessions), `evaluation` (ASR metrics, datasets, runner), `orchestrator.py`, `cli.py` and `ui/`. `cluster/` has the SLURM setup and job scripts.
 
 ## Privacy
 
-Nothing is stored besides the local response, transcription and audio cache in `.cache/`. Mode B session context lives in memory only and disappears when the browser tab closes. Gradio analytics are disabled. API keys live only in `.env`.
+Nothing is stored besides the local response, transcription and audio cache in `.cache/`. Mode B session context lives in memory only and disappears when the browser tab closes. Gradio analytics are disabled. API keys live only in `.env`. Local models run on your machine, so Hebrew speech transcribed with ivrit.ai never leaves it. Your evaluation recordings are gitignored; only their reference texts are tracked.

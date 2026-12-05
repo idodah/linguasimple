@@ -1,0 +1,31 @@
+file	language	text	tags
+he01.wav	he	מטופלים מעל גיל 65 לא צריכים לקחת יותר משתי טבליות ביום.	numbers
+he02.wav	he	התור שלך נקבע ל-12 בינואר 2027 בשעה 9:30.	numbers,dates,times
+he03.wav	he	הטיפול עולה 120 שקלים, וההשתתפות העצמית היא 25 אחוז.	numbers,currency
+he04.wav	he	יש לקחת 500 מיליגרם פעמיים ביום במשך 7 ימים.	numbers,units
+he05.wav	he	מספר הטלפון של המרפאה הוא 04-8521367.	numbers
+he06.wav	he	ד"ר יעל כהן מבית החולים רמב"ם בחיפה תבדוק אותך מחר.	names,acronyms
+he07.wav	he	ישיבת הממשלה התקיימה בירושלים בהשתתפות ראש הממשלה ושר האוצר.	names
+he08.wav	he	ברוך הבא לקופת חולים מכבי, סניף באר שבע.	names
+he09.wav	he	צה"ל הודיע שהתרגיל יימשך עד יום רביעי.	names,acronyms
+he10.wav	he	החבילה תגיע לרחוב הרצל 45 בתל אביב בין 14:00 ל-16:30.	names,numbers,times
+he11.wav	he	שלחתי לך את הקובץ בוואטסאפ, תפתח את הלינק ותעשה לוגין.	codeswitch
+he12.wav	he	הפגישה בזום נדחתה, אז נעשה סינק קצר מחר בבוקר.	codeswitch
+he13.wav	he	צריך לעשות אפדייט לאפליקציה לפני שמתחילים את הטסט.	codeswitch
+he14.wav	he	המחשב הנייד שלי עשה ריסטארט באמצע הפרזנטציה.	codeswitch
+he15.wav	he	קיבלתי מייל מהסופרווייזר עם הפידבק על הפרויקט.	codeswitch
+he16.wav	he	הלכתי לספר כדי להסתפר, ואחר כך קראתי ספר בבית קפה.	homographs
+he17.wav	he	השמן הזה טוב לבישול, אבל החתול שלנו קצת שמן.	homographs
+he18.wav	he	הדוד שלי דוד גר בבית ליד הים.	homographs,names
+he19.wav	he	אין לקחת את התרופה על קיבה ריקה, ואין לשלב אותה עם אלכוהול.	negation
+he20.wav	he	החוק החדש לא יחול על עסקים שמעסיקים פחות מ-10 עובדים.	negation,numbers
+en01.wav	en	Patients over 65 should not take more than 2 tablets per day.	numbers
+en02.wav	en	Your appointment is on January 12, 2027 at 9:30 in the morning.	numbers,dates,times
+en03.wav	en	Doctor Yael Cohen from Rambam Hospital in Haifa will see you tomorrow.	names
+en04.wav	en	The Knesset approved the budget in Jerusalem on Wednesday.	names
+en05.wav	en	The fee is 120 shekels, and you pay 25 percent of it yourself.	numbers,currency
+en06.wav	en	Please call the clinic at 04 852 1367 before 4 pm.	numbers,times
+en07.wav	en	I met my friend Itzik at the Shuk in Tel Aviv, and we had falafel.	names,codeswitch
+en08.wav	en	Do not take this medication on an empty stomach.	negation
+en09.wav	en	The new rule will not apply to businesses with fewer than 10 employees.	negation,numbers
+en10.wav	en	She works at Bituah Leumi in Be'er Sheva as a social worker.	names,codeswitch

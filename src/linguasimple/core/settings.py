@@ -80,8 +80,19 @@ class PathsConfig(BaseModel):
     glossary: str = "configs/glossary.json"
 
 
+class LocalASRModel(BaseModel):
+    repo: str
+    revision: str
+
+
 class ASRConfig(BaseModel):
-    model: str = "gpt-4o-mini-transcribe-2025-12-15"
+    model: str = "gpt-transcribe"
+    hebrew: str = "api"  # ivrit | api
+    hebrew_local: str = "ivrit"  # key in `local` used for Hebrew
+    device: str = "auto"
+    compute_type: str = "auto"
+    beam_size: int = 1
+    local: dict[str, LocalASRModel] = Field(default_factory=dict)
 
 
 class NLUConfig(BaseModel):

@@ -19,3 +19,12 @@ wheels/
 .pytest_cache/
 .ruff_cache/
 .gradio/
+
+# Cluster job logs
+logs/
+
+# Your voice recordings stay local (only the reference texts are tracked)
+eval_data/own_recordings/*.wav
+eval_data/own_recordings/*.mp3
+eval_data/own_recordings/*.m4a
+eval_data/own_recordings/*.webm

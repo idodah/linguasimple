@@ -1,0 +1,206 @@
+[
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "10",
+  "system": "ivrit",
+  "n": 100,
+  "wer": 0.3897,
+  "wer_ci95": [
+   0.3232,
+   0.4611
+  ],
+  "cer": 0.3004,
+  "numeral_recall": 0.7273,
+  "numbers": 44,
+  "real_time_factor": 0.028,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "10",
+  "system": "whisper",
+  "n": 100,
+  "wer": 0.0843,
+  "wer_ci95": [
+   0.067,
+   0.1063
+  ],
+  "cer": 0.0405,
+  "numeral_recall": 0.7955,
+  "numbers": 44,
+  "real_time_factor": 0.017,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "5",
+  "system": "ivrit",
+  "n": 100,
+  "wer": 0.5438,
+  "wer_ci95": [
+   0.4794,
+   0.6183
+  ],
+  "cer": 0.4071,
+  "numeral_recall": 0.5909,
+  "numbers": 44,
+  "real_time_factor": 0.032,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "5",
+  "system": "whisper",
+  "n": 100,
+  "wer": 0.1231,
+  "wer_ci95": [
+   0.1011,
+   0.1471
+  ],
+  "cer": 0.0657,
+  "numeral_recall": 0.7955,
+  "numbers": 44,
+  "real_time_factor": 0.017,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "clean",
+  "system": "ivrit",
+  "n": 100,
+  "wer": 0.2944,
+  "wer_ci95": [
+   0.2219,
+   0.3771
+  ],
+  "cer": 0.2368,
+  "numeral_recall": 0.7273,
+  "numbers": 44,
+  "real_time_factor": 0.023,
+  "language_id_accuracy": 0.0
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "clean",
+  "system": "whisper",
+  "n": 100,
+  "wer": 0.0515,
+  "wer_ci95": [
+   0.0383,
+   0.0664
+  ],
+  "cer": 0.0206,
+  "numeral_recall": 0.8636,
+  "numbers": 44,
+  "real_time_factor": 0.017,
+  "language_id_accuracy": 1.0
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "10",
+  "system": "ivrit",
+  "n": 100,
+  "wer": 0.3098,
+  "wer_ci95": [
+   0.2558,
+   0.367
+  ],
+  "cer": 0.1559,
+  "numeral_recall": 0.6216,
+  "numbers": 37,
+  "real_time_factor": 0.026,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "10",
+  "system": "whisper",
+  "n": 100,
+  "wer": 0.4447,
+  "wer_ci95": [
+   0.3864,
+   0.5023
+  ],
+  "cer": 0.2018,
+  "numeral_recall": 0.5405,
+  "numbers": 37,
+  "real_time_factor": 0.022,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "5",
+  "system": "ivrit",
+  "n": 100,
+  "wer": 0.4278,
+  "wer_ci95": [
+   0.3716,
+   0.4863
+  ],
+  "cer": 0.215,
+  "numeral_recall": 0.4865,
+  "numbers": 37,
+  "real_time_factor": 0.025,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "5",
+  "system": "whisper",
+  "n": 100,
+  "wer": 0.566,
+  "wer_ci95": [
+   0.5109,
+   0.6194
+  ],
+  "cer": 0.2767,
+  "numeral_recall": 0.4865,
+  "numbers": 37,
+  "real_time_factor": 0.024,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "clean",
+  "system": "ivrit",
+  "n": 100,
+  "wer": 0.2122,
+  "wer_ci95": [
+   0.1621,
+   0.267
+  ],
+  "cer": 0.1122,
+  "numeral_recall": 0.6757,
+  "numbers": 37,
+  "real_time_factor": 0.026,
+  "language_id_accuracy": 1.0
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "clean",
+  "system": "whisper",
+  "n": 100,
+  "wer": 0.3036,
+  "wer_ci95": [
+   0.2503,
+   0.3624
+  ],
+  "cer": 0.1412,
+  "numeral_recall": 0.5946,
+  "numbers": 37,
+  "real_time_factor": 0.024,
+  "language_id_accuracy": 0.92
+ }
+]
