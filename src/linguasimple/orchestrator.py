@@ -1,0 +1,130 @@
+"""Wires providers, strategies, validation and TTS. Code, not a model, decides each step."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from linguasimple.agent.explain import ExplainAgent
+from linguasimple.agent.glossary import Glossary
+from linguasimple.clts.prompts import PromptRegistry
+from linguasimple.clts.strategies import StrategyContext
+from linguasimple.core.gate import SpeakableText, SpeechGateError, ValidatedOutput
+from linguasimple.core.settings import AppConfig, Secrets, load_config, load_secrets
+from linguasimple.core.types import CLTSRequest, Lang
+from linguasimple.nlu.llm_nlu import LLMNLU
+from linguasimple.providers.asr import ASRProvider, OpenAIASR, Transcript
+from linguasimple.providers.llm import Cache, LLMClient, OpenAILLM
+from linguasimple.providers.tts import AudioResult, ElevenLabsTTS, OpenAITTS, TTSProvider
+from linguasimple.speech_prep.prepare import prepare_for_speech
+from linguasimple.validation.judge import Judge
+from linguasimple.validation.pipeline import CLTSPipeline, Outcome, Reviser, Validator
+
+
+def use_system_tls() -> None:
+    """Use the OS certificate store (needed behind TLS-inspecting proxies or antivirus)."""
+    if os.environ.get("LINGUASIMPLE_SYSTEM_TLS", "1") == "1":
+        import truststore
+
+        truststore.inject_into_ssl()
+
+
+@dataclass
+class PipelineResult:
+    outcome: Outcome
+    speakable: SpeakableText | None = None
+    audio: AudioResult | None = None
+    tts_error: str | None = None
+
+
+class Orchestrator:
+    def __init__(
+        self,
+        config: AppConfig,
+        llm: LLMClient,
+        tts: TTSProvider | None,
+        asr: ASRProvider | None = None,
+        judge_enabled: bool = True,
+    ) -> None:
+        self.config = config
+        self.prompts = PromptRegistry(config.path(config.paths.prompts_dir))
+        self._llm = llm
+        self.tts = tts
+        self.asr = asr
+        self.nlu = LLMNLU(llm, self.prompts, config.llm.model(config.nlu.model_role))
+        self.explainer = ExplainAgent(
+            llm, Glossary(config.path(config.paths.glossary)), config.llm.model("generation")
+        )
+        ctx = StrategyContext(llm=llm, prompts=self.prompts, model=config.llm.model("generation"))
+        judge = Judge(llm, self.prompts, config.llm.model("judge")) if judge_enabled else None
+        self.pipeline = CLTSPipeline(
+            strategy_ctx=ctx,
+            validator=Validator(judge),
+            reviser=Reviser(llm, self.prompts, config.llm.model("generation")),
+            max_refinements=config.clts.max_refinements,
+        )
+
+    @classmethod
+    def from_environment(
+        cls, config: AppConfig | None = None, secrets: Secrets | None = None
+    ) -> Orchestrator:
+        use_system_tls()
+        import diskcache
+        import openai
+
+        config = config or load_config()
+        secrets = secrets or load_secrets()
+        if secrets.openai_api_key is None:
+            raise RuntimeError("OPENAI_API_KEY is not set (put it in .env)")
+        cache: Cache | None = None
+        if config.llm.cache_enabled:
+            cache = diskcache.Cache(str(config.path(config.paths.cache_dir)))
+        client = openai.OpenAI(
+            api_key=secrets.openai_api_key.get_secret_value(),
+            timeout=config.llm.timeout_s,
+            max_retries=config.llm.max_retries,
+        )
+        llm = OpenAILLM(client, cache=cache, pricing=config.llm.pricing)
+
+        tts: TTSProvider
+        if config.tts.preferred_provider == "elevenlabs" and secrets.elevenlabs_api_key is not None:
+            tts = ElevenLabsTTS(
+                secrets.elevenlabs_api_key.get_secret_value(), config.tts.elevenlabs, cache
+            )
+        else:
+            tts = OpenAITTS(client, config.tts.openai, cache)
+        asr = OpenAIASR(client, config.asr.model, cache)
+        return cls(config, llm, tts, asr)
+
+    def transcribe(self, audio: Path | bytes, language: Lang | None = None) -> Transcript:
+        if self.asr is None:
+            raise RuntimeError("no ASR provider configured")
+        return self.asr.transcribe(audio, language)
+
+    def simplify(self, request: CLTSRequest) -> Outcome:
+        return self.pipeline.run(request)
+
+    def speak(
+        self, validated: ValidatedOutput, speed: float = 1.0
+    ) -> tuple[SpeakableText, AudioResult]:
+        if self.tts is None:
+            raise RuntimeError("no TTS provider configured")
+        speakable = prepare_for_speech(validated)
+        return speakable, self.tts.synthesize(speakable, speed=speed)
+
+    def run(self, request: CLTSRequest, speak: bool = True, speed: float = 1.0) -> PipelineResult:
+        outcome = self.simplify(request)
+        result = PipelineResult(outcome=outcome)
+        if not speak:
+            return result
+        if outcome.validated is None:
+            result.tts_error = "Speech blocked: the output failed a critical check."
+            return result
+        try:
+            result.speakable, result.audio = self.speak(outcome.validated, speed)
+        except SpeechGateError:
+            raise
+        except Exception as exc:  # TTS failure must not hide the validated text
+            result.tts_error = f"TTS failed: {exc}"
+        return result

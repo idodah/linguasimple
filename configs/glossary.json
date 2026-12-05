@@ -1,0 +1,138 @@
+{
+  "source": "LinguaSimple curated glossary: short plain-language definitions written for this project. General information, not medical, legal or financial advice.",
+  "entries": [
+    {
+      "id": "anticoagulant",
+      "domain": "medical",
+      "terms": ["anticoagulant", "anticoagulants", "blood thinner", "blood thinners", "נוגד קרישה", "נוגדי קרישה", "מדלל דם", "מדללי דם"],
+      "en": "A medicine that makes blood clot more slowly. It lowers the risk of dangerous clots, but it raises the risk of bleeding.",
+      "he": "תרופה שגורמת לדם להיקרש לאט יותר. היא מורידה את הסיכון לקרישי דם מסוכנים, אבל מעלה את הסיכון לדימום."
+    },
+    {
+      "id": "gi_bleeding",
+      "domain": "medical",
+      "terms": ["gastrointestinal bleeding", "gi bleeding", "digestive bleeding", "דימום במערכת העיכול", "דימום בקיבה"],
+      "en": "Bleeding anywhere in the digestive tract, from the mouth to the bowel. Signs can include black stool or vomiting blood.",
+      "he": "דימום בכל מקום במערכת העיכול, מהפה ועד המעיים. סימנים יכולים להיות צואה שחורה או הקאה של דם."
+    },
+    {
+      "id": "hypertension",
+      "domain": "medical",
+      "terms": ["hypertension", "high blood pressure", "יתר לחץ דם", "לחץ דם גבוה"],
+      "en": "Blood pressure that stays higher than normal over time. It often has no symptoms but raises the risk of heart disease and stroke.",
+      "he": "לחץ דם שנשאר גבוה מהרגיל לאורך זמן. לרוב אין לו תסמינים, אבל הוא מעלה את הסיכון למחלות לב ולשבץ."
+    },
+    {
+      "id": "dosage",
+      "domain": "medical",
+      "terms": ["dosage", "dose", "doses", "מינון", "מינונים"],
+      "en": "How much of a medicine to take and how often.",
+      "he": "כמה תרופה לקחת ובאיזו תדירות."
+    },
+    {
+      "id": "side_effect",
+      "domain": "medical",
+      "terms": ["side effect", "side effects", "adverse effect", "תופעת לוואי", "תופעות לוואי"],
+      "en": "An unwanted effect of a medicine or treatment, in addition to the effect it is meant to have.",
+      "he": "השפעה לא רצויה של תרופה או טיפול, בנוסף להשפעה שהם אמורים לתת."
+    },
+    {
+      "id": "contraindication",
+      "domain": "medical",
+      "terms": ["contraindication", "contraindications", "contraindicated", "התווית נגד", "התוויות נגד"],
+      "en": "A reason not to use a certain medicine or treatment, because it could harm this patient.",
+      "he": "סיבה לא להשתמש בתרופה או בטיפול מסוים, כי הם עלולים להזיק למטופל הזה."
+    },
+    {
+      "id": "chronic",
+      "domain": "medical",
+      "terms": ["chronic", "chronic disease", "כרוני", "כרונית", "מחלה כרונית"],
+      "en": "Lasting a long time or coming back again and again, usually for months or years.",
+      "he": "נמשך זמן רב או חוזר שוב ושוב, בדרך כלל במשך חודשים או שנים."
+    },
+    {
+      "id": "acute",
+      "domain": "medical",
+      "terms": ["acute", "חריף", "חריפה", "אקוטי"],
+      "en": "Starting suddenly and usually lasting a short time.",
+      "he": "מתחיל פתאום ובדרך כלל נמשך זמן קצר."
+    },
+    {
+      "id": "inflammation",
+      "domain": "medical",
+      "terms": ["inflammation", "inflamed", "דלקת", "דלקתי"],
+      "en": "The body's reaction to injury or infection. It can cause redness, heat, swelling and pain.",
+      "he": "תגובה של הגוף לפציעה או לזיהום. היא יכולה לגרום לאודם, חום, נפיחות וכאב."
+    },
+    {
+      "id": "antibiotic",
+      "domain": "medical",
+      "terms": ["antibiotic", "antibiotics", "אנטיביוטיקה"],
+      "en": "A medicine that kills bacteria or stops them from growing. It does not work against viruses such as the flu.",
+      "he": "תרופה שהורגת חיידקים או עוצרת את הגדילה שלהם. היא לא עובדת נגד נגיפים כמו שפעת."
+    },
+    {
+      "id": "biopsy",
+      "domain": "medical",
+      "terms": ["biopsy", "ביופסיה"],
+      "en": "Taking a small piece of tissue from the body so it can be checked in a laboratory.",
+      "he": "לקיחה של חתיכה קטנה של רקמה מהגוף כדי לבדוק אותה במעבדה."
+    },
+    {
+      "id": "referral",
+      "domain": "administrative",
+      "terms": ["referral", "הפניה", "הפנייה"],
+      "en": "A document from a doctor that sends you to a specialist, a test or a treatment.",
+      "he": "מסמך מרופא ששולח אותך לרופא מומחה, לבדיקה או לטיפול."
+    },
+    {
+      "id": "copayment",
+      "domain": "administrative",
+      "terms": ["copayment", "co-payment", "copay", "deductible", "השתתפות עצמית"],
+      "en": "The part of a cost that you pay yourself, even when insurance or the health fund pays the rest.",
+      "he": "החלק מהמחיר שאתה משלם בעצמך, גם כשהביטוח או קופת החולים משלמים את השאר."
+    },
+    {
+      "id": "health_fund",
+      "domain": "administrative",
+      "terms": ["health fund", "health maintenance organization", "hmo", "kupat holim", "קופת חולים", "קופ\"ח"],
+      "en": "In Israel, one of the organizations that provide public health services to their members, such as doctors, tests and medicines.",
+      "he": "בישראל, אחד הארגונים שנותנים לחברים בהם שירותי בריאות ציבוריים, כמו רופאים, בדיקות ותרופות."
+    },
+    {
+      "id": "national_insurance",
+      "domain": "administrative",
+      "terms": ["national insurance", "national insurance institute", "bituah leumi", "ביטוח לאומי", "המוסד לביטוח לאומי"],
+      "en": "The Israeli government body that collects social insurance payments and pays benefits, such as old-age, unemployment and disability benefits.",
+      "he": "הגוף הממשלתי בישראל שגובה דמי ביטוח ומשלם קצבאות, כמו קצבת זקנה, דמי אבטלה וקצבת נכות."
+    },
+    {
+      "id": "arnona",
+      "domain": "administrative",
+      "terms": ["arnona", "municipal tax", "property tax", "ארנונה"],
+      "en": "A local tax in Israel that people pay to their city or council for the property they live in or use.",
+      "he": "מס מקומי בישראל שמשלמים לעירייה או למועצה על נכס שגרים בו או משתמשים בו."
+    },
+    {
+      "id": "power_of_attorney",
+      "domain": "legal",
+      "terms": ["power of attorney", "lasting power of attorney", "ייפוי כוח", "ייפוי כוח מתמשך"],
+      "en": "A legal document that lets another person act or make decisions for you.",
+      "he": "מסמך משפטי שמאפשר לאדם אחר לפעול או לקבל החלטות בשמך."
+    },
+    {
+      "id": "arrangements_law",
+      "domain": "government",
+      "terms": ["arrangements law", "economic arrangements law", "חוק ההסדרים"],
+      "en": "In Israel, a law passed together with the state budget that changes many other laws needed to carry out the government's economic plan.",
+      "he": "בישראל, חוק שעובר יחד עם תקציב המדינה ומשנה חוקים רבים אחרים כדי לבצע את התוכנית הכלכלית של הממשלה."
+    },
+    {
+      "id": "regulations",
+      "domain": "government",
+      "terms": ["regulations", "regulation", "תקנות", "תקנה"],
+      "en": "Detailed rules made by a minister or a government body under a law passed by parliament.",
+      "he": "כללים מפורטים שקובע שר או גוף ממשלתי, על פי חוק שהכנסת חוקקה."
+    }
+  ]
+}

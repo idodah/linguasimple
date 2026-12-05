@@ -1,0 +1,81 @@
+# LinguaSimple
+
+LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and reads the result aloud. It implements the five cross-lingual text simplification (CLTS) strategies from my MSc thesis. Every output is validated before it can be spoken.
+
+> Status: Day 2 of 5. Text and voice input, both UI modes, validation, the speech gate, Hebrew speech preparation and TTS work. DictaBERT morphology (Day 3), ivrit.ai ASR (Day 4) and the evaluation (Day 5) are next.
+
+## Two ways to use it
+
+- **Mode B (natural language)**: type or say a request such as "Translate this into simple Hebrew: …", "תקריא שוב לאט יותר" or "What does anticoagulant mean?". Follow-ups ("make it simpler", "read it slower", "say it again", "translate the previous answer into English") reuse the last answer. Re-reading never calls the LLM.
+- **Mode A (structured)**: choose direction, strategy, simplification level and form of address yourself; type or record the source text.
+
+## Quick start
+
+```bash
+uv sync
+cp .env.example .env          # add OPENAI_API_KEY (and optionally ELEVENLABS_API_KEY)
+uv run linguasimple ui        # Gradio app on http://127.0.0.1:7860
+uv run linguasimple translate -d en-he -s direct --speak out.mp3 "Your text here"
+```
+
+## How a request flows
+
+1. **Strategy** generates a simplified translation.
+2. **Deterministic checks**: the output is not empty, it is in the target language (by script share), and its numbers match the source (digits, Hebrew/English number words, "3 million" = "3,000,000").
+3. **LLM judge** (strict JSON) scores meaning, simplicity and fluency, and lists added or omitted information, entity errors and reversed negations.
+4. **Refinement**: issues go back to the model as a revision request, at most `max_refinements` times. The best attempt is kept.
+5. **Speech gate**: only an output without critical issues becomes a `ValidatedOutput`. Speech preparation turns it into `SpeakableText`, the only type TTS accepts. Failed outputs are shown with a warning and are never spoken.
+6. **Hebrew speech preparation** rewrites what the voice reads (the displayed text keeps its digits):
+   - numbers agree with the counted noun: "2 טבליות" → "שתי טבליות", "3 ימים" → "שלושה ימים"; ages and years use the counting form;
+   - dates and times: "12/01/2027 בשעה 9:30" → "שנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי";
+   - percentages and shekels: "שני אחוז", "מאה ועשרים שקלים";
+   - about 40 acronyms: "ד״ר" → "דוקטור", "בת״א" → "בתל אביב".
+
+**Voice input** uses OpenAI `gpt-transcribe`, which transcribes in the spoken language. `gpt-4o-mini-transcribe` was rejected: on a spoken "translate this into Hebrew: …" request it sometimes translated the audio or dropped the instruction.
+
+**Mode B understanding** is one forced function call (`route_request`) that returns an intent and slots. Code then checks the result: a source text that is not literally in the message is discarded. A keyword-based baseline (`nlu/rules.py`) is the fallback and the comparison point.
+
+**Explaining a term** is the one place where the model picks its own actions. It calls `lookup_glossary` over a small curated glossary ([configs/glossary.json](configs/glossary.json)), at most 3 rounds. Answers cite the entries used, or say the term was not found. Explanations are shown as text and are not spoken, because they don't go through CLTS validation.
+
+| Severity | Examples | Effect |
+| --- | --- | --- |
+| critical | wrong language, number not in source, reversed negation | triggers revision; blocks speech if it remains |
+| error | number missing, added or omitted information, meaning ≤ 2/5 | triggers revision; speech allowed with a warning |
+| warning | low simplicity or fluency, very long output | shown only |
+
+## Strategies
+
+| Strategy | Calls | Thesis instruction |
+| --- | --- | --- |
+| `direct` | 1 | Please simplify the following text in {lang}: |
+| `composition_ts` | 1 | Please first translate the following text to {lang} and then simplify the translated text in {lang}: |
+| `composition_st` | 1 | Please first simplify the following text and then translate the simplification to {lang}: |
+| `decomposition_ts` | 2 | Please translate the following text to {lang}: → Please simplify the following text in {lang}: |
+| `decomposition_st` | 2 | Please simplify the following text: → Please translate the following text to {lang}: |
+
+There is one prompt set, [configs/prompts/thesis.yaml](configs/prompts/thesis.yaml). It keeps each thesis instruction word for word (only the final ":" becomes ".") and adds three things:
+- The source is delimited and marked as data, which defends against prompt injection.
+- The model returns JSON with the intermediate task results (translation or simplification), shown in the research panel.
+- There are options for a simplification level and a Hebrew form of address.
+
+Each run records the prompt file's hash.
+
+## Configuration
+
+[configs/app.yaml](configs/app.yaml) pins dated model snapshots and per-model API parameters, the refinement limit, the TTS voice (one voice for both languages) and the LLM price table (fill it to get cost reports). LLM responses and audio are cached in `.cache/` so repeated runs are free and reproducible.
+
+On networks that inspect TLS, the app uses the OS certificate store (`truststore`). Set `LINGUASIMPLE_SYSTEM_TLS=0` to disable this.
+
+## Development
+
+```bash
+uv run pytest                                  # unit tests, no API calls
+LINGUASIMPLE_LIVE_TESTS=1 uv run pytest -m live   # real OpenAI/TTS calls
+uv run ruff check src tests && uv run pyright
+```
+
+Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms), `speech_prep`, `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (Mode B sessions), `orchestrator.py`, `cli.py` and `ui/`.
+
+## Privacy
+
+Nothing is stored besides the local response, transcription and audio cache in `.cache/`. Mode B session context lives in memory only and disappears when the browser tab closes. Gradio analytics are disabled. API keys live only in `.env`.

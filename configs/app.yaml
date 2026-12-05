@@ -1,0 +1,53 @@
+# LinguaSimple application config. Secrets live in .env, never here.
+
+llm:
+  # Dated snapshots keep experiments reproducible. `params` are passed to the API as-is,
+  # because models differ in what they accept (gpt-5.5 rejects temperature != 1).
+  models:
+    # Cheaper and faster default. For the strong model use:
+    #   id: gpt-5.5-2026-04-23, params: {reasoning_effort: low}
+    generation:
+      id: gpt-5.4-mini-2026-03-17
+      params: {temperature: 0}
+    judge:
+      id: gpt-5.4-mini-2026-03-17
+      params: {temperature: 0}
+    mini:
+      id: gpt-5.4-mini-2026-03-17
+      params: {temperature: 0}
+  timeout_s: 120
+  max_retries: 3
+  cache_enabled: true
+  # USD per 1M tokens; null = unknown (cost is then not reported). Fill from current pricing.
+  pricing: {}
+
+clts:
+  default_strategy: direct
+  max_refinements: 2
+
+asr:
+  # Transcribes in the spoken language (never translates). Day 4 adds ivrit.ai for Hebrew.
+  # gpt-4o-mini-transcribe was rejected: on a spoken "translate this into Hebrew: ..." request
+  # it sometimes translated the audio or dropped the instruction (tested 2026-12-05).
+  # gpt-transcribe was verbatim with or without a language hint. No dated snapshot exists yet.
+  model: gpt-transcribe
+
+nlu:
+  model_role: mini   # key under llm.models used for Mode B request understanding
+
+tts:
+  # elevenlabs is used when ELEVENLABS_API_KEY is set; otherwise openai.
+  # One voice speaks both Hebrew and English.
+  preferred_provider: elevenlabs
+  elevenlabs:
+    model_id: eleven_v3
+    output_format: mp3_44100_128
+    voice_id: JBFqnCBsd6RMkjVDRZzb
+  openai:
+    model: gpt-4o-mini-tts-2025-12-15
+    voice: coral
+
+paths:
+  cache_dir: .cache
+  prompts_dir: configs/prompts
+  glossary: configs/glossary.json
