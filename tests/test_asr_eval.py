@@ -157,7 +157,7 @@ def test_build_asr_falls_back_to_api_when_ivrit_is_off() -> None:
     assert build_asr(off, api, None) is api  # type: ignore[arg-type]
     on = build_asr(config, api, None)  # type: ignore[arg-type]
     try:
-        import faster_whisper  # noqa: F401
+        import faster_whisper  # noqa: F401  # pyright: ignore[reportMissingImports]
     except ImportError:
         assert on is api
     else:
