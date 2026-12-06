@@ -43,13 +43,20 @@ def _hebrew_digits_to_words(text: str) -> str:
         return text
     from linguasimple.hebrew.numbers import cardinal
 
+    def say(digits: str) -> str:
+        value = int(digits)
+        return cardinal(value, "f") if value < 10**12 else digits
+
     def repl(m: re.Match[str]) -> str:
-        raw = m.group(0).replace(",", "")
-        if "." in raw:
-            integer, _, fraction = raw.partition(".")
-            return f"{cardinal(int(integer), 'f')} נקודה {cardinal(int(fraction), 'f')}"
-        value = int(raw)
-        return cardinal(value, "f") if value < 10**12 else m.group(0)
+        raw = m.group(0)
+        if "," in raw:
+            raw = raw.replace(",", "") if _THOUSANDS.match(raw) else raw.replace(",", ".")
+        parts = raw.split(".")
+        if len(parts) == 2:  # a decimal: 3.5
+            return f"{say(parts[0])} נקודה {say(parts[1])}"
+        return " ".join(say(p) for p in parts)  # a plain number, or a date/version like 1.1.11
+
+    _THOUSANDS = re.compile(r"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$")
 
     return _DIGITS.sub(repl, text)
 

@@ -27,6 +27,7 @@ from linguasimple.providers.asr import FasterWhisperASR, RoutedASR, Transcript
         ("Hello, World", "hello world"),
         ("גיל 65", "גיל שישים וחמש"),
         ("ב-2024", "באלפיים עשרים וארבע"),
+        ("ב-1.1.11 ו-3.5 ו-1,250", "באחת אחת אחת עשרה ושלוש נקודה חמש ואלף מאתיים וחמישים"),
         ("מ־3", "משלוש"),
         ("Room 65", "room 65"),  # digits stay digits in English
     ],

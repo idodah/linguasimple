@@ -1,0 +1,104 @@
+[
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "10",
+  "system": "openai",
+  "n": 100,
+  "wer": 0.0492,
+  "wer_ci95": [
+   0.0376,
+   0.0622
+  ],
+  "cer": 0.0206,
+  "numeral_recall": 0.8864,
+  "numbers": 44,
+  "real_time_factor": 0.099,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "5",
+  "system": "openai",
+  "n": 100,
+  "wer": 0.088,
+  "wer_ci95": [
+   0.0698,
+   0.1084
+  ],
+  "cer": 0.0468,
+  "numeral_recall": 0.8864,
+  "numbers": 44,
+  "real_time_factor": 0.096,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "en",
+  "snr": "clean",
+  "system": "openai",
+  "n": 100,
+  "wer": 0.041,
+  "wer_ci95": [
+   0.0295,
+   0.0562
+  ],
+  "cer": 0.0169,
+  "numeral_recall": 0.9091,
+  "numbers": 44,
+  "real_time_factor": 0.098,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "10",
+  "system": "openai",
+  "n": 100,
+  "wer": 0.3036,
+  "wer_ci95": [
+   0.2503,
+   0.3637
+  ],
+  "cer": 0.1711,
+  "numeral_recall": 0.5676,
+  "numbers": 37,
+  "real_time_factor": 0.107,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "5",
+  "system": "openai",
+  "n": 100,
+  "wer": 0.4001,
+  "wer_ci95": [
+   0.3399,
+   0.4644
+  ],
+  "cer": 0.2279,
+  "numeral_recall": 0.5676,
+  "numbers": 37,
+  "real_time_factor": 0.118,
+  "language_id_accuracy": null
+ },
+ {
+  "dataset": "fleurs",
+  "language": "he",
+  "snr": "clean",
+  "system": "openai",
+  "n": 100,
+  "wer": 0.2071,
+  "wer_ci95": [
+   0.1585,
+   0.2657
+  ],
+  "cer": 0.1172,
+  "numeral_recall": 0.6486,
+  "numbers": 37,
+  "real_time_factor": 0.113,
+  "language_id_accuracy": null
+ }
+]
