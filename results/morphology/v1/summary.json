@@ -1,0 +1,21 @@
+{
+ "tp": 10,
+ "fn": 10,
+ "fp": 0,
+ "tn": 20,
+ "precision": 1.0,
+ "recall": 0.5,
+ "f1": 0.667,
+ "by_relation": {
+  "subject-verb": {
+   "detected": 4,
+   "right_relation": 3,
+   "n": 10
+  },
+  "noun-adjective": {
+   "detected": 6,
+   "right_relation": 6,
+   "n": 10
+  }
+ }
+}

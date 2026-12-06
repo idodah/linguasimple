@@ -82,6 +82,38 @@ def fleurs(language: Lang, n: int, cache_dir: Path, seed: int = 13) -> list[Utte
     ]
 
 
+@dataclass(frozen=True)
+class ParallelSentence:
+    id: str
+    en: str
+    he: str
+
+    def text(self, lang: Lang) -> str:
+        return self.en if lang is Lang.EN else self.he
+
+
+def fleurs_parallel(n: int, seed: int = 13, min_words: int = 18) -> list[ParallelSentence]:
+    """n English-Hebrew sentence pairs from the FLEURS test transcripts (FLoRes-based, so the
+    same sentence id is a human translation in both languages). Only longer sentences
+    (>= min_words English words) are kept: short ones leave little to simplify."""
+    from huggingface_hub import hf_hub_download
+
+    texts: dict[Lang, dict[str, str]] = {}
+    for lang, config in FLEURS_CONFIG.items():
+        tsv = hf_hub_download(
+            FLEURS_REPO, f"data/{config}/test.tsv", repo_type="dataset", revision=FLEURS_REVISION
+        )
+        with open(tsv, encoding="utf-8") as f:
+            rows = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
+            texts[lang] = {}
+            for row in rows:
+                texts[lang].setdefault(row[0], unquote_csv(row[2]))
+    shared = sorted(set(texts[Lang.EN]) & set(texts[Lang.HE]), key=int)
+    long = [i for i in shared if len(texts[Lang.EN][i].split()) >= min_words]
+    chosen = sorted(random.Random(seed).sample(long, min(n, len(long))), key=int)
+    return [ParallelSentence(f"fleurs-{i}", texts[Lang.EN][i], texts[Lang.HE][i]) for i in chosen]
+
+
 def own_recordings(folder: Path) -> list[Utterance]:
     """Your recordings: audio files plus references.tsv with columns file, language, text, tags.
     tags is a comma-separated list such as numbers,names,codeswitch."""

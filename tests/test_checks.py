@@ -48,6 +48,27 @@ def test_hebrew_number_words_with_prefixes() -> None:
     assert {3.0, 1000.0, 3000.0} <= word_number_values("ושלושה אלף")
 
 
+@pytest.mark.parametrize(
+    ("source", "output"),
+    [  # found in the Day 5 CLTS run: these were flagged critical and "fixed" by revision
+        ("The tenth named storm of the season formed today.", "הסופה ה-10 בעונה נוצרה היום."),
+        (
+            "Gourley finished eleventh. Jelinek finished sixteenth.",
+            "גורלי סיים במקום ה-11. ילינק סיים במקום ה-16.",
+        ),
+        (
+            "גורלי סיים במקום האחד עשר. ילינק סיים במקום השישה עשר.",
+            "Gourley finished 11th. Jelinek finished 16th.",
+        ),
+        ("הוא חגג עשרים ואחת שנים לנישואיו.", "He celebrated 21 years of marriage."),
+        ("It lasted twenty-one days.", "זה נמשך 21 ימים."),
+        ("היא הגיעה במקום השלישי.", "She came 3rd."),
+    ],
+)
+def test_ordinals_teens_and_compound_number_words(source: str, output: str) -> None:
+    assert check_numbers(source, output) == []
+
+
 def test_same_numbers_pass() -> None:
     assert check_numbers("Budget of 3 million in 2024.", "תקציב של 3 מיליון ב-2024.") == []
 

@@ -134,13 +134,31 @@ def test_agreement_errors(sentence: str, relations: list[str]) -> None:
         assert "number" in errors[0].message()
 
 
+def test_coordinated_nouns_share_a_plural_adjective() -> None:
+    from linguasimple.hebrew.morphology import Token
+
+    def tok(text: str, pos: str, gender: str, number: str, dep: str, head: int) -> Token:
+        feats = {"Gender": gender, "Number": number}
+        return Token(text, 0, 0, pos, feats, text, dep, head, 0)
+
+    # "האופי והזהות הילידיים" (found as a false alarm in the Day 5 CLTS outputs)
+    tokens = (
+        tok("האופי", "NOUN", "Masc", "Sing", "obl", -1),
+        tok("והזהות", "NOUN", "Fem", "Sing", "conj", 0),
+        tok("הילידיים", "ADJ", "Masc", "Plur", "amod", 0),
+    )
+    assert agreement_errors(Analysis("האופי והזהות הילידיים", tokens)) == []
+    single = (tokens[0], tok("הילידיים", "ADJ", "Masc", "Plur", "amod", 0))
+    assert [e.relation for e in agreement_errors(Analysis("", single))] == ["noun-adjective"]
+
+
 def test_validator_adds_agreement_issue_for_hebrew_only() -> None:
     validator = Validator(judge=None, analyzer=FixtureAnalyzer())
     he = CLTSRequest(
         source_text="The kids play in the yard.", source_lang=Lang.EN, target_lang=Lang.HE
     )
     issues = validator.validate(he, "הילדים משחק בחצר.").issues
-    assert [(i.check, i.severity) for i in issues] == [("hebrew.agreement", Severity.ERROR)]
+    assert [(i.check, i.severity) for i in issues] == [("hebrew.agreement", Severity.WARNING)]
 
     analyzer = FixtureAnalyzer()
     en = CLTSRequest(source_text="הילדים משחקים בחצר.", source_lang=Lang.HE, target_lang=Lang.EN)

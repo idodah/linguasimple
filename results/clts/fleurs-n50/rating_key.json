@@ -1,0 +1,1002 @@
+{
+ "R001": {
+  "direction": "en-he",
+  "sentence": "fleurs-1706",
+  "strategy": "composition_ts"
+ },
+ "R002": {
+  "direction": "he-en",
+  "sentence": "fleurs-1707",
+  "strategy": "composition_ts"
+ },
+ "R003": {
+  "direction": "en-he",
+  "sentence": "fleurs-1982",
+  "strategy": "direct"
+ },
+ "R004": {
+  "direction": "he-en",
+  "sentence": "fleurs-1819",
+  "strategy": "composition_ts"
+ },
+ "R005": {
+  "direction": "he-en",
+  "sentence": "fleurs-1724",
+  "strategy": "composition_ts"
+ },
+ "R006": {
+  "direction": "he-en",
+  "sentence": "fleurs-1933",
+  "strategy": "direct"
+ },
+ "R007": {
+  "direction": "he-en",
+  "sentence": "fleurs-1734",
+  "strategy": "direct"
+ },
+ "R008": {
+  "direction": "en-he",
+  "sentence": "fleurs-1996",
+  "strategy": "composition_ts"
+ },
+ "R009": {
+  "direction": "en-he",
+  "sentence": "fleurs-1900",
+  "strategy": "decomposition_ts"
+ },
+ "R010": {
+  "direction": "en-he",
+  "sentence": "fleurs-1754",
+  "strategy": "decomposition_st"
+ },
+ "R011": {
+  "direction": "he-en",
+  "sentence": "fleurs-1765",
+  "strategy": "decomposition_st"
+ },
+ "R012": {
+  "direction": "en-he",
+  "sentence": "fleurs-1756",
+  "strategy": "composition_st"
+ },
+ "R013": {
+  "direction": "he-en",
+  "sentence": "fleurs-1756",
+  "strategy": "composition_st"
+ },
+ "R014": {
+  "direction": "he-en",
+  "sentence": "fleurs-1734",
+  "strategy": "composition_ts"
+ },
+ "R015": {
+  "direction": "he-en",
+  "sentence": "fleurs-1756",
+  "strategy": "composition_ts"
+ },
+ "R016": {
+  "direction": "en-he",
+  "sentence": "fleurs-1964",
+  "strategy": "composition_st"
+ },
+ "R017": {
+  "direction": "he-en",
+  "sentence": "fleurs-1933",
+  "strategy": "decomposition_ts"
+ },
+ "R018": {
+  "direction": "he-en",
+  "sentence": "fleurs-1993",
+  "strategy": "decomposition_st"
+ },
+ "R019": {
+  "direction": "he-en",
+  "sentence": "fleurs-1849",
+  "strategy": "direct"
+ },
+ "R020": {
+  "direction": "he-en",
+  "sentence": "fleurs-1950",
+  "strategy": "composition_ts"
+ },
+ "R021": {
+  "direction": "he-en",
+  "sentence": "fleurs-1950",
+  "strategy": "decomposition_ts"
+ },
+ "R022": {
+  "direction": "he-en",
+  "sentence": "fleurs-1993",
+  "strategy": "composition_ts"
+ },
+ "R023": {
+  "direction": "en-he",
+  "sentence": "fleurs-1670",
+  "strategy": "composition_ts"
+ },
+ "R024": {
+  "direction": "he-en",
+  "sentence": "fleurs-1819",
+  "strategy": "direct"
+ },
+ "R025": {
+  "direction": "en-he",
+  "sentence": "fleurs-1754",
+  "strategy": "direct"
+ },
+ "R026": {
+  "direction": "en-he",
+  "sentence": "fleurs-1987",
+  "strategy": "decomposition_ts"
+ },
+ "R027": {
+  "direction": "en-he",
+  "sentence": "fleurs-1724",
+  "strategy": "decomposition_st"
+ },
+ "R028": {
+  "direction": "he-en",
+  "sentence": "fleurs-1707",
+  "strategy": "decomposition_st"
+ },
+ "R029": {
+  "direction": "he-en",
+  "sentence": "fleurs-1993",
+  "strategy": "decomposition_ts"
+ },
+ "R030": {
+  "direction": "he-en",
+  "sentence": "fleurs-1909",
+  "strategy": "decomposition_st"
+ },
+ "R031": {
+  "direction": "en-he",
+  "sentence": "fleurs-1964",
+  "strategy": "composition_ts"
+ },
+ "R032": {
+  "direction": "en-he",
+  "sentence": "fleurs-1742",
+  "strategy": "composition_st"
+ },
+ "R033": {
+  "direction": "en-he",
+  "sentence": "fleurs-1950",
+  "strategy": "decomposition_st"
+ },
+ "R034": {
+  "direction": "he-en",
+  "sentence": "fleurs-1909",
+  "strategy": "decomposition_ts"
+ },
+ "R035": {
+  "direction": "en-he",
+  "sentence": "fleurs-1950",
+  "strategy": "direct"
+ },
+ "R036": {
+  "direction": "en-he",
+  "sentence": "fleurs-1999",
+  "strategy": "composition_st"
+ },
+ "R037": {
+  "direction": "he-en",
+  "sentence": "fleurs-1900",
+  "strategy": "composition_ts"
+ },
+ "R038": {
+  "direction": "en-he",
+  "sentence": "fleurs-1724",
+  "strategy": "decomposition_ts"
+ },
+ "R039": {
+  "direction": "he-en",
+  "sentence": "fleurs-1819",
+  "strategy": "decomposition_ts"
+ },
+ "R040": {
+  "direction": "en-he",
+  "sentence": "fleurs-1742",
+  "strategy": "decomposition_ts"
+ },
+ "R041": {
+  "direction": "en-he",
+  "sentence": "fleurs-1706",
+  "strategy": "composition_st"
+ },
+ "R042": {
+  "direction": "en-he",
+  "sentence": "fleurs-1896",
+  "strategy": "composition_st"
+ },
+ "R043": {
+  "direction": "he-en",
+  "sentence": "fleurs-1665",
+  "strategy": "composition_st"
+ },
+ "R044": {
+  "direction": "en-he",
+  "sentence": "fleurs-1706",
+  "strategy": "decomposition_ts"
+ },
+ "R045": {
+  "direction": "en-he",
+  "sentence": "fleurs-1993",
+  "strategy": "composition_st"
+ },
+ "R046": {
+  "direction": "he-en",
+  "sentence": "fleurs-1665",
+  "strategy": "decomposition_st"
+ },
+ "R047": {
+  "direction": "en-he",
+  "sentence": "fleurs-1996",
+  "strategy": "direct"
+ },
+ "R048": {
+  "direction": "en-he",
+  "sentence": "fleurs-1670",
+  "strategy": "decomposition_ts"
+ },
+ "R049": {
+  "direction": "en-he",
+  "sentence": "fleurs-1742",
+  "strategy": "composition_ts"
+ },
+ "R050": {
+  "direction": "en-he",
+  "sentence": "fleurs-1742",
+  "strategy": "decomposition_st"
+ },
+ "R051": {
+  "direction": "he-en",
+  "sentence": "fleurs-1836",
+  "strategy": "composition_st"
+ },
+ "R052": {
+  "direction": "en-he",
+  "sentence": "fleurs-1987",
+  "strategy": "decomposition_st"
+ },
+ "R053": {
+  "direction": "he-en",
+  "sentence": "fleurs-1756",
+  "strategy": "direct"
+ },
+ "R054": {
+  "direction": "en-he",
+  "sentence": "fleurs-1724",
+  "strategy": "composition_st"
+ },
+ "R055": {
+  "direction": "en-he",
+  "sentence": "fleurs-1999",
+  "strategy": "decomposition_st"
+ },
+ "R056": {
+  "direction": "he-en",
+  "sentence": "fleurs-1766",
+  "strategy": "composition_st"
+ },
+ "R057": {
+  "direction": "en-he",
+  "sentence": "fleurs-1789",
+  "strategy": "composition_ts"
+ },
+ "R058": {
+  "direction": "en-he",
+  "sentence": "fleurs-2002",
+  "strategy": "composition_st"
+ },
+ "R059": {
+  "direction": "he-en",
+  "sentence": "fleurs-1707",
+  "strategy": "composition_st"
+ },
+ "R060": {
+  "direction": "en-he",
+  "sentence": "fleurs-1670",
+  "strategy": "composition_st"
+ },
+ "R061": {
+  "direction": "en-he",
+  "sentence": "fleurs-1996",
+  "strategy": "decomposition_ts"
+ },
+ "R062": {
+  "direction": "en-he",
+  "sentence": "fleurs-1999",
+  "strategy": "direct"
+ },
+ "R063": {
+  "direction": "en-he",
+  "sentence": "fleurs-1706",
+  "strategy": "direct"
+ },
+ "R064": {
+  "direction": "en-he",
+  "sentence": "fleurs-1950",
+  "strategy": "decomposition_ts"
+ },
+ "R065": {
+  "direction": "en-he",
+  "sentence": "fleurs-1900",
+  "strategy": "direct"
+ },
+ "R066": {
+  "direction": "en-he",
+  "sentence": "fleurs-2002",
+  "strategy": "composition_ts"
+ },
+ "R067": {
+  "direction": "en-he",
+  "sentence": "fleurs-1996",
+  "strategy": "decomposition_st"
+ },
+ "R068": {
+  "direction": "en-he",
+  "sentence": "fleurs-1987",
+  "strategy": "direct"
+ },
+ "R069": {
+  "direction": "en-he",
+  "sentence": "fleurs-1789",
+  "strategy": "decomposition_st"
+ },
+ "R070": {
+  "direction": "en-he",
+  "sentence": "fleurs-1998",
+  "strategy": "composition_ts"
+ },
+ "R071": {
+  "direction": "he-en",
+  "sentence": "fleurs-1836",
+  "strategy": "decomposition_ts"
+ },
+ "R072": {
+  "direction": "he-en",
+  "sentence": "fleurs-1900",
+  "strategy": "decomposition_ts"
+ },
+ "R073": {
+  "direction": "en-he",
+  "sentence": "fleurs-1756",
+  "strategy": "composition_ts"
+ },
+ "R074": {
+  "direction": "he-en",
+  "sentence": "fleurs-1964",
+  "strategy": "composition_ts"
+ },
+ "R075": {
+  "direction": "he-en",
+  "sentence": "fleurs-2006",
+  "strategy": "decomposition_st"
+ },
+ "R076": {
+  "direction": "en-he",
+  "sentence": "fleurs-1993",
+  "strategy": "decomposition_ts"
+ },
+ "R077": {
+  "direction": "en-he",
+  "sentence": "fleurs-1993",
+  "strategy": "decomposition_st"
+ },
+ "R078": {
+  "direction": "en-he",
+  "sentence": "fleurs-1754",
+  "strategy": "composition_st"
+ },
+ "R079": {
+  "direction": "he-en",
+  "sentence": "fleurs-1765",
+  "strategy": "composition_ts"
+ },
+ "R080": {
+  "direction": "he-en",
+  "sentence": "fleurs-2006",
+  "strategy": "composition_ts"
+ },
+ "R081": {
+  "direction": "he-en",
+  "sentence": "fleurs-1933",
+  "strategy": "composition_ts"
+ },
+ "R082": {
+  "direction": "en-he",
+  "sentence": "fleurs-1742",
+  "strategy": "direct"
+ },
+ "R083": {
+  "direction": "he-en",
+  "sentence": "fleurs-1951",
+  "strategy": "direct"
+ },
+ "R084": {
+  "direction": "en-he",
+  "sentence": "fleurs-1896",
+  "strategy": "decomposition_ts"
+ },
+ "R085": {
+  "direction": "en-he",
+  "sentence": "fleurs-2002",
+  "strategy": "decomposition_ts"
+ },
+ "R086": {
+  "direction": "en-he",
+  "sentence": "fleurs-1765",
+  "strategy": "composition_st"
+ },
+ "R087": {
+  "direction": "en-he",
+  "sentence": "fleurs-1754",
+  "strategy": "composition_ts"
+ },
+ "R088": {
+  "direction": "en-he",
+  "sentence": "fleurs-1998",
+  "strategy": "direct"
+ },
+ "R089": {
+  "direction": "he-en",
+  "sentence": "fleurs-1766",
+  "strategy": "direct"
+ },
+ "R090": {
+  "direction": "he-en",
+  "sentence": "fleurs-1951",
+  "strategy": "composition_st"
+ },
+ "R091": {
+  "direction": "he-en",
+  "sentence": "fleurs-1665",
+  "strategy": "direct"
+ },
+ "R092": {
+  "direction": "en-he",
+  "sentence": "fleurs-1982",
+  "strategy": "decomposition_ts"
+ },
+ "R093": {
+  "direction": "he-en",
+  "sentence": "fleurs-1756",
+  "strategy": "decomposition_ts"
+ },
+ "R094": {
+  "direction": "en-he",
+  "sentence": "fleurs-1964",
+  "strategy": "decomposition_ts"
+ },
+ "R095": {
+  "direction": "en-he",
+  "sentence": "fleurs-1734",
+  "strategy": "decomposition_st"
+ },
+ "R096": {
+  "direction": "he-en",
+  "sentence": "fleurs-1765",
+  "strategy": "decomposition_ts"
+ },
+ "R097": {
+  "direction": "he-en",
+  "sentence": "fleurs-1849",
+  "strategy": "decomposition_st"
+ },
+ "R098": {
+  "direction": "he-en",
+  "sentence": "fleurs-1982",
+  "strategy": "decomposition_st"
+ },
+ "R099": {
+  "direction": "he-en",
+  "sentence": "fleurs-1734",
+  "strategy": "decomposition_st"
+ },
+ "R100": {
+  "direction": "he-en",
+  "sentence": "fleurs-1766",
+  "strategy": "decomposition_st"
+ },
+ "R101": {
+  "direction": "en-he",
+  "sentence": "fleurs-1982",
+  "strategy": "composition_ts"
+ },
+ "R102": {
+  "direction": "he-en",
+  "sentence": "fleurs-1993",
+  "strategy": "composition_st"
+ },
+ "R103": {
+  "direction": "he-en",
+  "sentence": "fleurs-1982",
+  "strategy": "direct"
+ },
+ "R104": {
+  "direction": "he-en",
+  "sentence": "fleurs-1849",
+  "strategy": "composition_ts"
+ },
+ "R105": {
+  "direction": "he-en",
+  "sentence": "fleurs-1756",
+  "strategy": "decomposition_st"
+ },
+ "R106": {
+  "direction": "en-he",
+  "sentence": "fleurs-1987",
+  "strategy": "composition_st"
+ },
+ "R107": {
+  "direction": "he-en",
+  "sentence": "fleurs-1993",
+  "strategy": "direct"
+ },
+ "R108": {
+  "direction": "en-he",
+  "sentence": "fleurs-1765",
+  "strategy": "decomposition_ts"
+ },
+ "R109": {
+  "direction": "en-he",
+  "sentence": "fleurs-1900",
+  "strategy": "composition_st"
+ },
+ "R110": {
+  "direction": "en-he",
+  "sentence": "fleurs-1734",
+  "strategy": "direct"
+ },
+ "R111": {
+  "direction": "en-he",
+  "sentence": "fleurs-1765",
+  "strategy": "decomposition_st"
+ },
+ "R112": {
+  "direction": "en-he",
+  "sentence": "fleurs-1734",
+  "strategy": "composition_ts"
+ },
+ "R113": {
+  "direction": "he-en",
+  "sentence": "fleurs-1909",
+  "strategy": "composition_st"
+ },
+ "R114": {
+  "direction": "he-en",
+  "sentence": "fleurs-1960",
+  "strategy": "direct"
+ },
+ "R115": {
+  "direction": "he-en",
+  "sentence": "fleurs-1951",
+  "strategy": "decomposition_st"
+ },
+ "R116": {
+  "direction": "he-en",
+  "sentence": "fleurs-1950",
+  "strategy": "decomposition_st"
+ },
+ "R117": {
+  "direction": "en-he",
+  "sentence": "fleurs-1789",
+  "strategy": "decomposition_ts"
+ },
+ "R118": {
+  "direction": "he-en",
+  "sentence": "fleurs-1849",
+  "strategy": "decomposition_ts"
+ },
+ "R119": {
+  "direction": "en-he",
+  "sentence": "fleurs-1950",
+  "strategy": "composition_ts"
+ },
+ "R120": {
+  "direction": "en-he",
+  "sentence": "fleurs-1670",
+  "strategy": "decomposition_st"
+ },
+ "R121": {
+  "direction": "he-en",
+  "sentence": "fleurs-2006",
+  "strategy": "decomposition_ts"
+ },
+ "R122": {
+  "direction": "en-he",
+  "sentence": "fleurs-1982",
+  "strategy": "decomposition_st"
+ },
+ "R123": {
+  "direction": "he-en",
+  "sentence": "fleurs-1665",
+  "strategy": "decomposition_ts"
+ },
+ "R124": {
+  "direction": "he-en",
+  "sentence": "fleurs-1982",
+  "strategy": "decomposition_ts"
+ },
+ "R125": {
+  "direction": "en-he",
+  "sentence": "fleurs-1993",
+  "strategy": "composition_ts"
+ },
+ "R126": {
+  "direction": "en-he",
+  "sentence": "fleurs-1996",
+  "strategy": "composition_st"
+ },
+ "R127": {
+  "direction": "he-en",
+  "sentence": "fleurs-1819",
+  "strategy": "decomposition_st"
+ },
+ "R128": {
+  "direction": "en-he",
+  "sentence": "fleurs-1734",
+  "strategy": "composition_st"
+ },
+ "R129": {
+  "direction": "he-en",
+  "sentence": "fleurs-1766",
+  "strategy": "composition_ts"
+ },
+ "R130": {
+  "direction": "he-en",
+  "sentence": "fleurs-1900",
+  "strategy": "decomposition_st"
+ },
+ "R131": {
+  "direction": "en-he",
+  "sentence": "fleurs-1754",
+  "strategy": "decomposition_ts"
+ },
+ "R132": {
+  "direction": "en-he",
+  "sentence": "fleurs-1789",
+  "strategy": "composition_st"
+ },
+ "R133": {
+  "direction": "he-en",
+  "sentence": "fleurs-1933",
+  "strategy": "decomposition_st"
+ },
+ "R134": {
+  "direction": "he-en",
+  "sentence": "fleurs-1964",
+  "strategy": "decomposition_ts"
+ },
+ "R135": {
+  "direction": "en-he",
+  "sentence": "fleurs-1896",
+  "strategy": "composition_ts"
+ },
+ "R136": {
+  "direction": "en-he",
+  "sentence": "fleurs-1998",
+  "strategy": "composition_st"
+ },
+ "R137": {
+  "direction": "he-en",
+  "sentence": "fleurs-1960",
+  "strategy": "decomposition_st"
+ },
+ "R138": {
+  "direction": "en-he",
+  "sentence": "fleurs-1706",
+  "strategy": "decomposition_st"
+ },
+ "R139": {
+  "direction": "en-he",
+  "sentence": "fleurs-1724",
+  "strategy": "direct"
+ },
+ "R140": {
+  "direction": "en-he",
+  "sentence": "fleurs-1900",
+  "strategy": "decomposition_st"
+ },
+ "R141": {
+  "direction": "he-en",
+  "sentence": "fleurs-2006",
+  "strategy": "composition_st"
+ },
+ "R142": {
+  "direction": "he-en",
+  "sentence": "fleurs-1950",
+  "strategy": "direct"
+ },
+ "R143": {
+  "direction": "en-he",
+  "sentence": "fleurs-1765",
+  "strategy": "direct"
+ },
+ "R144": {
+  "direction": "he-en",
+  "sentence": "fleurs-1964",
+  "strategy": "direct"
+ },
+ "R145": {
+  "direction": "he-en",
+  "sentence": "fleurs-1960",
+  "strategy": "composition_st"
+ },
+ "R146": {
+  "direction": "he-en",
+  "sentence": "fleurs-1964",
+  "strategy": "composition_st"
+ },
+ "R147": {
+  "direction": "en-he",
+  "sentence": "fleurs-1998",
+  "strategy": "decomposition_st"
+ },
+ "R148": {
+  "direction": "he-en",
+  "sentence": "fleurs-1900",
+  "strategy": "direct"
+ },
+ "R149": {
+  "direction": "he-en",
+  "sentence": "fleurs-1707",
+  "strategy": "direct"
+ },
+ "R150": {
+  "direction": "en-he",
+  "sentence": "fleurs-1789",
+  "strategy": "direct"
+ },
+ "R151": {
+  "direction": "he-en",
+  "sentence": "fleurs-1960",
+  "strategy": "decomposition_ts"
+ },
+ "R152": {
+  "direction": "he-en",
+  "sentence": "fleurs-1982",
+  "strategy": "composition_st"
+ },
+ "R153": {
+  "direction": "he-en",
+  "sentence": "fleurs-1765",
+  "strategy": "composition_st"
+ },
+ "R154": {
+  "direction": "en-he",
+  "sentence": "fleurs-1765",
+  "strategy": "composition_ts"
+ },
+ "R155": {
+  "direction": "en-he",
+  "sentence": "fleurs-1950",
+  "strategy": "composition_st"
+ },
+ "R156": {
+  "direction": "en-he",
+  "sentence": "fleurs-1724",
+  "strategy": "composition_ts"
+ },
+ "R157": {
+  "direction": "he-en",
+  "sentence": "fleurs-1707",
+  "strategy": "decomposition_ts"
+ },
+ "R158": {
+  "direction": "en-he",
+  "sentence": "fleurs-1670",
+  "strategy": "direct"
+ },
+ "R159": {
+  "direction": "en-he",
+  "sentence": "fleurs-2002",
+  "strategy": "decomposition_st"
+ },
+ "R160": {
+  "direction": "he-en",
+  "sentence": "fleurs-1734",
+  "strategy": "decomposition_ts"
+ },
+ "R161": {
+  "direction": "he-en",
+  "sentence": "fleurs-1724",
+  "strategy": "direct"
+ },
+ "R162": {
+  "direction": "en-he",
+  "sentence": "fleurs-1734",
+  "strategy": "decomposition_ts"
+ },
+ "R163": {
+  "direction": "he-en",
+  "sentence": "fleurs-1951",
+  "strategy": "composition_ts"
+ },
+ "R164": {
+  "direction": "en-he",
+  "sentence": "fleurs-1999",
+  "strategy": "decomposition_ts"
+ },
+ "R165": {
+  "direction": "en-he",
+  "sentence": "fleurs-1896",
+  "strategy": "decomposition_st"
+ },
+ "R166": {
+  "direction": "he-en",
+  "sentence": "fleurs-1950",
+  "strategy": "composition_st"
+ },
+ "R167": {
+  "direction": "he-en",
+  "sentence": "fleurs-1836",
+  "strategy": "decomposition_st"
+ },
+ "R168": {
+  "direction": "en-he",
+  "sentence": "fleurs-1964",
+  "strategy": "direct"
+ },
+ "R169": {
+  "direction": "he-en",
+  "sentence": "fleurs-1836",
+  "strategy": "direct"
+ },
+ "R170": {
+  "direction": "he-en",
+  "sentence": "fleurs-1765",
+  "strategy": "direct"
+ },
+ "R171": {
+  "direction": "he-en",
+  "sentence": "fleurs-1849",
+  "strategy": "composition_st"
+ },
+ "R172": {
+  "direction": "en-he",
+  "sentence": "fleurs-1756",
+  "strategy": "decomposition_ts"
+ },
+ "R173": {
+  "direction": "he-en",
+  "sentence": "fleurs-1665",
+  "strategy": "composition_ts"
+ },
+ "R174": {
+  "direction": "en-he",
+  "sentence": "fleurs-1987",
+  "strategy": "composition_ts"
+ },
+ "R175": {
+  "direction": "he-en",
+  "sentence": "fleurs-1909",
+  "strategy": "direct"
+ },
+ "R176": {
+  "direction": "he-en",
+  "sentence": "fleurs-2006",
+  "strategy": "direct"
+ },
+ "R177": {
+  "direction": "he-en",
+  "sentence": "fleurs-1734",
+  "strategy": "composition_st"
+ },
+ "R178": {
+  "direction": "en-he",
+  "sentence": "fleurs-2002",
+  "strategy": "direct"
+ },
+ "R179": {
+  "direction": "en-he",
+  "sentence": "fleurs-1964",
+  "strategy": "decomposition_st"
+ },
+ "R180": {
+  "direction": "en-he",
+  "sentence": "fleurs-1999",
+  "strategy": "composition_ts"
+ },
+ "R181": {
+  "direction": "he-en",
+  "sentence": "fleurs-1766",
+  "strategy": "decomposition_ts"
+ },
+ "R182": {
+  "direction": "he-en",
+  "sentence": "fleurs-1964",
+  "strategy": "decomposition_st"
+ },
+ "R183": {
+  "direction": "en-he",
+  "sentence": "fleurs-1900",
+  "strategy": "composition_ts"
+ },
+ "R184": {
+  "direction": "en-he",
+  "sentence": "fleurs-1993",
+  "strategy": "direct"
+ },
+ "R185": {
+  "direction": "en-he",
+  "sentence": "fleurs-1896",
+  "strategy": "direct"
+ },
+ "R186": {
+  "direction": "he-en",
+  "sentence": "fleurs-1819",
+  "strategy": "composition_st"
+ },
+ "R187": {
+  "direction": "he-en",
+  "sentence": "fleurs-1724",
+  "strategy": "decomposition_ts"
+ },
+ "R188": {
+  "direction": "he-en",
+  "sentence": "fleurs-1982",
+  "strategy": "composition_ts"
+ },
+ "R189": {
+  "direction": "he-en",
+  "sentence": "fleurs-1951",
+  "strategy": "decomposition_ts"
+ },
+ "R190": {
+  "direction": "he-en",
+  "sentence": "fleurs-1724",
+  "strategy": "composition_st"
+ },
+ "R191": {
+  "direction": "en-he",
+  "sentence": "fleurs-1756",
+  "strategy": "decomposition_st"
+ },
+ "R192": {
+  "direction": "he-en",
+  "sentence": "fleurs-1909",
+  "strategy": "composition_ts"
+ },
+ "R193": {
+  "direction": "he-en",
+  "sentence": "fleurs-1836",
+  "strategy": "composition_ts"
+ },
+ "R194": {
+  "direction": "he-en",
+  "sentence": "fleurs-1724",
+  "strategy": "decomposition_st"
+ },
+ "R195": {
+  "direction": "he-en",
+  "sentence": "fleurs-1960",
+  "strategy": "composition_ts"
+ },
+ "R196": {
+  "direction": "en-he",
+  "sentence": "fleurs-1982",
+  "strategy": "composition_st"
+ },
+ "R197": {
+  "direction": "he-en",
+  "sentence": "fleurs-1933",
+  "strategy": "composition_st"
+ },
+ "R198": {
+  "direction": "he-en",
+  "sentence": "fleurs-1900",
+  "strategy": "composition_st"
+ },
+ "R199": {
+  "direction": "en-he",
+  "sentence": "fleurs-1998",
+  "strategy": "decomposition_ts"
+ },
+ "R200": {
+  "direction": "en-he",
+  "sentence": "fleurs-1756",
+  "strategy": "direct"
+ }
+}

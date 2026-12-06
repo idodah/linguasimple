@@ -125,16 +125,44 @@ def numbers_in(text: str) -> list[float]:
     return sorted(values) + sorted(word_number_values(text) - set(values))
 
 
+_CLOCK = re.compile(r"(?<![\d:.])(\d{1,2}):(\d{2})(?![\d:])")
+_HALF = ("חצי", "half")
+_QUARTER = ("רבע", "quarter")
+
+
+def _said(words_: set[str], options: tuple[str, ...]) -> bool:
+    return any(w.endswith(o) for w in words_ for o in options)  # וחצי, ורבע
+
+
 def numeral_recall(reference: str, hypothesis: str) -> ErrorCounts:
     """Share of the reference's digit numbers that the hypothesis also contains (as digits or
-    words). 'errors' = missed numbers, 'total' = numbers in the reference."""
+    words). 'errors' = missed numbers, 'total' = numbers in the reference.
+
+    A clock time ("6:30") is one number. It counts as recognized when the hour is there and the
+    minutes are too, as digits or words, or as half/quarter ("שש וחצי", "half past six")."""
     from linguasimple.validation.checks import digit_mentions, word_number_values
 
-    ref = [m.values for m in digit_mentions(reference)]
     hyp_values = {v for m in digit_mentions(hypothesis) for v in m.values}
     hyp_values |= word_number_values(hypothesis)
-    missed = sum(1 for values in ref if not values & hyp_values)
-    return ErrorCounts(missed, len(ref))
+    hyp_words = set(normalize(hypothesis, numbers_as_words=False).split())
+
+    missed = total = 0
+    for m in _CLOCK.finditer(reference):
+        hour, minute = int(m.group(1)), int(m.group(2))
+        total += 1
+        hour_ok = bool({float(hour), float(hour % 12 or 12), float(hour + 12)} & hyp_values)
+        minute_ok = (
+            minute == 0
+            or float(minute) in hyp_values
+            or (minute == 30 and _said(hyp_words, _HALF))
+            or (minute in (15, 45) and _said(hyp_words, _QUARTER))
+        )
+        missed += not (hour_ok and minute_ok)
+
+    for mention in digit_mentions(_CLOCK.sub(" ", reference)):
+        total += 1
+        missed += not mention.values & hyp_values
+    return ErrorCounts(missed, total)
 
 
 def add_noise(samples, snr_db: float, seed: int = 0):  # type: ignore[no-untyped-def]

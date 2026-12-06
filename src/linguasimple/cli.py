@@ -90,7 +90,24 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("--share", action="store_true")
     u.set_defaults(func=cmd_ui)
 
-    args = parser.parse_args(argv)
+    v = sub.add_parser(
+        "voice",
+        help="real-time voice conversation over LiveKit (console | dev | start | download-files)",
+        add_help=False,
+    )
+    v.set_defaults(func=None)
+
+    args, rest = parser.parse_known_args(argv)
+    if args.command == "voice":
+        try:
+            from linguasimple.voice.agent import run
+        except ImportError as exc:
+            raise SystemExit(
+                f"voice mode needs the voice extra: uv sync --extra voice ({exc})"
+            ) from exc
+        return run(rest)
+    if rest:
+        parser.error(f"unrecognized arguments: {' '.join(rest)}")
     return args.func(args)
 
 

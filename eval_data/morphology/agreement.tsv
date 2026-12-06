@@ -1,0 +1,41 @@
+id	label	sentence	note
+c01	ok	הילדים משחקים בחצר.
+c02	ok	הילדה הקטנה הלכה לבית הספר.
+c03	ok	המורה החדשה הסבירה את השיעור.
+c04	ok	הספרים החדשים מונחים על השולחן.
+c05	ok	הרופא אמר שהתוצאות טובות.
+c06	ok	העירייה פרסמה הודעה חשובה לתושבים.
+c07	ok	התלמידות קיבלו ציונים גבוהים.
+c08	ok	המכונית האדומה חנתה ליד הבית.
+c09	ok	האוטובוס הגיע באיחור קל.
+c10	ok	דני ורותי הלכו לים.	coordinated subject
+c11	ok	החנויות הגדולות נסגרות בשמונה בערב.
+c12	ok	המים בבריכה היו קרים מאוד.	מים is plural
+c13	ok	השמש זורחת והציפורים שרות.
+c14	ok	המשפחה שלנו גרה בעיר קטנה.
+c15	ok	הסטודנטים הזרים למדו עברית במשך שנה.
+c16	ok	התרופה הזאת עוזרת נגד כאבי ראש.
+c17	ok	הנהג הזהיר עצר ברמזור האדום.
+c18	ok	המכתבים הישנים נמצאו בארגז.
+c19	ok	האחות הוותיקה בדקה את החולה.
+c20	ok	הפגישה החשובה התחילה בזמן.
+e01	subject-verb	הילדים משחק בחצר.	number
+e02	subject-verb	הילדה הקטנה הלך לבית הספר.	gender
+e03	subject-verb	המורה החדשה הסביר את השיעור.	gender
+e04	subject-verb	העירייה פרסם הודעה חשובה לתושבים.	gender
+e05	subject-verb	התלמידות קיבל ציונים גבוהים.	gender and number
+e06	subject-verb	האוטובוס הגיעה באיחור קל.	gender
+e07	subject-verb	המשפחה שלנו גר בעיר קטנה.	gender
+e08	subject-verb	הסטודנטים הזרים למדה עברית במשך שנה.	gender and number
+e09	subject-verb	התרופה הזאת עוזר נגד כאבי ראש.	gender
+e10	subject-verb	הפגישה החשובה התחיל בזמן.	gender
+e11	noun-adjective	הספרים החדשה מונחים על השולחן.	gender and number
+e12	noun-adjective	הילדה הקטן הלכה לבית הספר.	gender
+e13	noun-adjective	המכונית האדום חנתה ליד הבית.	gender
+e14	noun-adjective	החנויות הגדולים נסגרות בשמונה בערב.	gender
+e15	noun-adjective	הנהג הזהירה עצר ברמזור האדום.	gender
+e16	noun-adjective	המכתבים הישנות נמצאו בארגז.	gender
+e17	noun-adjective	האחות הוותיק בדקה את החולה.	gender
+e18	noun-adjective	קנינו ספרים חדשה.	known miss (Day 3)
+e19	noun-adjective	התלמידים החרוצה קיבלו פרס.	gender and number
+e20	noun-adjective	העיר הגדול מלאה באנשים.	עיר is feminine

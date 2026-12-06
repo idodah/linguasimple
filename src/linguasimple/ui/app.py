@@ -81,6 +81,13 @@ def _dir_auto(text: str) -> str:
     return f'<div dir="auto">\n\n{text}\n\n</div>'
 
 
+def result_reports(results_dir: Path) -> dict[str, Path]:
+    """Evaluation reports under results/, newest first: label -> markdown file."""
+    reports = [*results_dir.glob("*/*/summary.md"), *results_dir.glob("*/*/ratings.md")]
+    reports.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return {f"{p.parent.parent.name} / {p.parent.name} / {p.stem}": p for p in reports}
+
+
 def build_app(orchestrator: Orchestrator) -> gr.Blocks:
     conversation = Conversation(orchestrator)
 
@@ -303,6 +310,32 @@ def build_app(orchestrator: Orchestrator) -> gr.Blocks:
                 inputs=[source, direction, strategy, level, address, speak, speed],
                 outputs=[output, status, audio, attempts, research],
             )
+
+        with gr.Tab("Research results"):
+            results_dir = orchestrator.config.path("results")
+
+            def show_report(label: str | None) -> str:
+                path = result_reports(results_dir).get(label or "")
+                return path.read_text(encoding="utf-8") if path else "No report selected."
+
+            def refresh_reports():
+                labels = list(result_reports(results_dir))
+                value = labels[0] if labels else None
+                return gr.Dropdown(choices=labels, value=value), show_report(value)
+
+            gr.Markdown(
+                "Evaluation reports from `results/` (ASR, CLTS strategies, NLU, prompt "
+                "injection, Hebrew agreement). Rerun an evaluation and press Refresh."
+            )
+            with gr.Row():
+                labels = list(result_reports(results_dir))
+                report = gr.Dropdown(
+                    labels, value=labels[0] if labels else None, label="Report", scale=4
+                )
+                refresh = gr.Button("Refresh", scale=1)
+            report_view = gr.Markdown(show_report(labels[0] if labels else None))
+            report.change(show_report, inputs=report, outputs=report_view)
+            refresh.click(refresh_reports, outputs=[report, report_view])
     return app
 
 

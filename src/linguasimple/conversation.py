@@ -106,7 +106,7 @@ class Conversation:
         if intent is Intent.EXPLAIN_TERM:
             return self._explain(session, frame, attached, ui_lang)
         if intent in (Intent.CHANGE_SPEAKING_SPEED, Intent.REPEAT_AUDIO):
-            return self._audio(session, frame, ui_lang)
+            return self._audio(session, frame, ui_lang, speak)
         if intent in (Intent.CHANGE_SIMPLIFICATION_LEVEL, Intent.REGENERATE_RESPONSE):
             return self._redo(session, frame, speak, ui_lang)
         return Turn(kind="clarify", frame=frame, reply=_HELP[ui_lang])
@@ -155,15 +155,17 @@ class Conversation:
             request = last.model_copy(update={"level": level, "task": task, "regeneration": 0})
         return self._run(session, frame, request, speak)
 
-    def _audio(self, session: Session, frame: IntentFrame, ui_lang: Lang) -> Turn:
+    def _audio(self, session: Session, frame: IntentFrame, ui_lang: Lang, speak: bool) -> Turn:
         validated = session.last_validated
         if validated is None:
             return Turn(kind="clarify", frame=frame, reply=_NOTHING_YET[ui_lang])
-        if frame.intent is Intent.REPEAT_AUDIO and session.last_audio is not None:
-            return Turn(kind="audio", frame=frame, reply=validated.text, audio=session.last_audio)
         if frame.intent is Intent.CHANGE_SPEAKING_SPEED:
             step = -SPEED_STEP if frame.speed_change != "faster" else SPEED_STEP
             session.speed = round(min(MAX_SPEED, max(MIN_SPEED, session.speed + step)), 2)
+        if not speak:  # the caller produces the audio itself (real-time voice mode)
+            return Turn(kind="audio", frame=frame, reply=validated.text)
+        if frame.intent is Intent.REPEAT_AUDIO and session.last_audio is not None:
+            return Turn(kind="audio", frame=frame, reply=validated.text, audio=session.last_audio)
         _, audio = self.o.speak(validated, session.speed)
         session.last_audio = audio
         return Turn(kind="audio", frame=frame, reply=validated.text, audio=audio)

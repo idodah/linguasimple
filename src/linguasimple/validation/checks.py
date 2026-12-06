@@ -14,15 +14,17 @@ log = logging.getLogger(__name__)
 
 
 def hebrew_agreement_issues(text: str, analyzer: MorphAnalyzer) -> list[Issue]:
-    """Gender/number agreement errors found by DictaBERT. ERROR, never CRITICAL: they trigger a
-    revision but never block speech, because the parser itself can be wrong."""
+    """Gender/number agreement errors found by DictaBERT, as WARNINGs: shown, never a revision
+    trigger. The Day 5 evaluation found 100% precision on planted errors but 0 of 18 real flags
+    on CLTS outputs to be true errors (coordination, homographs like משתנה, quantity subjects),
+    and revisions forced by false alarms can only make an output worse."""
     try:
         errors = agreement_errors(analyzer.analyze(text))
     except Exception:
         log.exception("morphological analysis failed; agreement check skipped")
         return []
     return [
-        Issue(check="hebrew.agreement", severity=Severity.ERROR, message=e.message())
+        Issue(check="hebrew.agreement", severity=Severity.WARNING, message=e.message())
         for e in errors
     ]
 
@@ -156,6 +158,22 @@ _SCALES = {
 }
 _HE_PREFIXES = ("ו", "ה", "ב", "כ", "ל", "מ", "ש")
 
+# Ordinals: "eleventh" = 11th, "השלישי" = 3rd. Like all word values, they only excuse numbers.
+_EN_ORDINALS = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+    "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
+    "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
+    "nineteenth": 19, "twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50,
+    "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90, "hundredth": 100,
+}  # fmt: skip
+_HE_ORDINALS = {
+    "ראשון": 1, "ראשונה": 1, "שלישי": 3, "שלישית": 3, "רביעי": 4, "רביעית": 4,
+    "חמישי": 5, "חמישית": 5, "שישי": 6, "שישית": 6, "שביעי": 7, "שביעית": 7,
+    "שמיני": 8, "שמינית": 8, "תשיעי": 9, "תשיעית": 9, "עשירי": 10, "עשירית": 10,
+}  # fmt: skip
+_TEENS = {"עשר", "עשרה"}  # אחד עשר / אחת עשרה = 11 ... תשעה עשר / תשע עשרה = 19
+_EN_UNITS = {w for w, v in _EN_WORDS.items() if 1 <= v <= 9}
+
 
 @dataclass(frozen=True)
 class NumberMention:
@@ -163,19 +181,34 @@ class NumberMention:
     values: frozenset[float]  # a mention can match several values: "3 million" -> {3, 3e6}
 
 
+def _strip_prefixes(word: str, table: dict[str, int]) -> str | None:
+    """The word, or the word without up to two one-letter Hebrew prefixes (ו, ב, ה, ...),
+    whichever is in table: "ושלושה" -> "שלושה"."""
+    if word in table:
+        return word
+    for _ in range(2):
+        if len(word) > 2 and word[0] in _HE_PREFIXES:
+            word = word[1:]
+            if word in table:
+                return word
+    return None
+
+
 def _word_value(word: str) -> int | None:
     lower = word.lower()
     if lower in _EN_WORDS:
         return _EN_WORDS[lower]
-    if lower in _HE_WORDS:
-        return _HE_WORDS[lower]
-    # Hebrew words take up to two one-letter prefixes (ו, ב, ל, ...): "ושלושה", "בשלושה"
-    for _ in range(2):
-        if len(lower) > 2 and lower[0] in _HE_PREFIXES:
-            lower = lower[1:]
-            if lower in _HE_WORDS:
-                return _HE_WORDS[lower]
+    if lower in _EN_ORDINALS:
+        return _EN_ORDINALS[lower]
+    for table in (_HE_WORDS, _HE_ORDINALS):
+        if (stem := _strip_prefixes(lower, table)) is not None:
+            return table[stem]
     return None
+
+
+def _is_unit(word: str) -> int | None:
+    value = _word_value(word)
+    return value if value is not None and 1 <= value <= 9 else None
 
 
 def _scale_after(text: str, end: int) -> int | None:
@@ -201,14 +234,23 @@ def word_number_values(text: str) -> set[float]:
     """Values of number words. Used only to excuse a 'missing' number, never to flag one:
     Hebrew number words are ambiguous (e.g. שני = 'two' or 'second' or 'Monday')."""
     values: set[float] = set()
-    words = list(_WORD.finditer(text))
-    for i, w in enumerate(words):
-        value = _word_value(w.group(0))
+    words = [w.group(0).lower() for w in _WORD.finditer(text)]
+    for i, word in enumerate(words):
+        value = _word_value(word)
         if value is None:
             continue
         values.add(float(value))
-        if i + 1 < len(words) and (scale := _SCALES.get(words[i + 1].group(0).lower())):
+        following = words[i + 1] if i + 1 < len(words) else ""
+        if scale := _SCALES.get(following):
             values.add(float(value * scale))
+        if 1 <= value <= 9 and following in _TEENS:  # (ה)אחד עשר = 11, שש עשרה = 16
+            values.add(float(value + 10))
+        if value in range(20, 100, 10) and following:
+            # twenty-one / twenty one; עשרים ואחד (the unit carries the ו prefix)
+            if following in _EN_UNITS:
+                values.add(float(value + _EN_WORDS[following]))
+            elif following.startswith("ו") and (unit := _is_unit(following)) is not None:
+                values.add(float(value + unit))
     return values
 
 

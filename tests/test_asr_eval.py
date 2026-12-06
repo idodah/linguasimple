@@ -68,6 +68,22 @@ def test_numeral_recall() -> None:
     assert numeral_recall("no numbers", "none").total == 0
 
 
+@pytest.mark.parametrize(
+    ("reference", "hypothesis", "missed"),
+    [
+        ("נפגשנו ב-6:30 בבוקר", "נפגשנו בשש וחצי בבוקר", 0),
+        ("נפגשנו ב-6:30 בבוקר", "נפגשנו ב-6:30 בבוקר", 0),
+        ("נפגשנו ב-6:30 בבוקר", "נפגשנו בשש בבוקר", 1),
+        ("at 23:35 the train left", "at 1135 the train left", 1),
+        ("at 18:15 we met", "at six fifteen we met", 0),
+        ("at 18:15 we met", "at quarter past six we met", 0),
+    ],
+)
+def test_numeral_recall_times(reference: str, hypothesis: str, missed: int) -> None:
+    r = numeral_recall(reference, hypothesis)
+    assert (r.errors, r.total) == (missed, 1)
+
+
 def test_add_noise_hits_target_snr() -> None:
     t = np.linspace(0, 1, 16_000, dtype=np.float32)
     clean = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)

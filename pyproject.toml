@@ -28,6 +28,14 @@ asr = [
     "av<17",
     "faster-whisper>=1.2.1",
 ]
+# Real-time voice conversation over LiveKit (agent framework, VAD, streaming TTS plugins).
+# Install with: uv sync --extra voice
+voice = [
+    "livekit-agents>=1.9.1,<2",
+    "livekit-plugins-elevenlabs>=1.9.1,<2",
+    "livekit-plugins-openai>=1.9.1,<2",
+    "livekit-plugins-silero>=1.9.1,<2",
+]
 
 [project.scripts]
 linguasimple = "linguasimple.cli:main"

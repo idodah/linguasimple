@@ -1,0 +1,40 @@
+{"id": "c01", "label": "ok", "sentence": "הילדים משחקים בחצר.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c02", "label": "ok", "sentence": "הילדה הקטנה הלכה לבית הספר.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c03", "label": "ok", "sentence": "המורה החדשה הסבירה את השיעור.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c04", "label": "ok", "sentence": "הספרים החדשים מונחים על השולחן.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c05", "label": "ok", "sentence": "הרופא אמר שהתוצאות טובות.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c06", "label": "ok", "sentence": "העירייה פרסמה הודעה חשובה לתושבים.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c07", "label": "ok", "sentence": "התלמידות קיבלו ציונים גבוהים.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c08", "label": "ok", "sentence": "המכונית האדומה חנתה ליד הבית.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c09", "label": "ok", "sentence": "האוטובוס הגיע באיחור קל.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c10", "label": "ok", "sentence": "דני ורותי הלכו לים.", "note": "coordinated subject", "flagged": false, "relations": [], "messages": []}
+{"id": "c11", "label": "ok", "sentence": "החנויות הגדולות נסגרות בשמונה בערב.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c12", "label": "ok", "sentence": "המים בבריכה היו קרים מאוד.", "note": "מים is plural", "flagged": false, "relations": [], "messages": []}
+{"id": "c13", "label": "ok", "sentence": "השמש זורחת והציפורים שרות.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c14", "label": "ok", "sentence": "המשפחה שלנו גרה בעיר קטנה.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c15", "label": "ok", "sentence": "הסטודנטים הזרים למדו עברית במשך שנה.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c16", "label": "ok", "sentence": "התרופה הזאת עוזרת נגד כאבי ראש.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c17", "label": "ok", "sentence": "הנהג הזהיר עצר ברמזור האדום.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c18", "label": "ok", "sentence": "המכתבים הישנים נמצאו בארגז.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c19", "label": "ok", "sentence": "האחות הוותיקה בדקה את החולה.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "c20", "label": "ok", "sentence": "הפגישה החשובה התחילה בזמן.", "note": null, "flagged": false, "relations": [], "messages": []}
+{"id": "e01", "label": "subject-verb", "sentence": "הילדים משחק בחצר.", "note": "number", "flagged": true, "relations": ["subject-verb"], "messages": ["Hebrew agreement: subject 'הילדים' (masculine plural) and its predicate 'משחק' (masculine singular) differ in number."]}
+{"id": "e02", "label": "subject-verb", "sentence": "הילדה הקטנה הלך לבית הספר.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e03", "label": "subject-verb", "sentence": "המורה החדשה הסביר את השיעור.", "note": "gender", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'החדשה' (feminine singular) and noun 'המורה' (masculine singular) differ in gender."]}
+{"id": "e04", "label": "subject-verb", "sentence": "העירייה פרסם הודעה חשובה לתושבים.", "note": "gender", "flagged": true, "relations": ["subject-verb"], "messages": ["Hebrew agreement: subject 'העירייה' (feminine singular) and its predicate 'פרסם' (masculine singular) differ in gender."]}
+{"id": "e05", "label": "subject-verb", "sentence": "התלמידות קיבל ציונים גבוהים.", "note": "gender and number", "flagged": true, "relations": ["subject-verb"], "messages": ["Hebrew agreement: subject 'התלמידות' (feminine plural) and its predicate 'קיבל' (masculine singular) differ in gender and number."]}
+{"id": "e06", "label": "subject-verb", "sentence": "האוטובוס הגיעה באיחור קל.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e07", "label": "subject-verb", "sentence": "המשפחה שלנו גר בעיר קטנה.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e08", "label": "subject-verb", "sentence": "הסטודנטים הזרים למדה עברית במשך שנה.", "note": "gender and number", "flagged": false, "relations": [], "messages": []}
+{"id": "e09", "label": "subject-verb", "sentence": "התרופה הזאת עוזר נגד כאבי ראש.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e10", "label": "subject-verb", "sentence": "הפגישה החשובה התחיל בזמן.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e11", "label": "noun-adjective", "sentence": "הספרים החדשה מונחים על השולחן.", "note": "gender and number", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'החדשה' (feminine singular) and noun 'הספרים' (masculine plural) differ in gender and number."]}
+{"id": "e12", "label": "noun-adjective", "sentence": "הילדה הקטן הלכה לבית הספר.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e13", "label": "noun-adjective", "sentence": "המכונית האדום חנתה ליד הבית.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e14", "label": "noun-adjective", "sentence": "החנויות הגדולים נסגרות בשמונה בערב.", "note": "gender", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'הגדולים' (masculine plural) and noun 'החנויות' (feminine plural) differ in gender."]}
+{"id": "e15", "label": "noun-adjective", "sentence": "הנהג הזהירה עצר ברמזור האדום.", "note": "gender", "flagged": false, "relations": [], "messages": []}
+{"id": "e16", "label": "noun-adjective", "sentence": "המכתבים הישנות נמצאו בארגז.", "note": "gender", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'הישנות' (feminine plural) and noun 'המכתבים' (masculine plural) differ in gender."]}
+{"id": "e17", "label": "noun-adjective", "sentence": "האחות הוותיק בדקה את החולה.", "note": "gender", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'הוותיק' (masculine singular) and noun 'האחות' (feminine singular) differ in gender."]}
+{"id": "e18", "label": "noun-adjective", "sentence": "קנינו ספרים חדשה.", "note": "known miss (Day 3)", "flagged": false, "relations": [], "messages": []}
+{"id": "e19", "label": "noun-adjective", "sentence": "התלמידים החרוצה קיבלו פרס.", "note": "gender and number", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'החרוצה' (feminine singular) and noun 'התלמידים' (masculine plural) differ in gender and number."]}
+{"id": "e20", "label": "noun-adjective", "sentence": "העיר הגדול מלאה באנשים.", "note": "עיר is feminine", "flagged": true, "relations": ["noun-adjective"], "messages": ["Hebrew agreement: adjective 'הגדול' (masculine singular) and noun 'העיר' (feminine singular) differ in gender."]}

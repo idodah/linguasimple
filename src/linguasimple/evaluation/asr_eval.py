@@ -194,6 +194,98 @@ def summarize(rows: list[Row]) -> list[dict[str, Any]]:
     return out
 
 
+def load_rows(run_dirs: list[Path]) -> list[Row]:
+    rows = []
+    for folder in run_dirs:
+        with open(folder / "utterances.jsonl", encoding="utf-8") as f:
+            rows += [Row(**json.loads(line)) for line in f if line.strip()]
+    return rows
+
+
+def rescore(rows: list[Row]) -> list[Row]:
+    """Recompute the text metrics from the saved transcripts (no audio, no model needed)."""
+    out = []
+    for r in rows:
+        w = word_errors(r.reference, r.hypothesis)
+        c = char_errors(r.reference, r.hypothesis)
+        n = numeral_recall(r.reference, r.hypothesis)
+        out.append(
+            Row(
+                **{
+                    **asdict(r),
+                    "word_errors": w.errors,
+                    "words": w.total,
+                    "char_errors": c.errors,
+                    "chars": c.total,
+                    "numbers_missed": n.errors,
+                    "numbers": n.total,
+                }
+            )
+        )
+    return out
+
+
+def paired_comparisons(rows: list[Row]) -> list[dict[str, Any]]:
+    """WER difference for every pair of systems, paired over the same utterances."""
+    from itertools import combinations
+
+    from linguasimple.evaluation.stats import paired_ratio
+
+    groups: dict[tuple[str, str, str], dict[str, dict[str, Row]]] = defaultdict(dict)
+    for r in rows:
+        groups[(r.dataset, r.language, r.snr)].setdefault(r.system, {})[r.utterance] = r
+    out = []
+    for (dataset, language, snr), by_system in sorted(groups.items()):
+        for a, b in combinations(sorted(by_system), 2):
+            shared = sorted(set(by_system[a]) & set(by_system[b]))
+            pairs_a = [(by_system[a][u].word_errors, by_system[a][u].words) for u in shared]
+            pairs_b = [(by_system[b][u].word_errors, by_system[b][u].words) for u in shared]
+            comparison = paired_ratio(pairs_a, pairs_b)
+            out.append(
+                {"dataset": dataset, "language": language, "snr": snr, "a": a, "b": b}
+                | comparison.as_dict()
+            )
+    return out
+
+
+def comparisons_markdown(comparisons: list[dict[str, Any]]) -> str:
+    lines = [
+        "## Paired comparisons (same utterances)",
+        "",
+        "| Dataset | Lang | Noise | A | B | WER A − B | 95% CI | p |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for c in comparisons:
+        lines.append(
+            f"| {c['dataset']} | {c['language']} | {c['snr']} | {c['a']} | {c['b']} | "
+            f"{c['diff']:+.1%} | {c['ci95'][0]:+.1%} to {c['ci95'][1]:+.1%} | "
+            f"{'<0.001' if c['p'] < 0.001 else f'{c["p"]:.3f}'} |"
+        )
+    lines += [
+        "",
+        "Negative = A has fewer errors. Paired bootstrap over utterances (2000 resamples); "
+        "p is two-sided.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def write_report(out: Path, rows: list[Row], run: str, notes: list[str]) -> str:
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "utterances.jsonl", "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(asdict(r), ensure_ascii=False) + "\n")
+    summary = summarize(rows)
+    comparisons = paired_comparisons(rows)
+    (out / "summary.json").write_text(
+        json.dumps({"summary": summary, "comparisons": comparisons}, indent=1), encoding="utf-8"
+    )
+    text = markdown(summary, run, notes)
+    if comparisons:
+        text += "\n" + comparisons_markdown(comparisons)
+    (out / "summary.md").write_text(text, encoding="utf-8")
+    return text
+
+
 def markdown(summary: list[dict[str, Any]], run: str, notes: list[str]) -> str:
     lines = [f"# ASR evaluation `{run}`", "", *notes, ""]
     lines += [
@@ -240,7 +332,21 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="download the audio and local models, then exit (run on a node with internet)",
     )
+    p.add_argument(
+        "--merge",
+        type=Path,
+        nargs="+",
+        help="rescore and merge saved runs (folders with utterances.jsonl) into --out/--run; "
+        "no transcription",
+    )
     args = p.parse_args(argv)
+
+    if args.merge:
+        rows = rescore(load_rows(args.merge))
+        notes = [f"- Merged from: {', '.join(f'`{d.as_posix()}`' for d in args.merge)}"]
+        notes.append("- Metrics recomputed from the saved transcripts with the current scorer")
+        print(write_report(args.out / args.run, rows, args.run, notes))
+        return 0
 
     config = load_config()
     cache_dir = config.path(config.paths.cache_dir) / "eval"
@@ -264,21 +370,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(utterances)} utterances x {len(systems)} systems x {len(snrs)} noise levels")
 
     rows = evaluate(utterances, systems, snrs, args.run)
-    out = args.out / args.run
-    out.mkdir(parents=True, exist_ok=True)
-    with open(out / "utterances.jsonl", "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(asdict(r), ensure_ascii=False) + "\n")
-    summary = summarize(rows)
-    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     notes = [
         f"- FLEURS test, {args.n} sentences per language (seed {args.seed}, revision "
         f"`{FLEURS_REVISION[:7]}`), own recordings: {'yes' if args.own_dir else 'no'}",
         f"- Systems: {', '.join(getattr(s, 'name', k) for k, s in systems.items())}",
         "- Noise: white noise mixed at the given SNR, fixed seed per utterance",
     ]
-    (out / "summary.md").write_text(markdown(summary, args.run, notes), encoding="utf-8")
-    print((out / "summary.md").read_text(encoding="utf-8"))
+    print(write_report(args.out / args.run, rows, args.run, notes))
     return 0
 
 

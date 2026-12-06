@@ -189,13 +189,12 @@ def agreement_errors(analysis: Analysis) -> list[AgreementError]:
                 continue
             if differ := _mismatch(token, head):
                 errors.append(AgreementError(token, head, "subject-verb", differ))
-        elif (
-            token.dep_func == "amod"
-            and token.pos == "ADJ"
-            and head.pos == "NOUN"
-            and (differ := _mismatch(token, head))
-        ):
-            errors.append(AgreementError(token, head, "noun-adjective", differ))
+        elif token.dep_func == "amod" and token.pos == "ADJ" and head.pos == "NOUN":
+            # Coordinated nouns share a plural adjective ("האופי והזהות הילידיים"): skip.
+            if any(analysis.tokens[c].dep_func == "conj" for c in analysis.children(token.head)):
+                continue
+            if differ := _mismatch(token, head):
+                errors.append(AgreementError(token, head, "noun-adjective", differ))
     return errors
 
 

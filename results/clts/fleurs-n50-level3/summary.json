@@ -1,0 +1,890 @@
+{
+ "strategies": [
+  {
+   "direction": "en-he",
+   "strategy": "composition_st",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.959,
+   "raw_meaning_preservation_ci95": [
+    4.898,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 4.98,
+   "raw_fluency_ci95": [
+    4.939,
+    5.0
+   ],
+   "final_meaning_preservation": 5.0,
+   "chrf": 53.565,
+   "length_ratio": 0.986,
+   "words_per_sentence": 12.867,
+   "fk_grade": null,
+   "dependency_depth": 2.101,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.02,
+   "agreement_issue_rate": 0.06,
+   "revised_rate": 0.08,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 2.14,
+   "tokens_per_item": 811,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "en-he",
+   "strategy": "composition_ts",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.88,
+   "raw_meaning_preservation_ci95": [
+    4.78,
+    4.96
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 5.0,
+   "raw_fluency_ci95": [
+    5.0,
+    5.0
+   ],
+   "final_meaning_preservation": 5.0,
+   "chrf": 51.906,
+   "length_ratio": 0.939,
+   "words_per_sentence": 11.082,
+   "fk_grade": null,
+   "dependency_depth": 1.951,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.04,
+   "revised_rate": 0.18,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 2.48,
+   "tokens_per_item": 947,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "en-he",
+   "strategy": "decomposition_st",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.84,
+   "raw_meaning_preservation_ci95": [
+    4.72,
+    4.94
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 4.98,
+   "raw_fluency_ci95": [
+    4.94,
+    5.0
+   ],
+   "final_meaning_preservation": 4.98,
+   "chrf": 54.351,
+   "length_ratio": 0.989,
+   "words_per_sentence": 13.207,
+   "fk_grade": null,
+   "dependency_depth": 2.101,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.1,
+   "revised_rate": 0.16,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 3.4,
+   "tokens_per_item": 1069,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "en-he",
+   "strategy": "decomposition_ts",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.959,
+   "raw_meaning_preservation_ci95": [
+    4.898,
+    5.0
+   ],
+   "raw_simplicity": 4.98,
+   "raw_simplicity_ci95": [
+    4.939,
+    5.0
+   ],
+   "raw_fluency": 5.0,
+   "raw_fluency_ci95": [
+    5.0,
+    5.0
+   ],
+   "final_meaning_preservation": 4.98,
+   "chrf": 55.982,
+   "length_ratio": 1.032,
+   "words_per_sentence": 13.913,
+   "fk_grade": null,
+   "dependency_depth": 2.21,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.02,
+   "agreement_issue_rate": 0.04,
+   "revised_rate": 0.06,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 3.1,
+   "tokens_per_item": 998,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "en-he",
+   "strategy": "direct",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.98,
+   "raw_meaning_preservation_ci95": [
+    4.939,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 4.918,
+   "raw_fluency_ci95": [
+    4.816,
+    5.0
+   ],
+   "final_meaning_preservation": 4.98,
+   "chrf": 58.783,
+   "length_ratio": 1.029,
+   "words_per_sentence": 17.337,
+   "fk_grade": null,
+   "dependency_depth": 2.429,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.02,
+   "agreement_issue_rate": 0.04,
+   "revised_rate": 0.04,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 2.1,
+   "tokens_per_item": 737,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "he-en",
+   "strategy": "composition_st",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 5.0,
+   "raw_meaning_preservation_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 5.0,
+   "raw_fluency_ci95": [
+    5.0,
+    5.0
+   ],
+   "final_meaning_preservation": 5.0,
+   "chrf": 62.635,
+   "length_ratio": 0.972,
+   "words_per_sentence": 15.77,
+   "fk_grade": 9.135,
+   "dependency_depth": null,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.0,
+   "revised_rate": 0.02,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 2.04,
+   "tokens_per_item": 795,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "he-en",
+   "strategy": "composition_ts",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.98,
+   "raw_meaning_preservation_ci95": [
+    4.94,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 4.96,
+   "raw_fluency_ci95": [
+    4.9,
+    5.0
+   ],
+   "final_meaning_preservation": 5.0,
+   "chrf": 57.191,
+   "length_ratio": 0.914,
+   "words_per_sentence": 13.563,
+   "fk_grade": 7.789,
+   "dependency_depth": null,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.0,
+   "revised_rate": 0.02,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 2.04,
+   "tokens_per_item": 779,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "he-en",
+   "strategy": "decomposition_st",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 5.0,
+   "raw_meaning_preservation_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 4.98,
+   "raw_fluency_ci95": [
+    4.94,
+    5.0
+   ],
+   "final_meaning_preservation": 5.0,
+   "chrf": 64.135,
+   "length_ratio": 0.997,
+   "words_per_sentence": 16.875,
+   "fk_grade": 9.523,
+   "dependency_depth": null,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.0,
+   "revised_rate": 0.04,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 3.12,
+   "tokens_per_item": 991,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "he-en",
+   "strategy": "decomposition_ts",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.94,
+   "raw_meaning_preservation_ci95": [
+    4.86,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 5.0,
+   "raw_fluency_ci95": [
+    5.0,
+    5.0
+   ],
+   "final_meaning_preservation": 4.98,
+   "chrf": 59.01,
+   "length_ratio": 0.923,
+   "words_per_sentence": 15.777,
+   "fk_grade": 8.968,
+   "dependency_depth": null,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.0,
+   "revised_rate": 0.04,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 3.12,
+   "tokens_per_item": 975,
+   "latency_s_per_item": 0.0
+  },
+  {
+   "direction": "he-en",
+   "strategy": "direct",
+   "n": 50,
+   "errors": 0,
+   "raw_meaning_preservation": 4.98,
+   "raw_meaning_preservation_ci95": [
+    4.94,
+    5.0
+   ],
+   "raw_simplicity": 5.0,
+   "raw_simplicity_ci95": [
+    5.0,
+    5.0
+   ],
+   "raw_fluency": 4.98,
+   "raw_fluency_ci95": [
+    4.94,
+    5.0
+   ],
+   "final_meaning_preservation": 5.0,
+   "chrf": 67.065,
+   "length_ratio": 0.993,
+   "words_per_sentence": 19.397,
+   "fk_grade": 10.239,
+   "dependency_depth": null,
+   "number_issue_rate": 0.0,
+   "wrong_language_rate": 0.0,
+   "agreement_issue_rate": 0.0,
+   "revised_rate": 0.02,
+   "final_failed_rate": 0.0,
+   "calls_per_item": 2.04,
+   "tokens_per_item": 719,
+   "latency_s_per_item": 0.0
+  }
+ ],
+ "comparisons": [
+  {
+   "direction": "en-he",
+   "metric": "meaning_preservation",
+   "strategy": "composition_ts",
+   "diff": -0.102,
+   "ci95": [
+    -0.1837,
+    -0.0204
+   ],
+   "p": 0.017,
+   "n": 49,
+   "p_holm": 0.051
+  },
+  {
+   "direction": "en-he",
+   "metric": "meaning_preservation",
+   "strategy": "composition_st",
+   "diff": -0.0208,
+   "ci95": [
+    -0.0625,
+    0.0
+   ],
+   "p": 0.725,
+   "n": 48,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "meaning_preservation",
+   "strategy": "decomposition_ts",
+   "diff": -0.0204,
+   "ci95": [
+    -0.0816,
+    0.0408
+   ],
+   "p": 0.803,
+   "n": 49,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "meaning_preservation",
+   "strategy": "decomposition_st",
+   "diff": -0.1429,
+   "ci95": [
+    -0.2449,
+    -0.0612
+   ],
+   "p": 0.0,
+   "n": 49,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "simplicity",
+   "strategy": "composition_ts",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 49,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "simplicity",
+   "strategy": "composition_st",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 48,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "simplicity",
+   "strategy": "decomposition_ts",
+   "diff": -0.0204,
+   "ci95": [
+    -0.0612,
+    0.0
+   ],
+   "p": 0.725,
+   "n": 49,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "simplicity",
+   "strategy": "decomposition_st",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 49,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "fluency",
+   "strategy": "composition_ts",
+   "diff": 0.0816,
+   "ci95": [
+    0.0,
+    0.1837
+   ],
+   "p": 0.09,
+   "n": 49,
+   "p_holm": 0.352
+  },
+  {
+   "direction": "en-he",
+   "metric": "fluency",
+   "strategy": "composition_st",
+   "diff": 0.0625,
+   "ci95": [
+    0.0,
+    0.125
+   ],
+   "p": 0.088,
+   "n": 48,
+   "p_holm": 0.352
+  },
+  {
+   "direction": "en-he",
+   "metric": "fluency",
+   "strategy": "decomposition_ts",
+   "diff": 0.0816,
+   "ci95": [
+    0.0,
+    0.1837
+   ],
+   "p": 0.09,
+   "n": 49,
+   "p_holm": 0.352
+  },
+  {
+   "direction": "en-he",
+   "metric": "fluency",
+   "strategy": "decomposition_st",
+   "diff": 0.0612,
+   "ci95": [
+    -0.0204,
+    0.1837
+   ],
+   "p": 0.326,
+   "n": 49,
+   "p_holm": 0.352
+  },
+  {
+   "direction": "en-he",
+   "metric": "chrf",
+   "strategy": "composition_ts",
+   "diff": -6.8776,
+   "ci95": [
+    -10.934,
+    -2.8932
+   ],
+   "p": 0.002,
+   "n": 50,
+   "p_holm": 0.006
+  },
+  {
+   "direction": "en-he",
+   "metric": "chrf",
+   "strategy": "composition_st",
+   "diff": -5.2186,
+   "ci95": [
+    -8.9594,
+    -1.7994
+   ],
+   "p": 0.001,
+   "n": 50,
+   "p_holm": 0.004
+  },
+  {
+   "direction": "en-he",
+   "metric": "chrf",
+   "strategy": "decomposition_ts",
+   "diff": -2.8008,
+   "ci95": [
+    -4.8282,
+    -0.7098
+   ],
+   "p": 0.008,
+   "n": 50,
+   "p_holm": 0.016
+  },
+  {
+   "direction": "en-he",
+   "metric": "chrf",
+   "strategy": "decomposition_st",
+   "diff": -4.432,
+   "ci95": [
+    -8.1832,
+    -0.9216
+   ],
+   "p": 0.013,
+   "n": 50,
+   "p_holm": 0.016
+  },
+  {
+   "direction": "en-he",
+   "metric": "words_per_sentence",
+   "strategy": "composition_ts",
+   "diff": -6.255,
+   "ci95": [
+    -7.9118,
+    -4.5684
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "words_per_sentence",
+   "strategy": "composition_st",
+   "diff": -4.47,
+   "ci95": [
+    -6.03,
+    -2.97
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "words_per_sentence",
+   "strategy": "decomposition_ts",
+   "diff": -3.4234,
+   "ci95": [
+    -5.01,
+    -1.92
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "en-he",
+   "metric": "words_per_sentence",
+   "strategy": "decomposition_st",
+   "diff": -4.13,
+   "ci95": [
+    -5.67,
+    -2.67
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "meaning_preservation",
+   "strategy": "composition_ts",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "meaning_preservation",
+   "strategy": "composition_st",
+   "diff": 0.02,
+   "ci95": [
+    0.0,
+    0.06
+   ],
+   "p": 0.711,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "meaning_preservation",
+   "strategy": "decomposition_ts",
+   "diff": -0.04,
+   "ci95": [
+    -0.1,
+    0.0
+   ],
+   "p": 0.269,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "meaning_preservation",
+   "strategy": "decomposition_st",
+   "diff": 0.02,
+   "ci95": [
+    0.0,
+    0.06
+   ],
+   "p": 0.711,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "simplicity",
+   "strategy": "composition_ts",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "simplicity",
+   "strategy": "composition_st",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "simplicity",
+   "strategy": "decomposition_ts",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "simplicity",
+   "strategy": "decomposition_st",
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "fluency",
+   "strategy": "composition_ts",
+   "diff": -0.02,
+   "ci95": [
+    -0.06,
+    0.0
+   ],
+   "p": 0.746,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "fluency",
+   "strategy": "composition_st",
+   "diff": 0.02,
+   "ci95": [
+    0.0,
+    0.06
+   ],
+   "p": 0.719,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "fluency",
+   "strategy": "decomposition_ts",
+   "diff": 0.02,
+   "ci95": [
+    0.0,
+    0.06
+   ],
+   "p": 0.719,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "fluency",
+   "strategy": "decomposition_st",
+   "diff": 0.0,
+   "ci95": [
+    -0.06,
+    0.06
+   ],
+   "p": 1.0,
+   "n": 50,
+   "p_holm": 1.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "chrf",
+   "strategy": "composition_ts",
+   "diff": -9.8738,
+   "ci95": [
+    -12.933,
+    -6.9978
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "chrf",
+   "strategy": "composition_st",
+   "diff": -4.4298,
+   "ci95": [
+    -6.626,
+    -2.4056
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "chrf",
+   "strategy": "decomposition_ts",
+   "diff": -8.055,
+   "ci95": [
+    -10.9104,
+    -5.5344
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "chrf",
+   "strategy": "decomposition_st",
+   "diff": -2.9298,
+   "ci95": [
+    -5.1708,
+    -0.7956
+   ],
+   "p": 0.008,
+   "n": 50,
+   "p_holm": 0.008
+  },
+  {
+   "direction": "he-en",
+   "metric": "words_per_sentence",
+   "strategy": "composition_ts",
+   "diff": -5.8336,
+   "ci95": [
+    -7.9054,
+    -3.9518
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "words_per_sentence",
+   "strategy": "composition_st",
+   "diff": -3.6268,
+   "ci95": [
+    -5.7768,
+    -1.7834
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "words_per_sentence",
+   "strategy": "decomposition_ts",
+   "diff": -3.62,
+   "ci95": [
+    -5.5866,
+    -1.71
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  },
+  {
+   "direction": "he-en",
+   "metric": "words_per_sentence",
+   "strategy": "decomposition_st",
+   "diff": -2.5218,
+   "ci95": [
+    -4.5438,
+    -0.8636
+   ],
+   "p": 0.0,
+   "n": 50,
+   "p_holm": 0.0
+  }
+ ],
+ "reference": {
+  "en-he": {
+   "chrf": 100.0,
+   "length_ratio": 1.0,
+   "words_per_sentence": 17.877,
+   "dependency_depth": 2.497
+  },
+  "he-en": {
+   "chrf": 100.0,
+   "length_ratio": 1.0,
+   "words_per_sentence": 22.91,
+   "fk_grade": 12.293
+  }
+ }
+}
