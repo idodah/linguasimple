@@ -46,7 +46,7 @@ asr:
       revision: 0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf
 
 nlu:
-  model_role: mini   # key under llm.models used for Mode B request understanding
+  model_role: mini   # key under llm.models used for understanding free-form requests
 
 hebrew:
   # dictabert: local DictaBERT-joint for number gender, agreement checks and Hebrew features
@@ -55,19 +55,113 @@ hebrew:
   morphology: dictabert
   dictabert_revision: 7b1256fc0846e22d1af431eae299e2dcecee2778   # pinned: reproducible, reviewed code
 
+speech_prep:
+  # Hebrew TTS preprocessing: runs on the final validated text only, just before synthesis.
+  # The displayed text is never changed; the research panel shows display_text and speech_text.
+  hebrew:
+    # off | selective (only words with more than one possible reading: homographs, names,
+    # foreign words) | full (every word). Selective is shorter to generate and keeps the
+    # rest of the text as the TTS engine already reads it. Local backends are always full.
+    # Nikud already in the text is respected: a fully vocalized text runs no model; a word
+    # with nikud keeps it unless the model's reading contains every given mark.
+    diacritization: full
+    # llm:   source-aware nikud from the model below; it sees the source (e.g. English) text,
+    #        so "The barber read a book" -> הַסַּפָּר קָרָא סֵפֶר. One extra (cached) call per answer.
+    # local: dicta-il/dictabert-large-char-menaked on this machine (needs `uv sync --extra
+    #        morph`; full nikud only; no source text). Falls back to llm if not installed.
+    # renikud: nikud derived from notmax123/RenikudPlus's per-letter phonemes (needs
+    #        `uv sync --extra g2p`). Gender-aware; IPA is kept for the report only.
+    # dicta_renikud: Dicta vocalizes; RenikudPlus reads the same plain text, every word is
+    #        compared, conflicts are resolved by renikud.conflict_policy and reported.
+    #        Missing extras degrade it to local or renikud (logged).
+    backend: dicta_renikud
+    # llm backend: send the source text with the Hebrew (resolves homographs and names from
+    # the original). false = Hebrew context only.
+    source_aware: true
+    # Numbers, dates, times, currencies, units and acronyms as spoken words (with gender
+    # agreement). false = the no-preprocessing baseline (only markup removed).
+    normalize: true
+    model_role: mini          # key under llm.models
+    prompt_version: v1        # configs/prompts/speech_v1.yaml
+    local_model:
+      repo: dicta-il/dictabert-large-char-menaked                  # CC BY 4.0
+      revision: 4dfc20b94565d7868e1c8c00bf039d38c071a062            # pinned: reviewed remote code
+    renikud:                  # notmax123/RenikudPlus, Hebrew G2P (ONNX; Apache-2.0)
+      repo: notmax123/RenikudPlus
+      revision: 679c56ca449d41873fb8ff7711ddf7563d28198f  # pinned: reviewed renikud_onnx.py
+      model_file: model_int8.onnx   # 312 MB, CPU; model.onnx = fp32 1.2 GB (card: 86.2 vs 85.9)
+      # Gender of the speaker (אני רוצֶה/רוצָה) and of the person addressed (אתה/את):
+      # unknown | male | female. unknown = decided from context.
+      speaker_gender: unknown
+      listener_gender: unknown
+      # dicta_renikud: which reading wins when the two models disagree on a word.
+      conflict_policy: renikud
+      # Stress mark (U+05AB) in the speech text: off | non_final | all. Whether Gemini follows
+      # it is untested (compare with the evaluation's dicta_renikud_stress condition).
+      stress_marks: "off"       # quoted: YAML reads a bare off as false
+    max_chars: 1500           # longer texts are spoken without nikud (latency)
+    latin_acronyms: spell     # spell: MRI -> אֶם אָר אַיי (Hebrew letter names) | keep
+
 tts:
   # elevenlabs is used when ELEVENLABS_API_KEY is set; otherwise openai.
-  # One voice speaks both Hebrew and English.
+  # No provider is sent SSML, IPA or pronunciation dictionaries. eleven_v3 has no SSML break tags. Its pronunciation
+  # dictionaries (phoneme rules list eleven_v3; Hebrew IPA is not documented) replace a string
+  # wherever it occurs, without context, so they cannot choose between homograph readings
+  # (סֵפֶר / סַפָּר) and are not used. OpenAI TTS takes plain text. Pronunciation help is
+  # therefore in the text itself: nikud chosen in context, words instead of digits and symbols.
   preferred_provider: elevenlabs
+  # Hebrew goes to Gemini (needs GEMINI_API_KEY). Gemini takes plain text only (no SSML/IPA),
+  # so pronunciation reaches it as nikud. Without the key, or when a Gemini request fails
+  # after retries, Hebrew falls back to hebrew_fallback. OpenAI as fallback: it follows nikud
+  # (הַסַּפָּר "hasapar"); eleven_v3 often ignores or garbles nikud (tested 2026-12-07).
+  # English stays on preferred_provider. The live LiveKit agent cannot stream Gemini and uses
+  # hebrew_fallback for Hebrew.
+  hebrew_provider: gemini
+  hebrew_fallback: openai
   elevenlabs:
     model_id: eleven_v3
     output_format: mp3_44100_128
     voice_id: JBFqnCBsd6RMkjVDRZzb
+    send_language_code: true  # language_code he/en per request (ignored by models without it)
+    # Cost estimates in the TTS evaluation only. Third-party readings of the API price page
+    # (2026) give $0.08–0.10 per 1k characters for v3; check elevenlabs.io/pricing/api.
+    # Nikud marks are characters, so full nikud raises the character count.
+    usd_per_1k_chars: 0.10
   openai:
     model: gpt-4o-mini-tts-2025-12-15
     voice: coral
+    # $0.60/1M text-in + $12/1M audio-out tokens ≈ $0.015 per minute of audio (estimate).
+    usd_per_minute: 0.015
+  gemini:
+    # Requested "gemini-3.1-flash-tts"; the API id is gemini-3.1-flash-tts-preview (preview;
+    # Google's docs, checked 2026-12-07, call it legacy and recommend gemini-3.8-flash-tts,
+    # whose docs list Hebrew; the 3.1 page lists no languages). Hebrew support of 3.1 preview
+    # must be confirmed by listening (evaluation below).
+    model: gemini-3.1-flash-tts-preview
+    voice: Kore                 # one of the 30 prebuilt voices (Kore, Puck, Charon, Aoede, ...)
+    # Delivery style: sent only as speech_metadata (never in the spoken text), and only when
+    # style_supported (documented for the 3.8 models, not for 3.1). null = none.
+    style: null
+    style_supported: false
+    language_code: null         # he-IL is not in the documented speechConfig.languageCode list
+    timeout_s: 60
+    max_retries: 3              # 429 / 5xx / timeouts, exponential backoff, Retry-After honored
+    backoff_s: 1.0
+    # A server-requested wait (RetryInfo) longer than this fails at once and Hebrew falls back
+    # to OpenAI. A daily quota (free tier: ~24 TTS requests/day/model, seen 2026-12-07) is
+    # never retried.
+    max_backoff_s: 30
+    # Cost estimate: 25 audio tokens per second at $20 per 1M (3.1 preview list price;
+    # 3.8 Flash TTS: $9 through 2026-12-31, $18 from 2027). Text input ($1/1M) is ignored.
+    usd_per_1m_audio_tokens: 20.0
+    audio_tokens_per_second: 25
 
 paths:
   cache_dir: .cache
   prompts_dir: configs/prompts
   glossary: configs/glossary.json
+
+ui:
+  # Web app tabs to show: ask (Ask in your own words), translate_simplify (Translate & simplify), live_voice, research.
+  # Hidden tabs keep their code.
+  tabs: [ask, translate_simplify]

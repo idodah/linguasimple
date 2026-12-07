@@ -18,7 +18,9 @@ SPOKEN = "מטופלים מעל גיל שישים וחמש לא צריכים ל�
 
 def _voice(script: Script) -> tuple[Conversation, FakeTTS, Session]:
     tts = FakeTTS()
-    orchestrator = Orchestrator(load_config(), FakeLLM(script), tts)  # type: ignore[arg-type]
+    config = load_config()
+    config.speech_prep.hebrew.backend = "llm"  # answered by the fake LLM; no local models
+    orchestrator = Orchestrator(config, FakeLLM(script), tts)  # type: ignore[arg-type]
     return Conversation(orchestrator), tts, Session()
 
 

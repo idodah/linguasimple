@@ -1,4 +1,4 @@
-# NLU prompt for Mode B (natural-language requests in Hebrew or English).
+# NLU prompt for Ask in your own words (natural-language requests in Hebrew or English).
 family: nlu
 version: "1"
 system: |

@@ -1,4 +1,4 @@
-"""CLTS evaluation: the five thesis strategies, en->he and he->en, on FLEURS sentences.
+"""CLTS evaluation: the five CLTS strategies, en->he and he->en, on FLEURS sentences.
 
 Every source runs through the full app pipeline (strategy -> checks -> judge -> refinement), so
 one run measures both the raw strategy output (attempt 0) and what the app finally delivers.
@@ -510,13 +510,13 @@ def main(argv: list[str] | None = None) -> int:
     summary["reference"] = reference_metrics(items, orchestrator.morph)
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     config = orchestrator.config
-    level = f"level {args.level}" if args.level else "no level (thesis setting)"
+    level = f"level {args.level}" if args.level else "no level (the instructions as written)"
     notes = [
         f"- Sources: {len(sentences)} FLEURS test sentences (≥ 18 English words; seed "
         f"{args.seed}; revision `{FLEURS_REVISION[:7]}`), the same sentences in both directions; "
         "the human translation is the reference",
         f"- Generator and judge: `{config.llm.model('generation').id}` / "
-        f"`{config.llm.model('judge').id}`; prompts thesis@v1; {level}; "
+        f"`{config.llm.model('judge').id}`; prompts clts@v1; {level}; "
         f"max {config.clts.max_refinements} refinements",
         f"- Errors (API or parsing): {sum(it.error is not None for it in items)}",
     ]

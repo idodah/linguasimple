@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from linguasimple.core.types import DIRECTIONS, CLTSRequest, StrategyName
+from linguasimple.providers.tts import extension_for
 
 
 def _read_text(args: argparse.Namespace) -> str:
@@ -46,8 +47,10 @@ def cmd_translate(args: argparse.Namespace) -> int:
         print(f"  usage: {summary['usage']}")
     if args.speak:
         if result.audio is not None:
-            Path(args.speak).write_bytes(result.audio.audio)
-            print(f"  audio: {args.speak} ({result.audio.provider}, voice {result.audio.voice})")
+            # The extension follows the audio format (Gemini returns WAV, the others MP3).
+            out = Path(args.speak).with_suffix(extension_for(result.audio.mime_type))
+            out.write_bytes(result.audio.audio)
+            print(f"  audio: {out} ({result.audio.provider}, voice {result.audio.voice})")
         else:
             print(f"  audio: not generated. {result.tts_error}")
     return 0 if result.outcome.validated is not None else 2

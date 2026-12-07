@@ -1,4 +1,4 @@
-"""Day 5 evaluation code: statistics, text metrics, scorers and the blind rating round trip."""
+"""Evaluation code: statistics, text metrics, scorers and the blind rating round trip."""
 
 from __future__ import annotations
 

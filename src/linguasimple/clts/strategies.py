@@ -1,4 +1,4 @@
-"""The five thesis CLTS strategies as interchangeable components.
+"""The five CLTS strategies as interchangeable components.
 
 - direct            1 call   simplify in the target language
 - composition_ts    1 call   translate, then simplify (decomposed inside one prompt)
@@ -21,7 +21,7 @@ from linguasimple.core.settings import ModelSpec
 from linguasimple.core.types import CLTSRequest, CLTSResult, Lang, LLMCall, StrategyName
 from linguasimple.providers.llm import LLMClient, LLMError, string_fields
 
-PROMPT_FAMILY = "thesis"
+PROMPT_FAMILY = "clts"
 PROMPT_VERSION = "1"
 
 
@@ -98,7 +98,7 @@ class Strategy(ABC):
     def _execute(self, run: _Run) -> tuple[str, dict[str, str]]: ...
 
 
-class ThesisStrategy(Strategy):
+class CLTSStrategy(Strategy):
     name: ClassVar[StrategyName]
 
     def __init_subclass__(cls, **kwargs: object) -> None:
@@ -106,7 +106,7 @@ class ThesisStrategy(Strategy):
         cls.label = cls.name.value
 
 
-class Direct(ThesisStrategy):
+class Direct(CLTSStrategy):
     name = StrategyName.DIRECT
     calls_per_run = 1
 
@@ -116,7 +116,7 @@ class Direct(ThesisStrategy):
         return out["final_text"], {}
 
 
-class CompositionTS(ThesisStrategy):
+class CompositionTS(CLTSStrategy):
     name = StrategyName.COMPOSITION_TS
     calls_per_run = 1
 
@@ -128,7 +128,7 @@ class CompositionTS(ThesisStrategy):
         return out["final_text"], {k: v for k, v in out.items() if k == "translation"}
 
 
-class CompositionST(ThesisStrategy):
+class CompositionST(CLTSStrategy):
     name = StrategyName.COMPOSITION_ST
     calls_per_run = 1
 
@@ -140,7 +140,7 @@ class CompositionST(ThesisStrategy):
         return out["final_text"], {k: v for k, v in out.items() if k == "simplification"}
 
 
-class DecompositionTS(ThesisStrategy):
+class DecompositionTS(CLTSStrategy):
     name = StrategyName.DECOMPOSITION_TS
     calls_per_run = 2
 
@@ -151,7 +151,7 @@ class DecompositionTS(ThesisStrategy):
         return final, {"translation": translation}
 
 
-class DecompositionST(ThesisStrategy):
+class DecompositionST(CLTSStrategy):
     name = StrategyName.DECOMPOSITION_ST
     calls_per_run = 2
 
@@ -163,7 +163,8 @@ class DecompositionST(ThesisStrategy):
 
 
 class TranslateOnly(Strategy):
-    """Mode B helper: plain translation, no simplification (thesis 'translate' instruction)."""
+    """Helper for "Ask in your own words": plain translation, no simplification
+    (the 'translate' instruction)."""
 
     label = "translate_only"
     calls_per_run = 1
@@ -174,7 +175,8 @@ class TranslateOnly(Strategy):
 
 
 class MonolingualSimplify(Strategy):
-    """Mode B helper: simplify without translating (thesis 'simplify in {lang}' instruction)."""
+    """Helper for "Ask in your own words": simplify without translating
+    (the 'simplify in {lang}' instruction)."""
 
     label = "simplify_only"
     calls_per_run = 1
@@ -186,7 +188,7 @@ class MonolingualSimplify(Strategy):
         return out["output"], {}
 
 
-STRATEGIES: dict[StrategyName, ThesisStrategy] = {
+STRATEGIES: dict[StrategyName, CLTSStrategy] = {
     s.name: s
     for s in (Direct(), CompositionTS(), CompositionST(), DecompositionTS(), DecompositionST())
 }
@@ -194,7 +196,7 @@ _TRANSLATE_ONLY = TranslateOnly()
 _SIMPLIFY_ONLY = MonolingualSimplify()
 
 
-def get_strategy(name: StrategyName | str) -> ThesisStrategy:
+def get_strategy(name: StrategyName | str) -> CLTSStrategy:
     return STRATEGIES[StrategyName(name)]
 
 

@@ -32,7 +32,7 @@ def test_failed_output_cannot_be_validated() -> None:
 
 def test_speakable_text_cannot_be_constructed_directly() -> None:
     with pytest.raises(SpeechGateError):
-        SpeakableText(text="x", language=Lang.HE)
+        SpeakableText(speech_text="x", display_text="x", language=Lang.HE)
 
 
 @pytest.mark.parametrize("value", ["raw text", {"final_text": "json"}, b"bytes"])

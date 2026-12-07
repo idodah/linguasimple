@@ -23,7 +23,7 @@ Misses and false alarms:
 - e12 (missed noun-adjective): הילדה הקטן הלכה לבית הספר. gender
 - e13 (missed noun-adjective): המכונית האדום חנתה ליד הבית. gender
 - e15 (missed noun-adjective): הנהג הזהירה עצר ברמזור האדום. gender
-- e18 (missed noun-adjective): קנינו ספרים חדשה. known miss (Day 3)
+- e18 (missed noun-adjective): קנינו ספרים חדשה. known miss
 
 ## Flags on real outputs (`results/clts/fleurs-n50`, en-he raw outputs)
 

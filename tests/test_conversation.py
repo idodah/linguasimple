@@ -53,7 +53,10 @@ def setup() -> tuple[Conversation, Script, FakeLLM, FakeTTS, Session]:
     script = Script()
     llm = FakeLLM(script)
     tts = FakeTTS()
-    orchestrator = Orchestrator(load_config(), llm, tts)  # type: ignore[arg-type]
+    config = load_config()
+    # The LLM nikud backend (answered by the fake LLM): no local models in these tests.
+    config.speech_prep.hebrew.backend = "llm"
+    orchestrator = Orchestrator(config, llm, tts)  # type: ignore[arg-type]
     return Conversation(orchestrator), script, llm, tts, Session()
 
 

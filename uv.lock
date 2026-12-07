@@ -1406,6 +1406,10 @@ asr = [
     { name = "av" },
     { name = "faster-whisper" },
 ]
+g2p = [
+    { name = "numpy" },
+    { name = "onnxruntime" },
+]
 morph = [
     { name = "torch" },
     { name = "transformers" },
@@ -1436,6 +1440,8 @@ requires-dist = [
     { name = "livekit-plugins-elevenlabs", marker = "extra == 'voice'", specifier = ">=1.9.1,<2" },
     { name = "livekit-plugins-openai", marker = "extra == 'voice'", specifier = ">=1.9.1,<2" },
     { name = "livekit-plugins-silero", marker = "extra == 'voice'", specifier = ">=1.9.1,<2" },
+    { name = "numpy", marker = "extra == 'g2p'", specifier = ">=2.0" },
+    { name = "onnxruntime", marker = "extra == 'g2p'", specifier = ">=1.20" },
     { name = "openai", specifier = ">=3.63.0" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
@@ -1444,7 +1450,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'morph'", specifier = ">=5.26.0" },
     { name = "truststore", specifier = ">=0.10.5" },
 ]
-provides-extras = ["morph", "asr", "voice"]
+provides-extras = ["morph", "g2p", "asr", "voice"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -4,10 +4,11 @@
     uv run linguasimple voice dev       # join rooms on a LiveKit server (Cloud or self-hosted)
 
 The LiveKit agent handles audio transport, voice activity detection, turn-taking and
-interruptions. Each user turn goes through the same Mode B code as the web UI:
+interruptions. Each user turn goes through the same code as the web UI's Ask in your own words tab:
 - STT:   the app's ASR router (ivrit.ai locally for Hebrew, the OpenAI API for English)
 - "LLM": NLU -> CLTS strategy -> checks -> judge -> refinement (no free-form chat model)
-- TTS:   ElevenLabs (eleven_v3 with the configured voice) or OpenAI, streamed
+- TTS:   ElevenLabs (eleven_v3 with the configured voice) or OpenAI, streamed; Hebrew replies
+         go to tts.hebrew_provider (OpenAI by default: it follows nikud)
 Only gate-approved SpeakableText or fixed app messages are spoken (see voice/replies.py).
 """
 
@@ -16,6 +17,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import threading
+from collections.abc import AsyncIterable, AsyncIterator, Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +35,10 @@ from livekit.agents import (  # pyright: ignore[reportMissingImports]
     get_job_context,
     llm,
     stt,
+    tokenize,
+    utils,
 )
+from livekit.agents import tts as lk_tts  # pyright: ignore[reportMissingImports]
 from livekit.agents.language import LanguageCode  # pyright: ignore[reportMissingImports]
 from livekit.agents.types import NotGivenOr  # pyright: ignore[reportMissingImports]
 from livekit.agents.utils import AudioBuffer  # pyright: ignore[reportMissingImports]
@@ -43,7 +49,7 @@ from livekit.plugins import elevenlabs, openai, silero  # pyright: ignore[report
 
 from linguasimple.conversation import MAX_SPEED, MIN_SPEED, Conversation, Session
 from linguasimple.core.langid import detect_language
-from linguasimple.core.settings import AppConfig, load_secrets
+from linguasimple.core.settings import AppConfig, Secrets, load_secrets
 from linguasimple.core.types import Lang
 from linguasimple.orchestrator import Orchestrator, use_system_tls
 from linguasimple.providers.asr import ASRProvider
@@ -104,12 +110,13 @@ class PipelineOnlyLLM(llm.LLM):
 
 
 class LinguaAgent(Agent):
-    def __init__(self, orchestrator: Orchestrator, tts_speed: Any) -> None:
+    def __init__(self, orchestrator: Orchestrator, voice: VoiceTTS) -> None:
         super().__init__(instructions="Replies come from the LinguaSimple pipeline.")
         self._orchestrator = orchestrator
         self._conversation = Conversation(orchestrator)
         self._state = Session()
-        self._set_speed = tts_speed
+        self._voice = voice
+        self._language: Lang | None = None  # language of the reply being spoken
 
     async def on_enter(self) -> None:
         self.session.say(GREETING)
@@ -122,11 +129,30 @@ class LinguaAgent(Agent):
         if not message:
             return None
         turn = await asyncio.to_thread(self._conversation.handle, self._state, message, None, False)
-        reply = voice_reply(turn, self._state, message, self._orchestrator.morph)
+        # Speech preparation may call the nikud model: keep it off the audio event loop.
+        reply = await asyncio.to_thread(
+            voice_reply, turn, self._state, message, self._orchestrator.speech
+        )
         if reply.chat:
             await _post_to_chat(reply.chat)
-        self._set_speed(self._state.speed)
+        self._voice.set_speed(self._state.speed)
+        self._language = reply.language
+        if reply.language is not None:
+            self._voice.set_language(reply.language)
         return reply.speak
+
+    async def tts_node(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, text: AsyncIterable[str], model_settings: ModelSettings
+    ) -> AsyncIterator[rtc.AudioFrame]:
+        """Hebrew replies go to tts.hebrew_provider (OpenAI follows nikud); the rest, and fixed
+        messages such as the greeting, to the session TTS."""
+        plugin = self._voice.routed(self._language)
+        if plugin is None:
+            frames = Agent.default.tts_node(self, text, model_settings)
+        else:
+            frames = synthesize_with(plugin, text, self.session.conn_options.tts_conn_options)
+        async for frame in frames:
+            yield frame
 
 
 def _last_user_text(chat_ctx: llm.ChatContext) -> str | None:
@@ -144,10 +170,16 @@ async def _post_to_chat(text: str) -> None:
         log.info("chat: %s", text)
 
 
-def build_tts(config: AppConfig) -> tuple[Any, Any]:
-    """The configured TTS as a LiveKit plugin, plus a function that sets its speed."""
-    secrets = load_secrets()
-    if config.tts.preferred_provider == "elevenlabs" and secrets.elevenlabs_api_key is not None:
+@dataclass
+class _Voice:
+    tts: Any  # a LiveKit TTS plugin
+    set_speed: Callable[[float], None]
+    set_language: Callable[[Lang], None]
+
+
+def _voice(provider: str, config: AppConfig, secrets: Secrets) -> _Voice:
+    """One provider as a LiveKit plugin (ElevenLabs needs its key; otherwise OpenAI)."""
+    if provider == "elevenlabs" and secrets.elevenlabs_api_key is not None:
         settings = config.tts.elevenlabs
         tts = elevenlabs.TTS(
             voice_id=settings.voice_id,
@@ -160,7 +192,11 @@ def build_tts(config: AppConfig) -> tuple[Any, Any]:
             voice = elevenlabs.VoiceSettings(stability=0.5, similarity_boost=0.75, speed=clamped)
             tts.update_options(voice_settings=voice)
 
-        return tts, set_speed
+        def set_language(language: Lang) -> None:
+            if settings.send_language_code:  # sent as language_code; ignored if unsupported
+                tts.update_options(language=language.value)
+
+        return _Voice(tts, set_speed, set_language)
 
     if secrets.openai_api_key is None:
         raise RuntimeError("OPENAI_API_KEY is not set (put it in .env)")
@@ -168,8 +204,76 @@ def build_tts(config: AppConfig) -> tuple[Any, Any]:
         model=config.tts.openai.model,
         voice=config.tts.openai.voice,
         api_key=secrets.openai_api_key.get_secret_value(),
+        # Same hint as the app's OpenAI TTS: follow the nikud of the prepared speech text.
+        instructions="Read the text at a natural pace. Pronounce words that carry nikud "
+        "(vowel points) as marked.",
     )
-    return tts, lambda speed: tts.update_options(speed=speed)
+    # OpenAI TTS has no language parameter; it reads the language from the text.
+    return _Voice(tts, lambda speed: tts.update_options(speed=speed), lambda language: None)
+
+
+class VoiceTTS:
+    """The session's TTS plus, with tts.hebrew_provider, a separate voice for Hebrew replies
+    (as in the app: providers.tts.RoutedTTS)."""
+
+    def __init__(self, default: _Voice, by_language: dict[Lang, _Voice]) -> None:
+        self.default = default
+        self.by_language = by_language
+
+    @property
+    def voices(self) -> list[_Voice]:
+        return [self.default, *self.by_language.values()]
+
+    def routed(self, language: Lang | None) -> Any | None:
+        """The plugin for `language` when it is not the session default, else None."""
+        voice = self.by_language.get(language) if language is not None else None
+        return voice.tts if voice is not None else None
+
+    def set_speed(self, speed: float) -> None:
+        for voice in self.voices:
+            voice.set_speed(speed)
+
+    def set_language(self, language: Lang) -> None:
+        for voice in self.voices:
+            voice.set_language(language)
+
+
+def build_tts(config: AppConfig) -> VoiceTTS:
+    secrets = load_secrets()
+    default = _voice(config.tts.preferred_provider, config, secrets)
+    hebrew = config.tts.hebrew_provider
+    if hebrew == "gemini":
+        # The live agent streams through LiveKit TTS plugins; there is none for Gemini here.
+        # Hebrew replies use the configured fallback (the app and the CLI do use Gemini).
+        hebrew = config.tts.hebrew_fallback or "openai"
+        log.warning("live voice: Gemini TTS is not streamed; Hebrew replies use %s", hebrew)
+    if hebrew is None or hebrew == config.tts.preferred_provider:
+        return VoiceTTS(default, {})
+    return VoiceTTS(default, {Lang.HE: _voice(hebrew, config, secrets)})
+
+
+async def synthesize_with(
+    tts_plugin: Any, text: AsyncIterable[str], conn_options: APIConnectOptions
+) -> AsyncIterator[rtc.AudioFrame]:
+    """Speak `text` with a plugin other than the session's (what Agent.default.tts_node does
+    with the session TTS). LiveKit resamples frames whose rate differs from the output."""
+    if not tts_plugin.capabilities.streaming:
+        tts_plugin = lk_tts.StreamAdapter(
+            tts=tts_plugin, sentence_tokenizer=tokenize.blingfire.SentenceTokenizer()
+        )
+    async with tts_plugin.stream(conn_options=conn_options) as stream:
+
+        async def forward() -> None:
+            async for chunk in text:
+                stream.push_text(chunk)
+            stream.end_input()
+
+        task = asyncio.create_task(forward())
+        try:
+            async for event in stream:
+                yield event.frame
+        finally:
+            await utils.aio.cancel_and_wait(task)
 
 
 _shared: Orchestrator | None = None
@@ -204,14 +308,14 @@ async def entrypoint(ctx: JobContext) -> None:
     orchestrator: Orchestrator = ctx.proc.userdata["orchestrator"]
     if orchestrator.asr is None:
         raise RuntimeError("no ASR provider configured")
-    tts, set_speed = build_tts(orchestrator.config)
+    voice = build_tts(orchestrator.config)
     session = AgentSession(
         stt=AppSTT(orchestrator.asr),
         vad=ctx.proc.userdata["vad"],
         llm=PipelineOnlyLLM(),
-        tts=tts,
+        tts=voice.default.tts,
     )
-    await session.start(agent=LinguaAgent(orchestrator, set_speed), room=ctx.room)
+    await session.start(agent=LinguaAgent(orchestrator, voice), room=ctx.room)
 
 
 def windows_trust_bundle(folder: Path) -> Path:
@@ -243,8 +347,14 @@ def run(argv: list[str]) -> int:
 
     from dotenv import dotenv_values
     from livekit.agents import cli  # pyright: ignore[reportMissingImports]
+    from livekit.agents import worker as lk_worker  # pyright: ignore[reportMissingImports]
 
     from linguasimple.core.settings import load_config
+
+    # The worker pings LiveKit every second and reconnects when a pong takes over 2 s. On a
+    # laptop (TLS-inspecting network, models loading on the CPU) that fires every minute or two
+    # while idle; 10 s still detects a dead connection quickly.
+    lk_worker.WORKER_PONG_TIMEOUT = max(lk_worker.WORKER_PONG_TIMEOUT, 10.0)
 
     # LiveKit reads its server URL and credentials from the environment; take them from .env
     # like the other keys (an already-set environment variable wins).

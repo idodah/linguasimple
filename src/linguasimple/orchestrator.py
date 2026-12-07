@@ -6,6 +6,7 @@ import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from linguasimple.agent.explain import ExplainAgent
 from linguasimple.agent.glossary import Glossary
@@ -14,13 +15,7 @@ from linguasimple.clts.strategies import StrategyContext
 from linguasimple.core.gate import SpeakableText, SpeechGateError, ValidatedOutput
 from linguasimple.core.settings import AppConfig, Secrets, load_config, load_secrets
 from linguasimple.core.types import CLTSRequest, Lang
-from linguasimple.hebrew.morphology import (
-    DictaBertAnalyzer,
-    MorphAnalyzer,
-    agreement_errors,
-    load_analyzer,
-    simplicity_features,
-)
+from linguasimple.hebrew.morphology import DictaBertAnalyzer, MorphAnalyzer, load_analyzer
 from linguasimple.nlu.llm_nlu import LLMNLU
 from linguasimple.providers.asr import (
     ASRProvider,
@@ -30,10 +25,23 @@ from linguasimple.providers.asr import (
     Transcript,
 )
 from linguasimple.providers.llm import Cache, LLMClient, OpenAILLM
-from linguasimple.providers.tts import AudioResult, ElevenLabsTTS, OpenAITTS, TTSProvider
-from linguasimple.speech_prep.prepare import prepare_for_speech
+from linguasimple.providers.tts import (
+    AudioResult,
+    ElevenLabsTTS,
+    FallbackTTS,
+    GeminiTTS,
+    OpenAITTS,
+    RoutedTTS,
+    TTSProvider,
+)
+from linguasimple.speech_prep.g2p import RenikudG2P
+from linguasimple.speech_prep.nikud import Diacritizer, LLMDiacritizer, LocalDiacritizer
+from linguasimple.speech_prep.prepare import SpeechPreparer
+from linguasimple.speech_prep.pronunciation import DictaRenikudDiacritizer, RenikudDiacritizer
 from linguasimple.validation.judge import Judge
 from linguasimple.validation.pipeline import CLTSPipeline, Outcome, Reviser, Validator
+
+log = logging.getLogger(__name__)
 
 
 def use_system_tls() -> None:
@@ -53,7 +61,7 @@ def build_asr(config: AppConfig, api: ASRProvider, cache: Cache | None) -> ASRPr
     try:
         import faster_whisper  # noqa: F401  # pyright: ignore[reportMissingImports]
     except ImportError:
-        logging.getLogger(__name__).warning(
+        log.warning(
             "ivrit.ai ASR disabled: install with `uv sync --extra asr`; using the API for Hebrew"
         )
         return api
@@ -67,6 +75,88 @@ def build_asr(config: AppConfig, api: ASRProvider, cache: Cache | None) -> ASRPr
         cache,
     )
     return RoutedASR(hebrew, api)
+
+
+def make_tts(
+    name: str, config: AppConfig, secrets: Secrets, client: Any, cache: Cache | None
+) -> TTSProvider | None:
+    """One provider by name. Gemini needs GEMINI_API_KEY (None without it); ElevenLabs needs
+    ELEVENLABS_API_KEY (OpenAI without it)."""
+    if name == "gemini":
+        if secrets.gemini_api_key is None:
+            log.warning("Gemini TTS needs GEMINI_API_KEY (in .env); not used")
+            return None
+        return GeminiTTS(secrets.gemini_api_key.get_secret_value(), config.tts.gemini, cache)
+    if name == "elevenlabs" and secrets.elevenlabs_api_key is not None:
+        key = secrets.elevenlabs_api_key.get_secret_value()
+        return ElevenLabsTTS(key, config.tts.elevenlabs, cache)
+    return OpenAITTS(client, config.tts.openai, cache)
+
+
+def build_tts(config: AppConfig, secrets: Secrets, client: Any, cache: Cache | None) -> TTSProvider:
+    """The preferred provider, with Hebrew routed to `tts.hebrew_provider` when set, backed by
+    `tts.hebrew_fallback` (used when the Hebrew provider fails or has no API key)."""
+
+    def make(name: str) -> TTSProvider | None:
+        return make_tts(name, config, secrets, client, cache)
+
+    default = make(config.tts.preferred_provider) or make("openai")
+    assert default is not None
+    if config.tts.hebrew_provider is None:
+        return default
+    hebrew = make(config.tts.hebrew_provider)
+    fallback = make(config.tts.hebrew_fallback) if config.tts.hebrew_fallback else None
+    if hebrew is None:
+        hebrew = fallback or default
+        log.warning("Hebrew TTS: %s unavailable; using %s", config.tts.hebrew_provider, hebrew.name)
+    elif fallback is not None and fallback.name != hebrew.name:
+        hebrew = FallbackTTS(hebrew, fallback)
+    if hebrew.name == default.name and not isinstance(hebrew, FallbackTTS):
+        return default
+    return RoutedTTS(default, {Lang.HE: hebrew})
+
+
+def _have(*modules: str) -> bool:
+    import importlib.util
+
+    return all(importlib.util.find_spec(m) is not None for m in modules)
+
+
+def build_diacritizer(
+    config: AppConfig, llm: LLMClient, prompts: PromptRegistry
+) -> Diacritizer | None:
+    """The configured Hebrew nikud backend. Missing optional packages degrade it, with a
+    warning: dicta_renikud -> local (Dicta only) or renikud; local -> llm; renikud -> llm."""
+    settings = config.speech_prep.hebrew
+    if settings.diacritization == "off":
+        return None
+    dicta: Diacritizer | None = None
+    if settings.backend in ("local", "dicta_renikud"):
+        if _have("torch", "transformers"):
+            dicta = LocalDiacritizer(settings.local_model.repo, settings.local_model.revision)
+        else:
+            log.warning("Dicta nikud needs `uv sync --extra morph`")
+    g2p: RenikudG2P | None = None
+    if settings.backend in ("renikud", "dicta_renikud"):
+        if _have("onnxruntime", "numpy"):
+            g2p = RenikudG2P(settings.renikud)
+        else:
+            log.warning("RenikudPlus needs `uv sync --extra g2p`")
+    stress = settings.renikud.stress_marks
+    if dicta is not None and g2p is not None:
+        policy = settings.renikud.conflict_policy
+        return DictaRenikudDiacritizer(dicta, g2p, policy, stress)
+    if g2p is not None:
+        return RenikudDiacritizer(g2p, stress)
+    if dicta is not None:
+        return dicta
+    if settings.backend != "llm":
+        log.warning("speech_prep backend %s unavailable; using the LLM backend", settings.backend)
+    return LLMDiacritizer(
+        llm,
+        prompts.get("speech", settings.prompt_version),
+        config.llm.model(settings.model_role),
+    )
 
 
 @dataclass
@@ -105,6 +195,9 @@ class Orchestrator:
             reviser=Reviser(llm, self.prompts, config.llm.model("generation")),
             max_refinements=config.clts.max_refinements,
         )
+        self.speech = SpeechPreparer(
+            config.speech_prep.hebrew, morph, build_diacritizer(config, llm, self.prompts)
+        )
 
     @classmethod
     def from_environment(
@@ -128,13 +221,7 @@ class Orchestrator:
         )
         llm = OpenAILLM(client, cache=cache, pricing=config.llm.pricing)
 
-        tts: TTSProvider
-        if config.tts.preferred_provider == "elevenlabs" and secrets.elevenlabs_api_key is not None:
-            tts = ElevenLabsTTS(
-                secrets.elevenlabs_api_key.get_secret_value(), config.tts.elevenlabs, cache
-            )
-        else:
-            tts = OpenAITTS(client, config.tts.openai, cache)
+        tts = build_tts(config, secrets, client, cache)
         asr = build_asr(config, OpenAIASR(client, config.asr.model, cache), cache)
         morph = load_analyzer(config.hebrew.morphology, config.hebrew.dictabert_revision)
         return cls(config, llm, tts, asr, morph)
@@ -145,17 +232,15 @@ class Orchestrator:
             self.morph.load()
         if isinstance(self.asr, RoutedASR):
             self.asr.hebrew.load()
-
-    def hebrew_report(self, text: str) -> dict[str, object] | None:
-        """Morphology summary of a Hebrew text for the research panel."""
-        if self.morph is None:
-            return None
-        analysis = self.morph.analyze(text)
-        return {
-            "features": simplicity_features(analysis),
-            "entities": [{"text": e.text, "label": e.label} for e in analysis.entities],
-            "agreement_errors": [e.message() for e in agreement_errors(analysis)],
-        }
+        diacritizer = self.speech.diacritizer
+        if isinstance(diacritizer, DictaRenikudDiacritizer):
+            if isinstance(diacritizer.dicta, LocalDiacritizer):
+                diacritizer.dicta.load()
+            diacritizer.g2p.load()
+        elif isinstance(diacritizer, RenikudDiacritizer):
+            diacritizer.g2p.load()
+        elif isinstance(diacritizer, LocalDiacritizer):
+            diacritizer.load()
 
     def transcribe(self, audio: Path | bytes, language: Lang | None = None) -> Transcript:
         if self.asr is None:
@@ -170,7 +255,7 @@ class Orchestrator:
     ) -> tuple[SpeakableText, AudioResult]:
         if self.tts is None:
             raise RuntimeError("no TTS provider configured")
-        speakable = prepare_for_speech(validated, self.morph)
+        speakable = self.speech.prepare(validated)  # the last step before synthesis
         return speakable, self.tts.synthesize(speakable, speed=speed)
 
     def run(self, request: CLTSRequest, speak: bool = True, speed: float = 1.0) -> PipelineResult:

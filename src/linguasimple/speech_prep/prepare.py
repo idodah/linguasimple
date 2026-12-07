@@ -1,22 +1,52 @@
 """TTS front-end: turns a ValidatedOutput into SpeakableText.
 
+Runs after translation, simplification, validation and revision, immediately before synthesis,
+and only on the final validated text. The display text is never modified: SpeakableText keeps
+it next to the speech text.
+
 All languages: markup removal, bidi-control removal, Unicode NFC, whitespace normalization.
-Hebrew: dates, times, numbers (with gender agreement), percentages, shekel amounts and
-acronyms become the words a speaker would say. Optional nikud comes with DictaBERT (Day 3).
+Hebrew, in order:
+1. Normalization: dates, times, currencies, units, numbers (with gender agreement),
+   percentages, Hebrew acronyms and (optionally) Latin acronyms become the words a speaker
+   would say. Checked by speech_prep.checks: no Hebrew word lost, no digit added.
+2. Diacritization (optional): nikud from the source-aware LLM or the local Dicta model,
+   selective or full. Checked: only marks added, every character kept.
+A failed step falls back (normalization -> the original text; nikud -> no nikud), is logged
+and recorded in the SpeechPrepReport. Speech preparation never raises on these failures.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+import threading
+import time
 import unicodedata
+from collections import OrderedDict
+from dataclasses import asdict, dataclass, field
+from typing import Any
 
 from linguasimple.core.gate import SpeakableText, ValidatedOutput, _mint_speakable
-from linguasimple.core.types import Lang
+from linguasimple.core.settings import HebrewSpeechConfig
+from linguasimple.core.types import Lang, LLMCall
 from linguasimple.hebrew.acronyms import expand_acronyms
 from linguasimple.hebrew.dates import verbalize_dates_and_times
 from linguasimple.hebrew.morphology import MorphAnalyzer, counted_genders
 from linguasimple.hebrew.numbers import normalize_shekel, verbalize_numbers
+from linguasimple.hebrew.units import normalize_currency, normalize_units, spell_latin_acronyms
+from linguasimple.speech_prep.checks import normalization_issues
+from linguasimple.speech_prep.nikud import (
+    DiacritizationRequest,
+    Diacritizer,
+    fully_vocalized,
+    has_hebrew,
+    has_nikud,
+    merge_given_nikud,
+    nikud_coverage,
+    preserves_letters,
+    restore_matres,
+    strip_nikud,
+)
 
 log = logging.getLogger(__name__)
 
@@ -44,22 +74,20 @@ def normalize_for_speech(text: str) -> str:
     return " ".join(lines)
 
 
-def prepare_for_speech(
-    validated: ValidatedOutput, analyzer: MorphAnalyzer | None = None
-) -> SpeakableText:
-    if not isinstance(validated, ValidatedOutput):
-        raise TypeError("speech preparation only accepts ValidatedOutput")
-    text = speech_text(validated.text, validated.language, analyzer)
-    return _mint_speakable(text, validated.language)
-
-
-def speech_text(text: str, language: Lang, analyzer: MorphAnalyzer | None = None) -> str:
-    """The exact text a TTS engine will read. Order matters: dates/times before numbers
-    (numbers skip anything with / or :), numbers before acronyms (units like מ״ג set gender).
+def speech_text(
+    text: str,
+    language: Lang,
+    analyzer: MorphAnalyzer | None = None,
+    latin_acronyms: str = "keep",
+) -> str:
+    """The normalized text a TTS engine will read (before nikud). Order matters: dates/times
+    before numbers (numbers skip anything with / or :), currencies and units before numbers
+    (the unit word sets the gender), numbers before acronyms (units like מ״ג set gender).
     With an analyzer, number gender comes from DictaBERT's parse of the text at that point."""
     text = normalize_for_speech(text)
     if language is Lang.HE:
-        text = normalize_shekel(verbalize_dates_and_times(text))
+        text = verbalize_dates_and_times(text)
+        text = normalize_shekel(normalize_units(normalize_currency(text)))
         counted = None
         if analyzer is not None:
             try:
@@ -68,4 +96,214 @@ def speech_text(text: str, language: Lang, analyzer: MorphAnalyzer | None = None
                 log.exception("morphological analysis failed; using rule-based number gender")
         text = verbalize_numbers(text, counted)
         text = expand_acronyms(text)
+        if latin_acronyms == "spell":
+            text = spell_latin_acronyms(text)
     return text
+
+
+@dataclass
+class SpeechPrepReport:
+    """What speech preparation did, for logs and evaluation reports (no reasoning text)."""
+
+    normalized: bool = True
+    diacritization: str = "off"  # off | selective | full (what was applied)
+    backend: str | None = None
+    model: str | None = None
+    nikud_coverage: float = 0.0
+    fallback: str | None = None  # why a step fell back, if one did
+    validation_failures: list[str] = field(default_factory=list)
+    latency_s: dict[str, float] = field(default_factory=dict)
+    calls: list[LLMCall] = field(default_factory=list)
+    given_nikud_words: int = 0  # words whose explicit nikud was kept over the model's
+    ipa: str | None = None  # RenikudPlus backends (diagnostics only; never spoken)
+    pronunciation_conflicts: list[dict[str, Any]] = field(default_factory=list)
+    speaker_gender: str = "unknown"
+    listener_gender: str = "unknown"
+
+    def as_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data["calls"] = [c.model_dump() for c in self.calls]
+        return data
+
+
+class SpeechPreparer:
+    """Validated text -> SpeakableText. One per orchestrator; results are memoized, so
+    "read it again" or "slower" reuse the prepared text without another model call."""
+
+    def __init__(
+        self,
+        config: HebrewSpeechConfig | None = None,
+        analyzer: MorphAnalyzer | None = None,
+        diacritizer: Diacritizer | None = None,
+        memo_size: int = 64,
+    ) -> None:
+        self.config = config or HebrewSpeechConfig(diacritization="off")
+        self.analyzer = analyzer
+        self.diacritizer = diacritizer
+        self._memo: OrderedDict[tuple[Any, ...], SpeakableText] = OrderedDict()
+        self._memo_size = memo_size
+        self._lock = threading.Lock()
+
+    def prepare(
+        self,
+        validated: ValidatedOutput,
+        speaker_gender: str | None = None,
+        listener_gender: str | None = None,
+    ) -> SpeakableText:
+        """Genders (unknown|male|female) override speech_prep.hebrew.renikud for this text."""
+        if not isinstance(validated, ValidatedOutput):
+            raise TypeError("speech preparation only accepts ValidatedOutput")
+        key = (
+            validated.text,
+            validated.language,
+            validated.source_text,
+            validated.source_lang,
+            speaker_gender,
+            listener_gender,
+        )
+        with self._lock:
+            if (hit := self._memo.get(key)) is not None:
+                self._memo.move_to_end(key)
+                return hit
+        text, report = self.prepare_text(
+            validated.text,
+            validated.language,
+            validated.source_text,
+            validated.source_lang,
+            speaker_gender,
+            listener_gender,
+        )
+        speakable = _mint_speakable(text, validated.text, validated.language, report)
+        with self._lock:
+            self._memo[key] = speakable
+            while len(self._memo) > self._memo_size:
+                self._memo.popitem(last=False)
+        return speakable
+
+    def prepare_text(
+        self,
+        display: str,
+        language: Lang,
+        source_text: str = "",
+        source_lang: Lang | None = None,
+        speaker_gender: str | None = None,
+        listener_gender: str | None = None,
+    ) -> tuple[str, SpeechPrepReport]:
+        """The speech text and report for a display text (no gate token: for evaluation; the
+        app goes through prepare())."""
+        report = SpeechPrepReport(
+            speaker_gender=speaker_gender or self.config.renikud.speaker_gender,
+            listener_gender=listener_gender or self.config.renikud.listener_gender,
+        )
+        start = time.perf_counter()
+        original = normalize_for_speech(display)  # the fallback: the text as written
+        text, issues = original, []
+        if self.config.normalize:
+            try:
+                text = speech_text(display, language, self.analyzer, self.config.latin_acronyms)
+                issues = normalization_issues(display, text) if language is Lang.HE else []
+            except Exception as exc:
+                log.exception("speech normalization failed; speaking the original text")
+                text, issues = original, [f"normalization error: {exc}"]
+        report.normalized = self.config.normalize and not issues
+        if issues:
+            report.validation_failures += issues
+            report.fallback = "normalization check failed; original text spoken"
+            text = original
+        report.latency_s["normalize"] = round(time.perf_counter() - start, 4)
+
+        if language is Lang.HE:
+            if not self.config.source_aware:
+                source_text, source_lang = "", None
+            text = self._diacritize(text, display, source_text, source_lang, report)
+
+        if report.validation_failures:
+            log.warning("speech prep validation failed: %s", "; ".join(report.validation_failures))
+        log.info(
+            "speech prep: lang=%s nikud=%s backend=%s model=%s coverage=%.2f given=%d "
+            "conflicts=%d latency=%s calls=%d",
+            language.value,
+            report.diacritization,
+            report.backend,
+            report.model,
+            report.nikud_coverage,
+            report.given_nikud_words,
+            len(report.pronunciation_conflicts),
+            report.latency_s,
+            len(report.calls),
+        )
+        return text, report
+
+    def _diacritize(
+        self,
+        text: str,
+        display: str,
+        source_text: str,
+        source_lang: Lang | None,
+        report: SpeechPrepReport,
+    ) -> str:
+        mode = self.config.diacritization
+        if mode == "off" or self.diacritizer is None or not has_hebrew(text):
+            return text
+        if fully_vocalized(text):
+            # Explicit nikud on every word: spoken as written, no model runs.
+            report.diacritization = "given"
+            report.nikud_coverage = round(nikud_coverage(text), 3)
+            return text
+        if len(text) > self.config.max_chars:
+            report.fallback = f"text longer than {self.config.max_chars} characters; no nikud"
+            return text
+        entities: tuple[str, ...] = ()
+        if self.analyzer is not None:
+            try:  # cached: validation already analyzed this text
+                found = self.analyzer.analyze(display).entities
+                entities = tuple(dict.fromkeys(e.text for e in found))
+            except Exception:
+                log.debug("entity lookup failed", exc_info=True)
+        # Models get plain letters (RenikudPlus garbles nikud input; Dicta's handling of it is
+        # undocumented). Explicit nikud is merged back below.
+        plain = unicodedata.normalize("NFC", strip_nikud(text))
+        request = DiacritizationRequest(
+            text=plain,
+            display_text=display,
+            source_text=source_text if source_lang else "",
+            source_lang=source_lang,
+            mode=mode,
+            entities=entities,
+            speaker_gender=report.speaker_gender,
+            listener_gender=report.listener_gender,
+        )
+        start = time.perf_counter()
+        try:
+            result = self.diacritizer.diacritize(request)
+        except Exception as exc:
+            log.exception("diacritization failed; speaking without nikud")
+            report.validation_failures.append(f"diacritization error: {exc}")
+            report.fallback = "diacritization failed; no nikud"
+            return text
+        finally:
+            report.latency_s["diacritize"] = round(time.perf_counter() - start, 4)
+        report.calls += result.calls
+        report.backend, report.model = result.backend, result.model
+        report.ipa = result.ipa or None
+        report.pronunciation_conflicts = result.conflicts
+        # Defective spelling (a dropped ו/י) is repaired; any other change is rejected below.
+        vocalized = (restore_matres(plain, result.text) or result.text) if result.text else ""
+        if not vocalized or not preserves_letters(plain, vocalized):
+            report.validation_failures.append(
+                f"diacritization changed the text ({result.backend}); nikud dropped"
+            )
+            report.fallback = "diacritization check failed; no nikud"
+            return text
+        if has_nikud(text):
+            vocalized, report.given_nikud_words = merge_given_nikud(text, vocalized)
+        report.diacritization = result.mode
+        report.nikud_coverage = round(nikud_coverage(vocalized), 3)
+        return vocalized
+
+
+def prepare_for_speech(
+    validated: ValidatedOutput, analyzer: MorphAnalyzer | None = None
+) -> SpeakableText:
+    """Normalization only (no nikud). The app uses SpeechPreparer, built by the orchestrator."""
+    return SpeechPreparer(analyzer=analyzer).prepare(validated)

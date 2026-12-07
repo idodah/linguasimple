@@ -121,6 +121,22 @@ class CLTSPipeline:
         self._reviser = reviser
         self._max_refinements = max_refinements
 
+    def validate_text(
+        self, request: CLTSRequest, text: str
+    ) -> tuple[ValidationReport, ValidatedOutput | None]:
+        """Validate a given text against the request (no generation, no revision). For
+        evaluations that speak fixed texts: they still pass the same checks as app output."""
+        report = self._validator.validate(request, text)
+        if report.status is OutcomeStatus.FAILED:
+            return report, None
+        return report, _mint_validated(
+            text,
+            request.target_lang,
+            report.status,
+            source_text=request.source_text,
+            source_lang=request.source_lang,
+        )
+
     def run(self, request: CLTSRequest) -> Outcome:
         result = strategy_for(request).run(request, self._ctx)
         attempts = [
@@ -144,5 +160,11 @@ class CLTSPipeline:
         best = attempts[best_index]
         validated = None
         if best.report.status is not OutcomeStatus.FAILED:
-            validated = _mint_validated(best.text, request.target_lang, best.report.status)
+            validated = _mint_validated(
+                best.text,
+                request.target_lang,
+                best.report.status,
+                source_text=request.source_text,
+                source_lang=request.source_lang,
+            )
         return Outcome(result=result, attempts=attempts, best_index=best_index, validated=validated)

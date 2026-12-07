@@ -15,7 +15,7 @@ log = logging.getLogger(__name__)
 
 def hebrew_agreement_issues(text: str, analyzer: MorphAnalyzer) -> list[Issue]:
     """Gender/number agreement errors found by DictaBERT, as WARNINGs: shown, never a revision
-    trigger. The Day 5 evaluation found 100% precision on planted errors but 0 of 18 real flags
+    trigger. The evaluation found 100% precision on planted errors but 0 of 18 real flags
     on CLTS outputs to be true errors (coordination, homographs like משתנה, quantity subjects),
     and revisions forced by false alarms can only make an output worse."""
     try:
@@ -34,6 +34,20 @@ def hebrew_agreement_issues(text: str, analyzer: MorphAnalyzer) -> list[Issue]:
 MIN_HEBREW_SHARE = 0.5
 MAX_HEBREW_SHARE_IN_ENGLISH = 0.2
 
+# Short code-switched Hebrew ("תפתח את Google Maps") fails the letter share: Hebrew is written
+# without most vowels, so one English name outweighs the Hebrew. Up to this many words, a Hebrew
+# output also passes when at least half of its words are Hebrew. Longer outputs keep the letter
+# rule, which is what catches wrong-language injections (whole answers in English).
+SHORT_OUTPUT_WORDS = 12
+_HE_TOKEN = re.compile(r"[֑-ׇא-ת׳״]+")  # letters, nikud, geresh
+_LATIN_TOKEN = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
+
+
+def _short_mostly_hebrew(text: str) -> bool:
+    hebrew = sum(1 for t in _HE_TOKEN.findall(text) if re.search(r"[א-ת]", t))
+    latin = len(_LATIN_TOKEN.findall(text))
+    return 0 < hebrew + latin <= SHORT_OUTPUT_WORDS and hebrew >= latin
+
 
 def check_not_empty(text: str) -> list[Issue]:
     if text.strip():
@@ -51,7 +65,7 @@ def check_target_language(text: str, target: Lang) -> list[Issue]:
                 message="Output has no letters.",
             )
         ]
-    if target is Lang.HE and share < MIN_HEBREW_SHARE:
+    if target is Lang.HE and share < MIN_HEBREW_SHARE and not _short_mostly_hebrew(text):
         msg = f"Output should be Hebrew but only {share:.0%} of its letters are Hebrew."
         return [Issue(check="target_language", severity=Severity.CRITICAL, message=msg)]
     if target is Lang.EN and share > MAX_HEBREW_SHARE_IN_ENGLISH:
