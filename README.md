@@ -2,8 +2,6 @@
 
 LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and reads the result aloud. It implements five cross-lingual text simplification (CLTS) strategies. Every output is validated before it can be spoken.
 
-> Status: complete. Text and voice input (ivrit.ai for Hebrew), both UI modes, validation, the speech gate, Hebrew speech preparation, DictaBERT morphology and TTS work, and every component is evaluated; see [Evaluation results](#evaluation-results). The blind human rating of the CLTS strategies is still being filled in.
-
 ## Ways to use it
 
 - **Ask in your own words**: type or say a request such as "Translate this into simple Hebrew: …", "תקריא שוב לאט יותר" or "What does anticoagulant mean?". Follow-ups ("make it simpler", "read it slower", "say it again", "translate the previous answer into English") reuse the last answer. Re-reading never calls the LLM.
