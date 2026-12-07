@@ -1,7 +1,7 @@
 # CLTS evaluation `fleurs-n50-level3`
 
 - Sources: 50 FLEURS test sentences (≥ 18 English words; seed 13; revision `70bb2e8`), the same sentences in both directions; the human translation is the reference
-- Generator and judge: `gpt-5.4-mini-2026-03-17` / `gpt-5.4-mini-2026-03-17`; prompts thesis@v1; level 3; max 2 refinements
+- Generator and judge: `gpt-5.4-mini-2026-03-17` / `gpt-5.4-mini-2026-03-17`; prompts clts@v1; level 3; max 2 refinements
 - Errors (API or parsing): 0
 
 ## en-he

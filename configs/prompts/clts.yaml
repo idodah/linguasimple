@@ -1,8 +1,8 @@
-# The thesis instructions (wording kept from the thesis; final ":" became ".") plus:
+# The five CLTS strategy instructions (original wording kept; final ":" became ".") plus:
 # (a) source text delimited and marked as data, (b) JSON output exposing intermediate task
 # results, (c) optional simplification level and Hebrew form of address.
 # `version` is a revision number: bump it whenever the wording changes. Runs log the file hash.
-family: thesis
+family: clts
 version: "1"
 system: |
   You are a careful translator and text simplifier.

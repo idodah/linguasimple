@@ -132,8 +132,8 @@ def decimal(integer: int, fraction: str) -> str:
 _MASCULINE = {
     # units and currencies
     "אחוז", "אחוזים", "שקל", "שקלים", "ש\"ח", "₪", "דולר", "דולרים", "יורו", "אירו",
-    "גרם", "גרמים", "ק\"ג", "קילו", "קילוגרם", "מ\"ג", "מיליגרם", "מ\"ל", "ליטר", "ליטרים",
-    "מטר", "מטרים", "ס\"מ", "סנטימטר", "ק\"מ", "קילומטר", "קילומטרים", "מעלות",
+    "גרם", "גרמים", "ק\"ג", "קילו", "קילוגרם", "מ\"ג", "מיליגרם", "מ\"ל", "מיליליטר", "ליטר",
+    "ליטרים", "מטר", "מטרים", "ס\"מ", "סנטימטר", "מילימטר", "ק\"מ", "קילומטר", "קילומטרים",
     "מיליון", "מיליארד", "יום", "חודש", "שבוע",
     # masculine nouns with a feminine-looking plural (-ות) or singular (-ה, -ת)
     "שבועות", "לילות", "מקומות", "חלונות", "קולות", "רחובות", "אבות", "שולחנות", "כוחות",
@@ -144,7 +144,7 @@ _FEMININE = {
     # feminine nouns with a masculine-looking plural (-ים)
     "שנים", "נשים", "ערים", "מילים", "פעמים", "ביצים", "אבנים", "דרכים", "ידיים",
     "רגליים", "עיניים", "אוזניים", "שיניים", "יונים", "נמלים", "תאנים", "כבשים",
-    "שנה", "שעה", "דקה", "שנייה", "טבליה", "פעם", "יחידה",
+    "שנה", "שעה", "דקה", "שנייה", "טבליה", "פעם", "יחידה", "מעלה",
 }  # fmt: skip
 # Words before a number that make it a label, not a count: "גיל 65", "בשנת 2024", "עמוד 3".
 _LABEL_WORDS = {
@@ -154,8 +154,11 @@ _LABEL_WORDS = {
 _HE_PREFIXES = "ובכלמהש"
 
 
+_NIKUD = re.compile("[֑-ׇ]")  # vowel points and accents (explicit nikud in the text)
+
+
 def _plain(word: str) -> str:
-    return word.replace("״", '"').replace("׳", "'")
+    return _NIKUD.sub("", word).replace("״", '"').replace("׳", "'")
 
 
 def noun_gender(word: str) -> Gender | None:
@@ -186,12 +189,13 @@ def _is_label(word: str | None) -> bool:
 _SHEKEL_BEFORE = re.compile(r"₪\s?(\d[\d,]*(?:\.\d+)?)")
 _NUMBER = re.compile(
     r"(?<![\w\d])"
-    r"(?P<prefix>[ובכלמהש]{1,3})?(?P<sep>[-־‐–])?"
+    r"(?P<prefix>(?:[ובכלמהש][\u0591-\u05c7]*){1,3})?(?P<sep>[-־‐–])?"
     r"(?P<num>\d(?:[\d,.:/]*\d)?)"
     r"(?P<pct>%)?"
 )
-_NEXT_WORD = re.compile(r"\s+(?P<word>[א-ת][א-ת\"״׳']*|₪)")
-_PREV_WORD = re.compile(r"(?P<word>[א-ת][א-ת\"״׳']*)\s*$")
+# Words may carry nikud (marks U+0591-U+05C7 between the letters).
+_NEXT_WORD = re.compile("\\s+(?P<word>[א-ת][א-ת\u0591-\u05c7\"״׳']*|₪)")
+_PREV_WORD = re.compile("(?P<word>[א-ת][א-ת\u0591-\u05c7\"״׳']*)\\s*$")
 _THOUSANDS_SEP = re.compile(r"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$")
 
 

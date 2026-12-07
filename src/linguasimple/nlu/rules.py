@@ -1,6 +1,6 @@
 """Rule-based NLU baseline: keywords + simple text splitting, Hebrew and English.
 
-Used as the comparison baseline for the LLM router (Day 5) and as a fallback when the LLM call
+Used as the comparison baseline for the LLM router and as a fallback when the LLM call
 fails or returns a source text that is not actually in the message.
 """
 

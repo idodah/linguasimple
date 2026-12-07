@@ -141,7 +141,7 @@ def test_coordinated_nouns_share_a_plural_adjective() -> None:
         feats = {"Gender": gender, "Number": number}
         return Token(text, 0, 0, pos, feats, text, dep, head, 0)
 
-    # "האופי והזהות הילידיים" (found as a false alarm in the Day 5 CLTS outputs)
+    # "האופי והזהות הילידיים" (found as a false alarm in the CLTS evaluation outputs)
     tokens = (
         tok("האופי", "NOUN", "Masc", "Sing", "obl", -1),
         tok("והזהות", "NOUN", "Fem", "Sing", "conj", 0),

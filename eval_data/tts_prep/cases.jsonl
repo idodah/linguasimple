@@ -1,0 +1,39 @@
+{"id": "hom-barber", "category": "homograph", "source": "The barber read a book.", "display": "הספר קרא ספר.", "targets": {"הספר": "הַסַּפָּר", "קרא": "קָרָא", "ספר": "סֵפֶר"}}
+{"id": "hom-book", "category": "homograph", "source": "The book is on the table.", "display": "הספר על השולחן.", "targets": {"הספר": "הַסֵּפֶר"}}
+{"id": "hom-told", "category": "homograph", "source": "He told his mother a story.", "display": "הוא סיפר לאמא שלו סיפור.", "targets": {"סיפר": "סִיפֵּר"}}
+{"id": "hom-counted", "category": "homograph", "source": "She counted the money.", "display": "היא ספרה את הכסף.", "targets": {"ספרה": "סָפְרָה"}}
+{"id": "hom-milk", "category": "homograph", "source": "The milk is in the fridge.", "display": "החלב במקרר.", "targets": {"החלב": "הֶחָלָב"}}
+{"id": "hom-fat", "category": "homograph", "source": "Remove the fat from the meat.", "display": "הורידו את החלב מהבשר.", "targets": {"החלב": "הַחֵלֶב"}}
+{"id": "hom-oil", "category": "homograph", "source": "Add oil to the pan.", "display": "הוסיפו שמן למחבת.", "targets": {"שמן": "שֶׁמֶן"}}
+{"id": "hom-fat-cat", "category": "homograph", "source": "The cat is fat.", "display": "החתול שמן.", "targets": {"שמן": "שָׁמֵן"}}
+{"id": "hom-eats", "category": "homograph", "source": "He eats bread every morning.", "display": "הוא אוכל לחם כל בוקר.", "targets": {"אוכל": "אוֹכֵל"}}
+{"id": "hom-food", "category": "homograph", "source": "The food is ready.", "display": "האוכל מוכן.", "targets": {"האוכל": "הָאוֹכֶל"}}
+{"id": "hom-can", "category": "homograph", "source": "I can come tomorrow.", "display": "אני אוכל לבוא מחר.", "targets": {"אוכל": "אוּכַל"}}
+{"id": "hom-speaks", "category": "homograph", "source": "The doctor is speaking with the patient.", "display": "הרופא מדבר עם המטופל.", "targets": {"מדבר": "מְדַבֵּר"}}
+{"id": "hom-desert", "category": "homograph", "source": "The desert is very hot in summer.", "display": "המדבר חם מאוד בקיץ.", "targets": {"המדבר": "הַמִּדְבָּר"}}
+{"id": "hom-passed", "category": "homograph", "source": "He passed the exam.", "display": "הוא עבר את המבחן.", "targets": {"עבר": "עָבַר"}}
+{"id": "hom-past", "category": "homograph", "source": "We are learning about the past.", "display": "אנחנו לומדים על העבר.", "targets": {"העבר": "הֶעָבָר"}}
+{"id": "num-tablets-days", "category": "number_gender", "source": "Take 2 tablets for 3 days.", "display": "קחו 2 טבליות במשך 3 ימים.", "speech_plain": "קחו שתי טבליות במשך שלושה ימים."}
+{"id": "num-age", "category": "number_gender", "source": "Patients over 65 should not take more than 2 tablets a day.", "display": "מטופלים מעל גיל 65 לא צריכים לקחת יותר מ-2 טבליות ביום.", "speech_plain": "מטופלים מעל גיל שישים וחמש לא צריכים לקחת יותר משתי טבליות ביום."}
+{"id": "num-degrees", "category": "number_gender", "source": "The fever rose by 3 degrees.", "display": "החום עלה ב-3 מעלות.", "speech_plain": "החום עלה בשלוש מעלות."}
+{"id": "num-dollars", "category": "currency", "source": "The test costs $5.", "display": "הבדיקה עולה $5.", "speech_plain": "הבדיקה עולה חמישה דולר."}
+{"id": "num-shekels", "category": "currency", "source": "The visit costs 40 shekels.", "display": "הביקור עולה 40 ש״ח.", "speech_plain": "הביקור עולה ארבעים שקלים."}
+{"id": "num-ml", "category": "measurement", "source": "Drink 250 ml of water.", "display": "שתו 250 מ״ל מים.", "speech_plain": "שתו מאתיים וחמישים מיליליטר מים."}
+{"id": "num-percent", "category": "percentage", "source": "Prices rose by 15%.", "display": "המחירים עלו ב-15%.", "speech_plain": "המחירים עלו בחמישה עשר אחוז."}
+{"id": "num-date-time", "category": "date_time", "source": "The appointment is on 12/01/2027 at 9:30.", "display": "התור נקבע ל-12/01/2027 בשעה 9:30.", "speech_plain": "התור נקבע לשנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי."}
+{"id": "acr-mri", "category": "acronym", "source": "You need an MRI and a CT scan.", "display": "צריך לעשות MRI ו-CT.", "speech_plain": "צריך לעשות אם אר איי וסי טי."}
+{"id": "acr-hebrew", "category": "acronym", "source": "Contact Dr. Cohen at the hospital.", "display": "פנו לד״ר כהן בביה״ח.", "speech_plain": "פנו לדוקטור כהן בבית החולים."}
+{"id": "ent-kishon", "category": "named_entity", "source": "Ephraim Kishon wrote many books.", "display": "אפרים קישון כתב הרבה ספרים.", "targets": {"אפרים": "אֶפְרַיִם", "קישון": "קִישׁוֹן", "ספרים": "סְפָרִים"}}
+{"id": "ent-haifa", "category": "named_entity", "source": "The clinic is in Haifa.", "display": "המרפאה נמצאת בחיפה.", "targets": {"בחיפה": "בְּחֵיפָה"}}
+{"id": "ent-hadassah", "category": "named_entity", "source": "Dr. Jonathan Miller works at Hadassah.", "display": "ד״ר ג׳ונתן מילר עובד בהדסה.", "targets": {"בהדסה": "בַּהֲדַסָּה"}}
+{"id": "mix-whatsapp", "category": "mixed", "source": "Send the results on WhatsApp.", "display": "שלחו את התוצאות ב-WhatsApp.", "speech_plain": "שלחו את התוצאות ב-WhatsApp."}
+{"id": "stress-cowboy", "category": "stress", "source": "The cowboy rode a horse.", "display": "הבוקר רכב על סוס.", "targets": {"הבוקר": "הַבּוֹקֵר"}}
+{"id": "stress-morning", "category": "stress", "source": "I drink coffee every morning.", "display": "אני שותה קפה כל בוקר.", "targets": {"בוקר": "בּוֹקֶר"}}
+{"id": "stress-porter", "category": "stress", "source": "The porter carried the bags.", "display": "הסבל סחב את התיקים.", "targets": {"הסבל": "הַסַּבָּל"}}
+{"id": "stress-suffering", "category": "stress", "source": "The medicine reduces the suffering.", "display": "התרופה מפחיתה את הסבל.", "targets": {"הסבל": "הַסֵּבֶל"}}
+{"id": "stress-capital", "category": "stress", "source": "Jerusalem is the capital of Israel.", "display": "ירושלים היא הבירה של ישראל.", "manual_only": "הבירה: stress on the last syllable (biRA, capital), not BIra (beer); nikud is the same for both"}
+{"id": "num-gender-mixed", "category": "number_gender", "source": "She has 3 daughters and 4 sons.", "display": "יש לה 3 בנות ו-4 בנים.", "speech_plain": "יש לה שלוש בנות וארבעה בנים."}
+{"id": "num-decimal-litre", "category": "measurement", "source": "Drink 1.5 litres of water a day.", "display": "שתו 1.5 ליטר מים ביום.", "speech_plain": "שתו ליטר וחצי מים ביום.", "known_gap": "decimals are read digit by digit (אחת נקודה חמש), not as וחצי"}
+{"id": "num-shekel-sign", "category": "currency", "source": "Delivery costs 20 shekels.", "display": "המשלוח עולה 20 ₪.", "speech_plain": "המשלוח עולה עשרים שקלים."}
+{"id": "mix-zoom", "category": "mixed", "source": "Open Zoom on your iPhone.", "display": "פתחו את Zoom באייפון.", "speech_plain": "פתחו את Zoom באייפון."}
+{"id": "ent-foreign-name", "category": "named_entity", "source": "Professor Michael Jordan teaches at Berkeley.", "display": "פרופסור מייקל ג׳ורדן מלמד בברקלי.", "manual_only": "foreign names read as in English: Michael (MAI-kel), Jordan, Berkeley (BER-kli), not Hebrew-style readings"}

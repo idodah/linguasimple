@@ -24,7 +24,7 @@ DIRECTIONS: dict[str, tuple[Lang, Lang]] = {
 
 
 class StrategyName(StrEnum):
-    """The five thesis strategies. Composition = one call, Decomposition = two calls."""
+    """The five CLTS strategies. Composition = one call, Decomposition = two calls."""
 
     DIRECT = "direct"
     COMPOSITION_TS = "composition_ts"
@@ -35,8 +35,9 @@ class StrategyName(StrEnum):
 
 Address = Literal["masculine", "feminine", "plural"]
 
-# What to do with the source text. The five thesis strategies apply to translate_simplify;
-# translate and simplify (monolingual) are single-call helper tasks reachable from Mode B.
+# What to do with the source text. The five CLTS strategies apply to translate_simplify;
+# translate and simplify (monolingual) are single-call helper tasks reachable from the
+# "Ask in your own words" tab.
 Task = Literal["translate_simplify", "translate", "simplify"]
 
 

@@ -1,4 +1,4 @@
-# Prompts used by validation and refinement (not part of the thesis strategies).
+# Prompts used by validation and refinement (not part of the CLTS strategies).
 family: validation
 version: v1
 judge_system: |

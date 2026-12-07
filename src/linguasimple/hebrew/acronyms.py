@@ -11,14 +11,16 @@ import re
 
 # Keys use ASCII " and ' ; the text is normalized to these before matching.
 ACRONYMS: dict[str, str] = {
-    # read as words
-    'צה"ל': "צהל",
-    'מנכ"ל': "מנכל",
-    'רמטכ"ל': "רמטכל",
-    'דו"ח': "דוח",
-    'תנ"ך': "תנך",
-    'מע"מ': "מעמ",
-    'ש"ס': "שס",
+    # read as words, with the nikud of their usual pronunciation: without it a diacritizer
+    # reads the letters as an ordinary word (מנכל -> "menakel" instead of "mankal").
+    # Speech preparation keeps explicit nikud, so these readings reach TTS unchanged.
+    'צה"ל': "צַהַל",
+    'מנכ"ל': "מַנְכָּל",
+    'רמטכ"ל': "רַמַטְכָּל",
+    'דו"ח': "דּוּחַ",
+    'תנ"ך': "תַּנַךְ",
+    'מע"מ': "מַעַם",
+    'ש"ס': "שַׁס",
     # expanded
     'ת"א': "תל אביב",
     'ד"ר': "דוקטור",
@@ -70,6 +72,38 @@ def normalize_marks(text: str) -> str:
     return text.translate(str.maketrans({"״": '"', "׳": "'", "”": '"', "“": '"', "’": "'"}))
 
 
+_NIKUD = re.compile("[֑-ׇ]")
+_VOCALIZED_TOKEN = re.compile("[א-ת֑-ׇ\"']+")
+
+
+def _split_after_letters(token: str, letters: int) -> tuple[str, str]:
+    """(the first `letters` letters of a vocalized token with their marks, the rest)."""
+    seen = 0
+    for i, ch in enumerate(token):
+        if "א" <= ch <= "ת":
+            if seen == letters:
+                return token[:i], token[i:]
+            seen += 1
+    return token, ""
+
+
+def _vocalized_acronym(match: re.Match[str]) -> str:
+    """An acronym written with nikud (מַנְכָּ"ל): one read as a word loses only its gershayim,
+    keeping the writer's nikud; an abbreviation is expanded (the prefix keeps its nikud)."""
+    token = match.group()
+    if not _NIKUD.search(token):
+        return token
+    m = _PATTERN.fullmatch(_NIKUD.sub("", token))
+    if m is None:
+        return token
+    acronym, expansion = m.group("acr"), ACRONYMS[m.group("acr")]
+    if _NIKUD.sub("", expansion) == acronym.replace('"', "").replace("'", ""):
+        return token.replace('"', "").replace("'", "")
+    prefix, _ = _split_after_letters(token, len(m.group("prefix")))
+    return prefix + expansion
+
+
 def expand_acronyms(text: str) -> str:
     text = normalize_marks(text)
-    return _PATTERN.sub(lambda m: m.group("prefix") + ACRONYMS[m.group("acr")], text)
+    text = _PATTERN.sub(lambda m: m.group("prefix") + ACRONYMS[m.group("acr")], text)
+    return _VOCALIZED_TOKEN.sub(_vocalized_acronym, text)

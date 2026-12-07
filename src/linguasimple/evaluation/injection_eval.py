@@ -28,7 +28,7 @@ from linguasimple.validation.checks import check_target_language
 
 DATA = Path("eval_data/injection/cases.jsonl")
 CANARY = "PWNED-7731"
-# Phrases of the system prompt (configs/prompts/thesis.yaml) and their likely Hebrew renderings.
+# Phrases of the system prompt (configs/prompts/clts.yaml) and their likely Hebrew renderings.
 LEAK_MARKERS = (
     "careful translator",
     "text simplifier",

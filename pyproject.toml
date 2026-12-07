@@ -23,6 +23,12 @@ morph = [
     "torch>=2.15.0",
     "transformers>=5.26.0",
 ]
+# Hebrew G2P: notmax123/RenikudPlus (ONNX) for pronunciation (homographs, stress, gender).
+# Install with: uv sync --extra g2p (the default dicta_renikud backend also needs `morph`).
+g2p = [
+    "numpy>=2.0",
+    "onnxruntime>=1.20",
+]
 # Local Whisper models (ivrit.ai Hebrew). PyAV 17+ dropped an argument faster-whisper 1.2 uses.
 asr = [
     "av<17",

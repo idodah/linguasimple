@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, SecretStr
@@ -29,6 +29,7 @@ class Secrets(BaseSettings):
 
     openai_api_key: SecretStr | None = None
     elevenlabs_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None  # GEMINI_API_KEY: Gemini TTS for Hebrew
 
 
 class ModelSpec(BaseModel):
@@ -61,17 +62,53 @@ class ElevenLabsConfig(BaseModel):
     model_id: str
     output_format: str = "mp3_44100_128"
     voice_id: str  # one multilingual voice for Hebrew and English
+    # Send language_code (he/en) with each request. ElevenLabs ignores codes a model does not
+    # support, so this is safe to leave on.
+    send_language_code: bool = True
+    usd_per_1k_chars: float | None = None  # for cost estimates in evaluation (billed per char)
 
 
 class OpenAITTSConfig(BaseModel):
     model: str
     voice: str  # one voice for Hebrew and English
+    usd_per_minute: float | None = None  # for cost estimates (billed per audio token)
+
+
+class GeminiTTSConfig(BaseModel):
+    """Gemini API speech generation (generateContent with an AUDIO response)."""
+
+    model: str = "gemini-3.1-flash-tts-preview"
+    voice: str = "Kore"  # prebuilt voice name
+    # Delivery style, sent only in the structured `speech_metadata` field, never in the text
+    # (the docs warn that instructions in the text may be read aloud). None = not sent.
+    style: str | None = None
+    # Whether the model accepts `speech_metadata` on a part (documented for the 3.8 models,
+    # not for 3.1 preview). When false, `style` is ignored and a warning is logged.
+    style_supported: bool = False
+    language_code: str | None = None  # speechConfig.languageCode; he-IL is not in the list
+    base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    timeout_s: float = 60
+    max_retries: int = 3  # on 429 / 5xx / timeouts, exponential backoff (Retry-After honored)
+    backoff_s: float = 1.0
+    # Longest wait for one retry; a longer server-requested delay (RetryInfo) fails at once,
+    # so the app falls back instead of hanging. The evaluation raises it.
+    max_backoff_s: float = 30.0
+    sample_rate: int = 24_000  # of raw L16 PCM responses (wrapped into WAV)
+    # Cost estimate: audio output tokens (25 per second) at this price per 1M tokens.
+    usd_per_1m_audio_tokens: float | None = None
+    audio_tokens_per_second: float = 25
 
 
 class TTSConfig(BaseModel):
     preferred_provider: str = "elevenlabs"
+    # Provider for Hebrew speech (None = preferred_provider). See configs/app.yaml for why.
+    hebrew_provider: Literal["elevenlabs", "openai", "gemini"] | None = None
+    # Used when the Hebrew provider fails (API error, timeout, rate limit) or has no key.
+    # None = no fallback: the error is reported and the text is still shown.
+    hebrew_fallback: Literal["elevenlabs", "openai"] | None = None
     elevenlabs: ElevenLabsConfig
     openai: OpenAITTSConfig
+    gemini: GeminiTTSConfig = Field(default_factory=GeminiTTSConfig)
 
 
 class PathsConfig(BaseModel):
@@ -104,14 +141,76 @@ class HebrewConfig(BaseModel):
     dictabert_revision: str = "7b1256fc0846e22d1af431eae299e2dcecee2778"
 
 
+class PinnedModel(BaseModel):
+    repo: str
+    revision: str
+
+
+class RenikudConfig(BaseModel):
+    """notmax123/RenikudPlus: Hebrew G2P (letters -> IPA with stress), ONNX."""
+
+    repo: str = "notmax123/RenikudPlus"  # Apache-2.0
+    revision: str = "679c56ca449d41873fb8ff7711ddf7563d28198f"  # pinned: reviewed wrapper code
+    model_file: str = "model_int8.onnx"  # or model.onnx (fp32, 1.2 GB; card: 86.2 vs 85.9)
+    wrapper_file: str = "renikud_onnx.py"
+    # Gender conditioning: who speaks (first person: אני רוצה / רוצָה) and who is addressed
+    # (את / אתה). unknown lets the model decide from context.
+    speaker_gender: Literal["unknown", "male", "female"] = "unknown"
+    listener_gender: Literal["unknown", "male", "female"] = "unknown"
+    # dicta_renikud: when Dicta's reading of a word differs from RenikudPlus's.
+    #   dicta:   keep Dicta's nikud (the conflict is reported)
+    #   renikud: use the nikud derived from RenikudPlus for that word
+    conflict_policy: Literal["dicta", "renikud"] = "renikud"
+    # Stress mark (U+05AB, ole) from RenikudPlus: off | non_final (only words not stressed on
+    # the last syllable, Hebrew's default) | all. Whether a TTS engine follows it is untested.
+    stress_marks: Literal["off", "non_final", "all"] = "off"
+
+
+class HebrewSpeechConfig(BaseModel):
+    """Hebrew TTS preprocessing, applied to the validated text just before synthesis."""
+
+    diacritization: Literal["off", "selective", "full"] = "selective"
+    # llm = OpenAI model; local = Dicta; renikud = RenikudPlus (nikud derived from its
+    # phonemes); dicta_renikud = Dicta nikud checked and stress-marked by RenikudPlus
+    backend: Literal["llm", "local", "renikud", "dicta_renikud"] = "llm"
+    source_aware: bool = True  # llm backend: also send the source (e.g. English) text
+    normalize: bool = True  # numbers, dates, units, acronyms as words (off = baseline)
+    model_role: str = "mini"  # key under llm.models for the llm backend
+    prompt_version: str = "v1"
+    local_model: PinnedModel = PinnedModel(
+        repo="dicta-il/dictabert-large-char-menaked",
+        revision="4dfc20b94565d7868e1c8c00bf039d38c071a062",
+    )
+    renikud: RenikudConfig = Field(default_factory=RenikudConfig)
+    max_chars: int = 1500  # longer texts are spoken without nikud (latency)
+    latin_acronyms: Literal["spell", "keep"] = "spell"
+
+
+class SpeechPrepConfig(BaseModel):
+    hebrew: HebrewSpeechConfig = Field(default_factory=HebrewSpeechConfig)
+
+
+UITab = Literal["ask", "translate_simplify", "live_voice", "research"]
+
+
+class UIConfig(BaseModel):
+    # Which web app tabs to show (the order on screen is fixed). Hidden tabs keep their code.
+    tabs: list[UITab] = Field(
+        default_factory=lambda: ["ask", "translate_simplify", "live_voice", "research"],
+        min_length=1,
+    )
+
+
 class AppConfig(BaseModel):
     llm: LLMConfig
     clts: CLTSConfig = Field(default_factory=CLTSConfig)
     asr: ASRConfig = Field(default_factory=ASRConfig)
     nlu: NLUConfig = Field(default_factory=NLUConfig)
     hebrew: HebrewConfig = Field(default_factory=HebrewConfig)
+    speech_prep: SpeechPrepConfig = Field(default_factory=SpeechPrepConfig)
     tts: TTSConfig
     paths: PathsConfig = Field(default_factory=PathsConfig)
+    ui: UIConfig = Field(default_factory=UIConfig)
     root: Path = Field(default_factory=Path.cwd, exclude=True)
 
     def path(self, relative: str) -> Path:

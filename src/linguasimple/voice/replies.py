@@ -1,4 +1,4 @@
-"""What the real-time voice agent may say for each Mode B turn.
+"""What the real-time voice agent may say for each turn.
 
 The speech gate holds in voice mode too: model-generated text is spoken only as SpeakableText
 (validated, then prepared for speech). Everything else the agent says is a fixed app message.
@@ -13,8 +13,7 @@ from dataclasses import dataclass
 from linguasimple.conversation import Session, Turn
 from linguasimple.core.langid import detect_language
 from linguasimple.core.types import Lang
-from linguasimple.hebrew.morphology import MorphAnalyzer
-from linguasimple.speech_prep.prepare import prepare_for_speech
+from linguasimple.speech_prep.prepare import SpeechPreparer
 
 GREETING = (
     "Hi, this is LinguaSimple. Say a text and what to do with it, in English or Hebrew. "
@@ -32,23 +31,30 @@ _EXPLAINED = {
 
 @dataclass(frozen=True)
 class VoiceReply:
-    speak: str  # SpeakableText.text or a fixed app message
+    speak: str  # SpeakableText.speech_text or a fixed app message
     chat: str | None = None  # shown in the room chat, never spoken
+    language: Lang | None = None  # language of `speak`, for the TTS language_code
 
 
 def voice_reply(
-    turn: Turn, session: Session, message: str, morph: MorphAnalyzer | None
+    turn: Turn, session: Session, message: str, speech: SpeechPreparer | None
 ) -> VoiceReply:
+    """Blocking (speech preparation may call a model): run it off the event loop."""
+    speech = speech or SpeechPreparer()
     lang = detect_language(message) or Lang.EN
     if turn.kind == "clts":
         assert turn.pipeline is not None
         outcome = turn.pipeline.outcome
         if outcome.validated is None:
-            return VoiceReply(_BLOCKED[lang], chat=outcome.best.text)
-        return VoiceReply(prepare_for_speech(outcome.validated, morph).text, chat=outcome.best.text)
+            return VoiceReply(_BLOCKED[lang], chat=outcome.best.text, language=lang)
+        speakable = speech.prepare(outcome.validated)
+        return VoiceReply(
+            speakable.speech_text, chat=outcome.best.text, language=speakable.language
+        )
     if turn.kind == "audio":
         assert session.last_validated is not None  # an audio turn needs a previous answer
-        return VoiceReply(prepare_for_speech(session.last_validated, morph).text)
+        speakable = speech.prepare(session.last_validated)
+        return VoiceReply(speakable.speech_text, language=speakable.language)
     if turn.kind == "explanation":
-        return VoiceReply(_EXPLAINED[lang], chat=turn.reply)
-    return VoiceReply(turn.reply)  # clarify: fixed help messages
+        return VoiceReply(_EXPLAINED[lang], chat=turn.reply, language=lang)
+    return VoiceReply(turn.reply, language=detect_language(turn.reply))  # clarify: fixed help

@@ -24,6 +24,18 @@ def severities(issues) -> list[Severity]:
         ("The Knesset (הכנסת) voted on the new law yesterday.", Lang.EN, True),
         ("הוועדה אישרה תקציב חדש.", Lang.EN, False),
         ("123 456", Lang.HE, False),
+        # Short code-switching: few Hebrew letters, but half the words are Hebrew.
+        ("תפתח את Google Maps", Lang.HE, True),
+        ("תִּפְתַּח אֶת Google Maps.", Lang.HE, True),
+        ("שלח ל-Daniel את ה-PowerPoint", Lang.HE, True),
+        ("Open Google Maps", Lang.HE, False),
+        ("את Google Maps Settings", Lang.HE, False),  # 1 Hebrew word of 4
+        # Long outputs keep the letter rule: a wrong-language answer is still caught.
+        (
+            "The committee approved the new budget for schools and hospitals in the north (בצפון).",
+            Lang.HE,
+            False,
+        ),
     ],
 )
 def test_target_language(text: str, target: Lang, ok: bool) -> None:
@@ -50,7 +62,7 @@ def test_hebrew_number_words_with_prefixes() -> None:
 
 @pytest.mark.parametrize(
     ("source", "output"),
-    [  # found in the Day 5 CLTS run: these were flagged critical and "fixed" by revision
+    [  # found in the CLTS evaluation run: these were flagged critical and "fixed" by revision
         ("The tenth named storm of the season formed today.", "הסופה ה-10 בעונה נוצרה היום."),
         (
             "Gourley finished eleventh. Jelinek finished sixteenth.",
