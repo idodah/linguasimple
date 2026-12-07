@@ -143,6 +143,19 @@ Numbers are matched as digits or words, including ordinals ("eleventh" = "ה-11"
 
 ## Strategies
 
+Cross-lingual simplification has two steps: **translation** (T) and **simplification** (S). The strategies differ in how they combine them.
+- **`direct`**: one instruction does both at once ("simplify in Hebrew"); the model decides how.
+- **Composition**: both steps in **one** call, in an explicit order. `composition_ts` translates, then simplifies the translation; `composition_st` simplifies the source, then translates. The model returns the intermediate result too.
+- **Decomposition**: the same two steps as **two separate** calls, so each call does one job. `decomposition_ts` translates, then simplifies; `decomposition_st` simplifies, then translates.
+
+**The order matters.**
+- **Translate first (`ts`):** the simplification happens in the target language, so it can use that language's simplest words and structures.
+- **Simplify first (`st`):** the simplification happens in the source language, where the meaning is clearest, but the translation can make the text complex again.
+
+**Two calls cost more** but keep each step simple. On the evaluation set, `composition_ts` simplified most at the same cost as `direct` (see [CLTS strategies](#clts-strategies-no-level-level-3)).
+
+The exact instructions:
+
 | Strategy | Calls | Instruction |
 | --- | --- | --- |
 | `direct` | 1 | Please simplify the following text in {lang}: |
