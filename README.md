@@ -2,36 +2,14 @@
 
 LinguaSimple simplifies a text across English and Hebrew (en→he, he→en) and reads the result aloud. It implements five cross-lingual text simplification (CLTS) strategies. Every output is validated before it can be spoken.
 
-## Ways to use it
+## Using the app
 
-- **Ask in your own words**: type or say a request such as "Translate this into simple Hebrew: …", "תקריא שוב לאט יותר" or "What does anticoagulant mean?". Follow-ups ("make it simpler", "read it slower", "say it again", "translate the previous answer into English") reuse the last answer. Re-reading never calls the LLM.
+`uv run linguasimple ui` opens a web app with two tabs:
+
+- **Ask in your own words**: type or say a request such as "Translate this into simple Hebrew: …", "תקריא שוב לאט יותר" or "What does anticoagulant mean?". Follow-ups ("make it simpler", "read it slower", "say it again", "translate the previous answer into English") reuse the last answer. Re-reading never calls the LLM. A short guide at the top of the tab lists what you can ask.
 - **Translate & simplify**: choose the direction and the strategy; type or record the source text. A validated result is always read aloud.
-- **Research results**: the evaluation reports below, rendered in the app.
-- **Real-time voice (LiveKit)**: a spoken conversation with turn-taking and interruptions; see below.
 
-The web app currently shows Ask in your own words and Translate & simplify. `ui.tabs` in [configs/app.yaml](configs/app.yaml) chooses the tabs: `ask`, `translate_simplify`, `live_voice`, `research`.
-
-## Real-time voice conversation (LiveKit)
-
-```bash
-uv sync --all-extras                 # includes the voice extra (LiveKit Agents)
-uv run linguasimple voice console    # talk through this computer's mic and speakers; no server
-uv run linguasimple voice dev        # join rooms on a LiveKit server (set LIVEKIT_* in .env)
-```
-
-On Windows, the runner exports the Windows trusted root certificates to `.cache/tls/` and sets `SSL_CERT_FILE` to that file. LiveKit's Rust SDK reads only that variable, and otherwise falls back to certifi, which fails behind TLS-inspecting networks with "invalid peer certificate: UnknownIssuer".
-
-For `dev`, use a LiveKit Cloud project or a local `livekit-server --dev`. Then join from the **Live voice** tab of `uv run linguasimple ui`: it mints a token for a new room, connects from the browser and shows the transcript. The [Agents Playground](https://agents-playground.livekit.io) or any other LiveKit client works too. The agent takes about a minute to start, because it loads DictaBERT and ivrit.ai before the first call.
-
-What each part does:
-- **Audio, turns and interruptions:** LiveKit Agents handles the audio transport. Silero VAD detects the end of each turn, and you can interrupt the agent while it speaks.
-- **Speech recognition:** the same router as the web app. Hebrew goes to ivrit.ai on your machine, English to the OpenAI API.
-- **Replies:** there is no free-form chat model. The agent's `llm_node` runs the same logic as Ask in your own words: NLU → CLTS strategy → checks → judge → refinement. All follow-ups work by voice: "תקריא שוב לאט יותר", "make it simpler", "translate the previous answer into English".
-- **Speech gate:** only validated output, after Hebrew speech preparation, is spoken; otherwise the agent speaks only fixed app messages. A blocked result is posted to the room chat with a spoken notice. Term explanations also go to the chat and are not read aloud, as in the web app.
-- **TTS:** ElevenLabs `eleven_v3` with the configured voice, streamed (OpenAI TTS without an ElevenLabs key). "Slower" and "faster" change the voice's speed.
-- **Typed messages:** messages typed in the room chat go through the same path.
-
-The wiring is in [src/linguasimple/voice/agent.py](src/linguasimple/voice/agent.py); the speak-or-chat rules are in [src/linguasimple/voice/replies.py](src/linguasimple/voice/replies.py). `linguasimple voice` uses LiveKit's Python runner; LiveKit now recommends its `lk` CLI, and `uv run -m livekit.agents` works too.
+Under each answer, a status line shows whether the checks passed, any issues found, the LLM usage and the voice used.
 
 ## Quick start
 
@@ -50,7 +28,7 @@ uv run linguasimple translate -d en-he -s direct --speak out.mp3 "Your text here
 3. **LLM judge** (strict JSON) scores meaning, simplicity and fluency, and lists added or omitted information, entity errors and reversed negations.
 4. **Refinement**: issues go back to the model as a revision request, at most `max_refinements` times. The best attempt is kept.
 5. **Speech gate**: only an output without critical issues becomes a `ValidatedOutput`. Speech preparation turns it into `SpeakableText`, the only type TTS accepts. Failed outputs are shown with a warning and are never spoken.
-6. **Hebrew speech preparation** runs on the final validated text only, right before synthesis (never on intermediate strategy outputs). `SpeakableText` carries two fields: `display_text` (the validated text, never modified; this is what the UI and chat show) and `speech_text` (what TTS reads). See [Hebrew TTS preprocessing](#hebrew-tts-preprocessing).
+6. **Hebrew speech preparation** runs on the final validated text only, right before synthesis (never on intermediate strategy outputs). `SpeakableText` carries two fields: `display_text` (the validated text, never modified; this is what the app shows) and `speech_text` (what TTS reads). See [Hebrew TTS preprocessing](#hebrew-tts-preprocessing).
 
 ## Hebrew TTS preprocessing
 
@@ -95,13 +73,13 @@ The five settings the evaluation compares are: none (`normalize: false`, `diacri
 
 **Fallbacks and logging:** any failure (an API error, a failed check, a text over `max_chars`) falls back to the text without that step and never blocks speech. Each preparation logs its latency per step, the backend and model, nikud coverage, the LLM calls and any validation failures.
 
-**Latency:** zero or one extra LLM call per answer, after validation. Results are memoized, so "read it again" and "slower" reuse them, and LLM responses are disk-cached. In voice mode the step runs off the audio event loop.
+**Latency:** zero or one extra LLM call per answer, after validation. Results are memoized, so "read it again" and "slower" reuse them, and LLM responses are disk-cached.
 
 **Hebrew is spoken by Gemini TTS** (`tts.hebrew_provider: gemini`, `GEMINI_API_KEY`), and English by ElevenLabs. If the key is missing, or a Gemini request still fails after its retries, Hebrew goes to `tts.hebrew_fallback` (OpenAI), and the UI notes the fallback. OpenAI is the fallback because of a listening test on 2026-12-07: the same vocalized sentences went to each voice, and an audio model transliterated what it heard.
 - OpenAI followed the nikud: הַסַּפָּר קָרָא סֵפֶר → "hasapar kara sefer", אוּכַל → "ukhal", הַבּוֹקֵר רָכַב עַל סוּס → "haboker rachav al sus".
 - eleven_v3 often ignored or garbled it: אוּכַל → "yokhal" in 2 of 4 runs, and final syllables were dropped ("sef", "makha"). It also varied between runs of the same text.
 
-The web app and the CLI route with `RoutedTTS`. The LiveKit voice agent streams through LiveKit TTS plugins and has none for Gemini, so its Hebrew replies use `hebrew_fallback`. The greeting and English replies keep the ElevenLabs voice.
+The web app and the CLI route with `RoutedTTS`.
 
 **Gemini TTS** ([providers/tts.py](src/linguasimple/providers/tts.py) `GeminiTTS`, settings under `tts.gemini`):
 - **Model id:** the request named "gemini-3.1-flash-tts". The API id is `gemini-3.1-flash-tts-preview`, a preview model. Google's docs, checked 2026-12-07, list it as legacy and recommend `gemini-3.8-flash-tts`, whose language table includes Hebrew. The 3.1 page lists no languages, so its Hebrew quality must be confirmed by listening. Switching models is one line (`tts.gemini.model`).
@@ -111,7 +89,7 @@ The web app and the CLI route with `RoutedTTS`. The LiveKit voice agent streams 
 - **Speed:** without `speech_metadata` there is no pace control, so "slower" reuses the same audio.
 
 **TTS providers (checked against the provider docs):**
-- **ElevenLabs:** each request carries `language_code` (`he` or `en`, `send_language_code`). eleven_v3 lists Hebrew, and models without language enforcement ignore the code. The voice agent sets it per reply.
+- **ElevenLabs:** each request carries `language_code` (`he` or `en`, `send_language_code`). eleven_v3 lists Hebrew, and models without language enforcement ignore the code.
 - **OpenAI TTS:** told in its instructions to follow the nikud when the text carries any.
 - **Gemini:** prebuilt voice; no language code; text only (above).
 - **Not used:** SSML, IPA and pronunciation dictionaries.
@@ -159,9 +137,9 @@ uv run python -m linguasimple.evaluation.asr_eval --n 100 --systems ivrit,whispe
 | --- | --- | --- |
 | critical | wrong language, number not in source, reversed negation | triggers revision; blocks speech if it remains |
 | error | number missing, added or omitted information, meaning ≤ 2/5 | triggers revision; speech allowed with a warning |
+| warning | low simplicity or fluency, very long output, Hebrew agreement | shown only |
 
 Numbers are matched as digits or words, including ordinals ("eleventh" = "ה-11"), Hebrew teens ("השישה עשר" = 16) and compounds ("עשרים ואחת", "twenty-one").
-| warning | low simplicity or fluency, very long output, Hebrew agreement | shown only |
 
 ## Strategies
 
@@ -176,13 +154,13 @@ Numbers are matched as digits or words, including ordinals ("eleventh" = "ה-11"
 There is one prompt set, [configs/prompts/clts.yaml](configs/prompts/clts.yaml). It keeps each instruction above word for word (only the final ":" becomes ".") and adds three things:
 - The source is delimited and marked as data, which defends against prompt injection.
 - The model returns JSON with the intermediate task results (translation or simplification), kept with each result for the evaluations.
-- There are options for a simplification level and a Hebrew form of address.
+- An optional simplification level (light, moderate, strong), used when you ask for a simpler answer.
 
 Each run records the prompt file's hash.
 
 ## Evaluation results
 
-Every report lives in [results/](results/) (markdown + JSON + per-item rows) and is shown in the app's **Research results** tab. All comparisons are paired over the same items, with bootstrap 95% CIs (2000 resamples) and Holm correction when several strategies are compared with one baseline. LLM responses are cached, so rerunning a report costs nothing. The text evaluations used about 1M `gpt-5.4-mini` tokens.
+Every report lives in [results/](results/) (markdown + JSON + per-item rows). All comparisons are paired over the same items, with bootstrap 95% CIs (2000 resamples) and Holm correction when several strategies are compared with one baseline. LLM responses are cached, so rerunning a report costs nothing. The text evaluations used about 1M `gpt-5.4-mini` tokens.
 
 ```bash
 uv run python -m linguasimple.evaluation.asr_eval --merge results/asr/<run> ... --run <name>  # rescore saved runs
@@ -368,7 +346,7 @@ LINGUASIMPLE_LIVE_TESTS=1 uv run pytest -m live   # real OpenAI/TTS calls
 uv run ruff check src tests && uv run pyright
 ```
 
-Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms, units and currencies, DictaBERT morphology), `speech_prep` (normalization, nikud, RenikudPlus G2P, speech checks), `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (free-form request sessions), `voice` (LiveKit real-time agent), `evaluation` (ASR, CLTS, NLU, injection, morphology, TTS-preprocessing and Hebrew-speech runners, text metrics, paired statistics), `orchestrator.py`, `cli.py` and `ui/`. `cluster/` has the SLURM setup and job scripts.
+Layout: `src/linguasimple/` has `core` (types, settings, language ID, speech gate), `providers` (OpenAI LLM, ASR, TTS), `clts` (prompts, strategies), `validation` (checks, judge, refinement), `hebrew` (numbers, dates, acronyms, units and currencies, DictaBERT morphology), `speech_prep` (normalization, nikud, RenikudPlus G2P, speech checks), `nlu` (LLM router, rule baseline), `agent` (glossary, explain-term), `conversation.py` (free-form request sessions), `evaluation` (ASR, CLTS, NLU, injection, morphology, TTS-preprocessing and Hebrew-speech runners, text metrics, paired statistics), `orchestrator.py`, `cli.py` and `ui/`. `cluster/` has the SLURM setup and job scripts.
 
 ## Privacy
 
