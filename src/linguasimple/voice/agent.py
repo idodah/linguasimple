@@ -8,7 +8,8 @@ interruptions. Each user turn goes through the same code as the web UI's Ask in 
 - STT:   the app's ASR router (ivrit.ai locally for Hebrew, the OpenAI API for English)
 - "LLM": NLU -> CLTS strategy -> checks -> judge -> refinement (no free-form chat model)
 - TTS:   ElevenLabs (eleven_v3 with the configured voice) or OpenAI, streamed; Hebrew replies
-         go to tts.hebrew_provider (OpenAI by default: it follows nikud)
+         go to tts.hebrew_provider (Gemini, through the app's own client: voice/gemini_tts.py),
+         falling back to tts.hebrew_fallback
 Only gate-approved SpeakableText or fixed app messages are spoken (see voice/replies.py).
 """
 
@@ -53,6 +54,8 @@ from linguasimple.core.settings import AppConfig, Secrets, load_secrets
 from linguasimple.core.types import Lang
 from linguasimple.orchestrator import Orchestrator, use_system_tls
 from linguasimple.providers.asr import ASRProvider
+from linguasimple.providers.tts import GeminiTTS
+from linguasimple.voice.gemini_tts import GeminiLiveKitTTS
 from linguasimple.voice.replies import GREETING, voice_reply
 
 log = logging.getLogger(__name__)
@@ -144,8 +147,8 @@ class LinguaAgent(Agent):
     async def tts_node(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, text: AsyncIterable[str], model_settings: ModelSettings
     ) -> AsyncIterator[rtc.AudioFrame]:
-        """Hebrew replies go to tts.hebrew_provider (OpenAI follows nikud); the rest, and fixed
-        messages such as the greeting, to the session TTS."""
+        """Hebrew replies go to tts.hebrew_provider (Gemini, with an OpenAI fallback); the rest,
+        and fixed messages such as the greeting, to the session TTS."""
         plugin = self._voice.routed(self._language)
         if plugin is None:
             frames = Agent.default.tts_node(self, text, model_settings)
@@ -238,15 +241,51 @@ class VoiceTTS:
             voice.set_language(language)
 
 
+def _gemini_voice(config: AppConfig, secrets: Secrets) -> _Voice | None:
+    """Gemini TTS for LiveKit, on the app's own client (voice/gemini_tts.py), or None without
+    GEMINI_API_KEY. Same model, voice, style and pace as the web app."""
+    if secrets.gemini_api_key is None:
+        return None
+    settings = config.tts.gemini
+    client = GeminiTTS(secrets.gemini_api_key.get_secret_value(), settings)
+    tts = GeminiLiveKitTTS(client, settings.model, settings.sample_rate)
+
+    def set_speed(speed: float) -> None:
+        tts.speed = speed  # becomes the pace hint in speech_metadata (see gemini_style)
+
+    return _Voice(tts, set_speed, lambda language: None)
+
+
+def _with_fallback(primary: _Voice, fallback: _Voice) -> _Voice:
+    """`primary`, switching to `fallback` when it fails (LiveKit's FallbackAdapter)."""
+
+    def set_speed(speed: float) -> None:
+        primary.set_speed(speed)
+        fallback.set_speed(speed)
+
+    def set_language(language: Lang) -> None:
+        primary.set_language(language)
+        fallback.set_language(language)
+
+    adapter = lk_tts.FallbackAdapter([primary.tts, fallback.tts], max_retry_per_tts=1)
+    return _Voice(adapter, set_speed, set_language)
+
+
 def build_tts(config: AppConfig) -> VoiceTTS:
+    """As in the app (orchestrator.build_tts): Hebrew on tts.hebrew_provider, backed by
+    tts.hebrew_fallback; everything else on the preferred provider."""
     secrets = load_secrets()
     default = _voice(config.tts.preferred_provider, config, secrets)
     hebrew = config.tts.hebrew_provider
+    fallback = config.tts.hebrew_fallback
     if hebrew == "gemini":
-        # The live agent streams through LiveKit TTS plugins; there is none for Gemini here.
-        # Hebrew replies use the configured fallback (the app and the CLI do use Gemini).
-        hebrew = config.tts.hebrew_fallback or "openai"
-        log.warning("live voice: Gemini TTS is not streamed; Hebrew replies use %s", hebrew)
+        gemini = _gemini_voice(config, secrets)
+        if gemini is not None:
+            backup = _voice(fallback, config, secrets) if fallback else None
+            voice = _with_fallback(gemini, backup) if backup is not None else gemini
+            return VoiceTTS(default, {Lang.HE: voice})
+        hebrew = fallback or "openai"
+        log.warning("live voice: GEMINI_API_KEY is not set; Hebrew replies use %s", hebrew)
     if hebrew is None or hebrew == config.tts.preferred_provider:
         return VoiceTTS(default, {})
     return VoiceTTS(default, {Lang.HE: _voice(hebrew, config, secrets)})

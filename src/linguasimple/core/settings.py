@@ -77,14 +77,15 @@ class OpenAITTSConfig(BaseModel):
 class GeminiTTSConfig(BaseModel):
     """Gemini API speech generation (generateContent with an AUDIO response)."""
 
-    model: str = "gemini-3.1-flash-tts-preview"
+    model: str = "gemini-3.8-flash-tts"
     voice: str = "Kore"  # prebuilt voice name
     # Delivery style, sent only in the structured `speech_metadata` field, never in the text
     # (the docs warn that instructions in the text may be read aloud). None = not sent.
     style: str | None = None
     # Whether the model accepts `speech_metadata` on a part (documented for the 3.8 models,
-    # not for 3.1 preview). When false, `style` is ignored and a warning is logged.
-    style_supported: bool = False
+    # 3.1 preview rejects it). When false, `style` is ignored and a warning is logged, and
+    # there is no pace control.
+    style_supported: bool = True
     language_code: str | None = None  # speechConfig.languageCode; he-IL is not in the list
     base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     timeout_s: float = 60

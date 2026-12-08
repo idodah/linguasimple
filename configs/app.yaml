@@ -114,8 +114,8 @@ tts:
   # so pronunciation reaches it as nikud. Without the key, or when a Gemini request fails
   # after retries, Hebrew falls back to hebrew_fallback. OpenAI as fallback: it follows nikud
   # (הַסַּפָּר "hasapar"); eleven_v3 often ignores or garbles nikud (tested 2026-12-07).
-  # English stays on preferred_provider. The live LiveKit agent cannot stream Gemini and uses
-  # hebrew_fallback for Hebrew.
+  # English stays on preferred_provider. The LiveKit voice agent uses the same Gemini model and
+  # client (voice/gemini_tts.py, sentence by sentence), with the same fallback.
   hebrew_provider: gemini
   hebrew_fallback: openai
   elevenlabs:
@@ -133,16 +133,19 @@ tts:
     # $0.60/1M text-in + $12/1M audio-out tokens ≈ $0.015 per minute of audio (estimate).
     usd_per_minute: 0.015
   gemini:
-    # Requested "gemini-3.1-flash-tts"; the API id is gemini-3.1-flash-tts-preview (preview;
-    # Google's docs, checked 2026-12-07, call it legacy and recommend gemini-3.8-flash-tts,
-    # whose docs list Hebrew; the 3.1 page lists no languages). Hebrew support of 3.1 preview
-    # must be confirmed by listening (evaluation below).
-    model: gemini-3.1-flash-tts-preview
+    # gemini-3.8-flash-tts: Google's recommended TTS model; its docs list Hebrew. Replaced
+    # gemini-3.1-flash-tts-preview (legacy, no documented languages) on 2026-12-08. The
+    # evaluation's Gemini audio was made with 3.1. gemini-3.8-live is not a TTS: it is a
+    # conversational audio model that answers in its own words, so it cannot read the
+    # validated text aloud.
+    model: gemini-3.8-flash-tts
     voice: Kore                 # one of the 30 prebuilt voices (Kore, Puck, Charon, Aoede, ...)
     # Delivery style: sent only as speech_metadata (never in the spoken text), and only when
-    # style_supported (documented for the 3.8 models, not for 3.1). null = none.
+    # style_supported (documented for the 3.8 models; 3.1 rejects the field). It also carries
+    # the pace: "read it slower" adds "slowly and clearly" (tested 2026-12-08: a 57% longer
+    # clip, the same words). null = none.
     style: null
-    style_supported: false
+    style_supported: true
     language_code: null         # he-IL is not in the documented speechConfig.languageCode list
     timeout_s: 60
     max_retries: 3              # 429 / 5xx / timeouts, exponential backoff, Retry-After honored
@@ -151,9 +154,9 @@ tts:
     # to OpenAI. A daily quota (free tier: ~24 TTS requests/day/model, seen 2026-12-07) is
     # never retried.
     max_backoff_s: 30
-    # Cost estimate: 25 audio tokens per second at $20 per 1M (3.1 preview list price;
-    # 3.8 Flash TTS: $9 through 2026-12-31, $18 from 2027). Text input ($1/1M) is ignored.
-    usd_per_1m_audio_tokens: 20.0
+    # Cost estimate: 25 audio tokens per second. 3.8 Flash TTS list price: $9 per 1M through
+    # 2026-12-31, $18 from 2027 (3.1 preview was $20). Text input ($1/1M) is ignored.
+    usd_per_1m_audio_tokens: 9.0
     audio_tokens_per_second: 25
 
 paths:

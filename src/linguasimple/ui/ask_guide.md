@@ -30,5 +30,5 @@ checks the answer and reads it aloud.
 - **Term explanations** come from a small built-in glossary (health, health services, legal and
   government terms) and are shown as text only. A term that isn't there gets "not found" rather
   than a guess.
-- **Speed:** "slower" and "faster" change English answers; the Hebrew voice reads at one speed.
+- **Speed:** "slower" works in both languages; "faster" changes English answers only.
 - **New conversation** clears the previous answer, so follow-ups start fresh.

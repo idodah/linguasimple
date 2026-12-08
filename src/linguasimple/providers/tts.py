@@ -190,6 +190,16 @@ class OpenAITTS(_CachedProvider):
         return response.read()
 
 
+def gemini_style(config: GeminiTTSConfig, speed: float = 1.0) -> str | None:
+    """The delivery style for Gemini's structured speech_metadata field: the configured style
+    plus a pace hint below normal speed. None when the model takes no style (it would have to
+    go into the spoken text). Shared by the app's client and the LiveKit voice agent."""
+    if not config.style_supported:
+        return None
+    pace = "slowly and clearly" if speed < 0.95 else None
+    return ", ".join(s for s in (config.style, pace) if s) or None
+
+
 class GeminiTTS(_CachedProvider):
     """Gemini API speech generation: POST models/{model}:generateContent, AUDIO response.
 
@@ -244,11 +254,8 @@ class GeminiTTS(_CachedProvider):
 
     def request_body(self, text: str, voice: str, speed: float = 1.0) -> dict[str, Any]:
         part: dict[str, Any] = {"text": text}
-        if self._config.style_supported:
-            pace = "slowly and clearly" if speed < 0.95 else None
-            styles = [s for s in (self._config.style, pace) if s]
-            if styles:
-                part["speech_metadata"] = {"style": ", ".join(styles)}
+        if style := gemini_style(self._config, speed):
+            part["speech_metadata"] = {"style": style}
         speech: dict[str, Any] = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
         if self._config.language_code:
             speech["languageCode"] = self._config.language_code
@@ -258,7 +265,17 @@ class GeminiTTS(_CachedProvider):
         }
 
     def _request(self, speakable: SpeakableText, voice: str, speed: float) -> bytes:
-        body = self.request_body(speakable.speech_text, voice, speed)
+        return self.request_audio(speakable.speech_text, speed, voice)
+
+    def request_audio(self, text: str, speed: float = 1.0, voice: str | None = None) -> bytes:
+        """WAV audio for `text`, with the same request, retries and errors as synthesize().
+
+        For the LiveKit voice agent, whose plugins take plain strings: the text it passes has
+        already been through the speech gate (voice/replies.py). App code uses synthesize(),
+        which takes only a SpeakableText. Not cached."""
+        if not self._config.style_supported:
+            speed = 1.0
+        body = self.request_body(text, voice or self._voice(), speed)
         url = f"/models/{self._config.model}:generateContent"
         attempts = self._config.max_retries + 1
         for attempt in range(attempts):

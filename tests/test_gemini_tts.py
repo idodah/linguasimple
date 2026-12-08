@@ -21,6 +21,7 @@ from linguasimple.providers.tts import (
     RoutedTTS,
     TTSError,
     extension_for,
+    gemini_style,
     pcm16_to_wav,
 )
 from linguasimple.speech_prep.prepare import SpeechPreparer
@@ -63,7 +64,13 @@ def gemini(server: Server, **config: Any) -> tuple[GeminiTTS, list[float]]:
 
 def test_sends_only_the_speech_text_and_returns_wav() -> None:
     server = Server(httpx.Response(200, json=audio_response()))
-    tts, _ = gemini(server, style="calm, friendly")  # style not supported by 3.1: not sent
+    # A model without style support (3.1 preview): the style must not be sent at all.
+    tts, _ = gemini(
+        server,
+        style="calm, friendly",
+        style_supported=False,
+        model="gemini-3.1-flash-tts-preview",
+    )
     result = tts.synthesize(speakable())
     request = server.requests[0]
     assert request.url.path.endswith("/models/gemini-3.1-flash-tts-preview:generateContent")
@@ -183,9 +190,24 @@ def test_speed_is_one_request_without_style_support() -> None:
             self[key] = value
 
     server = Server(httpx.Response(200, json=audio_response()))
-    tts = GeminiTTS("k", GeminiTTSConfig(), Memo(), httpx.MockTransport(server))  # type: ignore[arg-type]
+    config = GeminiTTSConfig(style_supported=False)
+    tts = GeminiTTS("k", config, Memo(), httpx.MockTransport(server))  # type: ignore[arg-type]
     tts.synthesize(speakable(), speed=1.0)
     assert tts.synthesize(speakable(), speed=0.8).cached  # same request, served from cache
+
+
+def test_default_is_38_and_slower_asks_for_a_slower_pace() -> None:
+    config = GeminiTTSConfig()
+    assert config.model == "gemini-3.8-flash-tts" and config.style_supported
+    assert gemini_style(config) is None  # nothing sent at normal speed
+    assert gemini_style(config, speed=0.8) == "slowly and clearly"
+    assert gemini_style(GeminiTTSConfig(style="calm"), 0.8) == "calm, slowly and clearly"
+    assert gemini_style(GeminiTTSConfig(style="calm", style_supported=False), 0.8) is None
+
+
+def test_app_config_uses_38_with_style_support() -> None:
+    gemini_config = load_config().tts.gemini
+    assert gemini_config.model == "gemini-3.8-flash-tts" and gemini_config.style_supported
 
 
 class Failing:
