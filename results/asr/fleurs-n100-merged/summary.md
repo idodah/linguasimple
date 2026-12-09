@@ -8,7 +8,7 @@
 | fleurs | en | 10 | ivrit | 100 | 39.0% | 32.3%–46.1% | 30.0% | 80% (40) | 0.03 | — |
 | fleurs | en | 10 | openai | 100 | 4.9% | 3.8%–6.2% | 2.1% | 92% (40) | 0.10 | — |
 | fleurs | en | 10 | whisper | 100 | 8.4% | 6.7%–10.6% | 4.0% | 92% (40) | 0.02 | — |
-| fleurs | en | 5 | ivrit | 100 | 54.3% | 47.9%–61.8% | 40.7% | 65% (40) | 0.03 | — |
+| fleurs | en | 5 | ivrit | 100 | 54.4% | 47.9%–61.8% | 40.7% | 65% (40) | 0.03 | — |
 | fleurs | en | 5 | openai | 100 | 8.8% | 7.0%–10.8% | 4.7% | 92% (40) | 0.10 | — |
 | fleurs | en | 5 | whisper | 100 | 12.3% | 10.1%–14.7% | 6.6% | 88% (40) | 0.02 | — |
 | fleurs | en | clean | ivrit | 100 | 29.4% | 22.2%–37.7% | 23.7% | 80% (40) | 0.02 | 0% |
@@ -33,8 +33,8 @@ WER/CER after normalization (no punctuation or nikud; Hebrew digits read as word
 | fleurs | en | 10 | ivrit | openai | +34.1% | +26.7% to +41.3% | <0.001 |
 | fleurs | en | 10 | ivrit | whisper | +30.5% | +23.7% to +37.5% | <0.001 |
 | fleurs | en | 10 | openai | whisper | -3.5% | -5.4% to -1.9% | <0.001 |
-| fleurs | en | 5 | ivrit | openai | +45.5% | +39.2% to +52.0% | <0.001 |
-| fleurs | en | 5 | ivrit | whisper | +42.0% | +36.1% to +48.3% | <0.001 |
+| fleurs | en | 5 | ivrit | openai | +45.6% | +39.3% to +52.0% | <0.001 |
+| fleurs | en | 5 | ivrit | whisper | +42.1% | +36.2% to +48.3% | <0.001 |
 | fleurs | en | 5 | openai | whisper | -3.5% | -5.6% to -1.6% | <0.001 |
 | fleurs | en | clean | ivrit | openai | +25.3% | +18.1% to +33.3% | <0.001 |
 | fleurs | en | clean | ivrit | whisper | +24.3% | +16.8% to +32.5% | <0.001 |

@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from pathlib import Path
 
 from linguasimple.core.types import Lang
 from linguasimple.hebrew.homophones import (
@@ -8,8 +7,6 @@ from linguasimple.hebrew.homophones import (
     respellings,
 )
 from linguasimple.providers.asr import Transcript
-
-GROUPS = Path(__file__).resolve().parents[1] / "configs" / "hebrew" / "homophones.yaml"
 
 
 class FakeScorer:
@@ -54,12 +51,6 @@ def test_unknown_alternatives_are_not_candidates() -> None:
     corrector = HomophoneCorrector(FakeScorer({"נכון"}, {}), margin=6.0)
     assert corrector.candidates("נחון") == ["נכון"]
     assert corrector.candidates("שלום") == []
-
-
-def test_listed_groups_with_a_prefix() -> None:
-    corrector = HomophoneCorrector.load(FakeScorer({"לא", "לו"}, {}), GROUPS)
-    assert "לו" in corrector.candidates("לא")
-    assert "ולו" in corrector.candidates("ולא")
 
 
 def test_transcript_keeps_what_was_heard() -> None:

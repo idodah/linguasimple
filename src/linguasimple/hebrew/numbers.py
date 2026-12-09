@@ -1,19 +1,15 @@
 """Hebrew number verbalization for TTS, with gender agreement.
 
-Hebrew numbers agree in gender with the counted noun: "2 טבליות" is read "שתי טבליות" (feminine)
-but "2 ימים" is "שני ימים" (masculine). Numbers that count nothing (ages, years, page numbers)
-use the feminine counting form: "גיל 65" -> "גיל שישים וחמש".
+Hebrew numbers agree in gender with the counted noun. Numbers that count nothing (ages, years,
+page numbers) use the feminine counting form.
 
 The counted noun's gender comes from DictaBERT when it is installed (see morphology.py).
 Otherwise, and for numbers the parse does not cover, a lexicon of units and exceptions plus
 plural-suffix rules (-ות feminine, -ים masculine) is used.
 
-Also: 1 after its noun ("1 ילד" -> "ילד אחד"), the construct before a definite noun ("3 הילדים"
--> "שלושת הילדים"), ranges ("2-3 ימים" -> "שניים עד שלושה ימים"), halves and fractions ("2.5
-ליטר" -> "שניים וחצי ליטר", "1/2 כוס" -> "חצי כוס"), money with agorot or cents, ordinals after
-a noun ("בקומה ה-4" -> "בקומה הרביעית"), days of the month ("ב-10 בחודש" -> "בעשרה בחודש"),
-phone numbers and codes digit by digit, and negatives ("-5" -> "מינוס חמש"). Dates and times
-are read by dates.py, which runs first.
+Also: 1 after its noun, the construct before a definite noun, ranges, halves and fractions,
+money with agorot or cents, ordinals after a noun, days of the month, phone numbers and codes
+digit by digit, and negatives. Dates and times are read by dates.py, which runs first.
 """
 
 from __future__ import annotations
@@ -69,7 +65,7 @@ def _below_1000(n: int, g: Gender) -> list[str]:
 
 
 def _scaled(count: int, word: str) -> str:
-    """'מיליון' / 'שני מיליון' / 'שלושה מיליון' ... (scale words are masculine)."""
+    """A count of millions or billions (scale words are masculine)."""
     if count == 1:
         return word
     if count == 2:
@@ -102,14 +98,14 @@ def _cardinal_parts(n: int, g: Gender) -> list[str]:
 
 
 def _join(parts: list[str]) -> str:
-    """Hebrew joins the last component with ו: מאה עשרים ושלוש, אלף ומאה."""
+    """Hebrew joins the last component with ו."""
     if len(parts) > 1:
         parts = [*parts[:-1], "ו" + parts[-1]]
     return " ".join(parts)
 
 
 def cardinal(n: int, gender: Gender = "f") -> str:
-    """Absolute cardinal: 2 -> שתיים / שניים, 2024 -> אלפיים עשרים וארבע."""
+    """Absolute cardinal in the given gender."""
     if n < 0:
         return "מינוס " + cardinal(-n, gender)
     if n == 0:
@@ -120,12 +116,12 @@ def cardinal(n: int, gender: Gender = "f") -> str:
 
 
 def before_noun(n: int, gender: Gender) -> str:
-    """A number standing before its noun: only a bare 2 takes the construct form (שתי/שני)."""
+    """A number standing before its noun: only a bare 2 takes the construct form."""
     return _TWO_CONSTRUCT[gender] if n == 2 else cardinal(n, gender)
 
 
 def decimal(integer: int, fraction: str) -> str:
-    """3.5 -> שלוש נקודה חמש; 0.05 -> אפס נקודה אפס חמש (counting form)."""
+    """A decimal as the integer, נקודה, and the digits after the point (counting form)."""
     if fraction.startswith("0"):
         frac = " ".join(cardinal(int(d), "f") for d in fraction)
     else:
@@ -157,7 +153,7 @@ _FEMININE_SINGULAR = {
     "פעם", "עיר", "ארץ", "אבן", "דרך", "יד", "רגל", "עין", "אוזן", "שן", "בטן", "כוס", "ציפור",
     "נפש", "אם", "שמש", "סכין", "כף", "כתף", "ברך", "צלע", "חצר", "כיכר",
 }  # fmt: skip
-# Words before a number that make it a label, not a count: "גיל 65", "בשנת 2024", "עמוד 3".
+# Words before a number that make it a label, not a count.
 _LABEL_WORDS = {
     "גיל", "שנת", "עמוד", "סעיף", "פרק", "חדר", "קומה", "קו", "כביש", "מספר", "טלפון", "גרסה",
     "תיקון", "דירה", "רחוב", "שער", "רציף", "מס'", "מס׳", "כיתה", "אוטובוס", "שלב", "עמ'",
@@ -187,7 +183,7 @@ def lexicon_gender(word: str) -> Gender | None:
 def noun_gender(word: str) -> Gender | None:
     """Gender of a counted noun, or None when the word does not look like one."""
     w = _plain(word)
-    listed = lexicon_gender(w)  # the article only: "3 ביום" does not count days
+    listed = lexicon_gender(w)  # the article only: other prefixes mean it is not counted
     if listed:
         return listed
     if w.endswith("ות"):
@@ -227,7 +223,7 @@ def _listed_singular(word: str) -> bool:
 
 
 def _is_definite(word: str) -> bool:
-    """A plural noun with the article: הילדים, הכוסות (not הרים "mountains")."""
+    """A plural noun with the article (a long enough word, so the ה is not part of the stem)."""
     w = _plain(word)
     return w.startswith("ה") and len(w) >= 5 and noun_gender(w[1:]) is not None
 
@@ -249,7 +245,7 @@ _ORDINALS = {
     "f": ["", "ראשונה", "שנייה", "שלישית", "רביעית", "חמישית", "שישית", "שביעית", "שמינית",
           "תשיעית", "עשירית"],
 }  # fmt: skip
-# Masculine numbers 3-10 before a definite noun: שלושת הילדים. Feminine construct = absolute.
+# Masculine numbers 3-10 before a definite noun (construct). Feminine construct = absolute.
 _CONSTRUCT_M = {3: "שלושת", 4: "ארבעת", 5: "חמשת", 6: "ששת", 7: "שבעת", 8: "שמונת",
                 9: "תשעת", 10: "עשרת"}  # fmt: skip
 FRACTIONS = {(1, 2): "חצי", (1, 3): "שליש", (2, 3): "שני שלישים", (1, 4): "רבע",
@@ -305,7 +301,7 @@ def digits(groups: list[str]) -> str:
 
 
 def money(integer: int, fraction: str, noun: str) -> str:
-    """99.90 ש"ח -> תשעים ותשעה שקלים ותשעים אגורות; 9.99 דולר -> ... ותשעים ותשעה סנט."""
+    """An amount with a fraction as whole units and agorot (shekels) or cents (dollars)."""
     cents = int(fraction[:2].ljust(2, "0"))
     if noun in _CENTS:
         main = f"{before_noun(integer, 'm')} {noun}" if integer else ""
@@ -334,7 +330,7 @@ def verbalize_numbers(
     `counted` (from DictaBERT, keyed by the offset of each number's first digit in
     normalize_shekel(text)) gives the counted noun's gender, or "label" when the number counts
     nothing. `preceding` (also DictaBERT) gives the gender of the noun before a number, for
-    ordinals ("בקומה ה-4"). Numbers they do not cover fall back to the rules and lexicons above.
+    ordinals. Numbers they do not cover fall back to the rules and lexicons above.
     """
     text = normalize_shekel(text)
     for symbol, fraction in _VULGAR.items():
@@ -383,7 +379,7 @@ def verbalize_numbers(
         end = m.end() if not more else m.end("num")
         pct = m.group("pct") if not more else None
 
-        # Fractions: 1/2 כוס -> חצי כוס.
+        # Fractions with a known spoken form.
         if raw.count("/") == 1 and not more:
             a, b = raw.split("/")
             if a.isdigit() and b.isdigit() and (int(a), int(b)) in FRACTIONS:
@@ -401,7 +397,7 @@ def verbalize_numbers(
             and (m.start() == 0 or text[m.start() - 1] in " \t(")
         )
 
-        # A range "2-3 ימים": both numbers agree with the noun after the second.
+        # A range: both numbers agree with the noun after the second.
         second: tuple[int, str | None] | None = None
         if len(more) == 1:
             second = _parse(more[0])
@@ -422,7 +418,7 @@ def verbalize_numbers(
         suffix = noun_gender(noun) if noun else None
         gender: Gender | None
         if _is_label(prev_word):
-            gender = None  # "גיל 65 צריכים": the next word is not what is counted
+            gender = None  # a label: the next word is not what is counted
         elif listed:
             gender = listed
         elif second is not None and suffix:
@@ -451,7 +447,7 @@ def verbalize_numbers(
             words = _ORDINALS[g][integer] if integer <= 10 else cardinal(integer, g)
             spoken = prefix + words
         elif noun and plain_noun == "בחודש" and fraction is None:
-            spoken = prefix + cardinal(integer, "m")  # a day of the month: עשרה בחודש
+            spoken = prefix + cardinal(integer, "m")  # a day of the month
         elif second is not None:
             before_words = _PREV_WORDS.search(text, 0, m.start())
             between = before_words is not None and any(
@@ -473,7 +469,7 @@ def verbalize_numbers(
         elif fraction and noun and nxt and plain_noun and (plain_noun in _SHEKEL | _CENTS.keys()):
             currency = "שקל" if plain_noun in _SHEKEL else plain_noun
             spoken, end = prefix + money(integer, fraction, currency), nxt.end()
-        elif fraction in ("5", "50") and not _is_label(prev_word):  # not "גרסה 2.5"
+        elif fraction in ("5", "50") and not _is_label(prev_word):  # not a version number
             g3: Gender = gender or "f"
             singular_unit = (
                 noun_gender(noun) is not None and not _plain(noun).endswith(("ים", "ות"))
@@ -481,23 +477,23 @@ def verbalize_numbers(
                 else False
             )
             if integer == 1 and noun and nxt and singular_unit:
-                spoken, end = f"{prefix}{noun} וחצי", nxt.end()  # 1.5 ק"מ -> קילומטר וחצי
+                spoken, end = f"{prefix}{noun} וחצי", nxt.end()  # the noun, then וחצי
             else:
                 spoken = prefix + _half(integer, g3)
         elif fraction:
             spoken = prefix + decimal(integer, fraction)
         elif noun and plain_noun == "אלף" and nxt:
-            spoken, end = prefix + _thousands(integer), nxt.end()  # "3 אלף" -> שלושת אלפים
+            spoken, end = prefix + _thousands(integer), nxt.end()  # thousands written as a word
         elif noun and plain_noun in {'ש"ח', "₪"} and nxt:
             words = "שקל אחד" if integer == 1 else f"{before_noun(integer, 'm')} שקלים"
             spoken, end = prefix + words, nxt.end()
         elif integer == 1 and noun and nxt and (gender or _listed_singular(noun)):
-            # Hebrew puts "one" after its noun: "1 טבליה" -> "טבליה אחת"
+            # Hebrew puts "one" after its noun
             g4 = gender or singular_gender(noun)
             spoken, end = f"{prefix}{noun} {_UNITS[g4][1]}", nxt.end()
         elif gender:
             if gender == "m" and noun and _is_definite(noun) and integer in _CONSTRUCT_M:
-                spoken = prefix + _CONSTRUCT_M[integer]  # שלושת הילדים
+                spoken = prefix + _CONSTRUCT_M[integer]
             else:
                 spoken = prefix + before_noun(integer, gender)
         else:

@@ -53,7 +53,7 @@ TRANSLITERATION_SCHEMA: dict[str, Any] = strict_object_schema(
 class TransliterationCheck:
     """English words an answer writes in Hebrew letters (hebrew.transliteration finds them by
     spelling): one short model call asks whether each is the usual Hebrew word. Those that are
-    not become errors, so the answer is revised (הברבר for "the barber" -> הספר)."""
+    not become errors, so the answer is revised."""
 
     def __init__(self, llm: LLMClient, prompts: PromptRegistry, model: ModelSpec) -> None:
         self._llm = llm

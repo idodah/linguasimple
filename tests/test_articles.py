@@ -60,8 +60,6 @@ def test_english_source_pairs_in_order() -> None:
     assert [d.definite for d in decisions] == [True, False]
     # without a source, no evidence: the model's reading stays
     assert resolve_articles(text, analyzer)[0] == text
-    # words the homograph dictionary decided are skipped
-    assert resolve_articles(text, analyzer, source, Lang.EN, skip=frozenset({"בתור"}))[0] == text
 
 
 def test_construct_takes_no_article() -> None:

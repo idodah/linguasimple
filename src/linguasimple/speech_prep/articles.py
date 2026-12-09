@@ -1,18 +1,17 @@
 """The hidden definite article after the prefixes ב, כ, ל (speech preparation).
 
-Hebrew writes the article ה as a prefix (הַבַּיִת "the house"), but after ב/כ/ל it merges into
-the preposition and disappears from the spelling: בבית is בְּבַיִת "in a house" or בַּבַּיִת
-"in the house". Only the vowel of the prefix (and a dagesh in the next letter) tells them apart,
-so a nikud model must guess, and the evaluation found it mostly guesses "the".
+Hebrew writes the article ה as a prefix, but after ב/כ/ל it merges into the preposition and
+disappears from the spelling, so one written word can be definite or indefinite. Only the vowel of
+the prefix (and a dagesh in the next letter) tells them apart, so a nikud model must guess, and the
+evaluation found it mostly guesses "the".
 
 For each noun DictaBERT splits as [ו/ש/כש]* + ב/כ/ל + noun, the first evidence that applies:
 
-1. Hebrew grammar. A following adjective agrees in definiteness (בבית הגדול: the; בבית גדול:
-   a). A following של makes it definite (בבית שלי: בַּבַּיִת). A noun in construct with the next
-   noun never takes the article (בבית ספר, בבית החולים: בְּבֵית).
-2. The English source. Prepositional phrases with an explicit determiner ("in the", "to a")
-   are paired in order with the Hebrew nouns of the same prefix (in/at/inside/into: ב, to/for:
-   ל, like: כ), only when the counts match.
+1. Hebrew grammar. A following adjective agrees in definiteness. A following של makes it
+   definite. A noun in construct with the next noun never takes the article.
+2. The English source. Prepositional phrases with an explicit determiner are paired in order
+   with the Hebrew nouns of the same prefix (in/at/inside/into: ב, to/for: ל, like: כ), only
+   when the counts match.
 3. Otherwise the model's reading stays.
 
 The prefix vowel and the noun's first letter are then rewritten: definite = patah and a dagesh
@@ -109,7 +108,7 @@ def with_article(word: str, prep_index: int, definite: bool) -> str:
         else:
             prep[1], first[1] = base_marks + _PATAH, first_other + _DAGESH + first_vowel
     elif first_vowel == _SHEVA and letter == "י":
-        prep[1], first[1] = base_marks + _HIRIQ, first_other  # בִּירוּשָׁלַיִם
+        prep[1], first[1] = base_marks + _HIRIQ, first_other  # hiriq, and the sheva-less י follows
     elif first_vowel == _SHEVA:
         prep[1], first[1] = base_marks + _HIRIQ, first_other + first_vowel
     elif first_vowel in _HATAF:
@@ -174,10 +173,8 @@ def resolve_articles(
     analyzer: MorphAnalyzer,
     source_text: str = "",
     source_lang: Lang | None = None,
-    skip: frozenset[str] = frozenset(),
 ) -> tuple[str, list[ArticleDecision]]:
-    """The vocalized `text` with each hidden article after ב/כ/ל decided where evidence allows.
-    Words in `skip` (plain spellings, e.g. those the homograph dictionary decided) are kept."""
+    """The vocalized `text` with each hidden article after ב/כ/ל decided where evidence allows."""
     words = list(_WORD.finditer(text))
     plain = unicodedata.normalize("NFC", strip_nikud(text))
     analysis = analyzer.analyze(plain)
@@ -197,8 +194,6 @@ def resolve_articles(
     decisions: list[ArticleDecision] = []
     replace: dict[int, str] = {}
     for c in cands:
-        if tokens[c.index][1].text in skip:
-            continue
         found = _grammar(c, analysis.tokens)
         if found is None and c.index in from_source:
             found = (from_source[c.index], "source")

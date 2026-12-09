@@ -132,11 +132,11 @@ class ASRConfig(BaseModel):
     compute_type: str = "auto"
     beam_size: int = 1
     local: dict[str, LocalASRModel] = Field(default_factory=dict)
-    # Hebrew transcripts: respell homophones (אם/עם, לא/לו, וקדומה -> וכדומה) from context with
+    # Hebrew transcripts: respell homophones (letters that sound the same) from context with
     # DictaBERT (hebrew.homophones); needs the `morph` extra, else off.
     hebrew_homophones: Literal["off", "correct"] = "correct"
     homophone_margin: float = 6.0  # log-probability gain needed to change a word
-    # Hebrew transcripts: number words written as numbers ("בשבע וחצי" -> "ב-7:30"; hebrew.itn)
+    # Hebrew transcripts: number words written as numbers (hebrew.itn)
     hebrew_itn: bool = True
 
 
@@ -162,33 +162,17 @@ class RenikudConfig(BaseModel):
     revision: str = "679c56ca449d41873fb8ff7711ddf7563d28198f"  # pinned: reviewed wrapper code
     model_file: str = "model_int8.onnx"  # or model.onnx (fp32, 1.2 GB; card: 86.2 vs 85.9)
     wrapper_file: str = "renikud_onnx.py"
-    # Gender conditioning: who speaks (first person: אני רוצה / רוצָה) and who is addressed
-    # (את / אתה). unknown lets the model decide from context.
+    # Gender conditioning: who speaks (first-person forms) and who is addressed (second-person
+    # forms). unknown lets the model decide from context.
     speaker_gender: Literal["unknown", "male", "female"] = "unknown"
     listener_gender: Literal["unknown", "male", "female"] = "unknown"
     # dicta_renikud: when Dicta's reading of a word differs from RenikudPlus's.
     #   dicta:   keep Dicta's nikud (the conflict is reported)
     #   renikud: use the nikud derived from RenikudPlus for that word
     conflict_policy: Literal["dicta", "renikud"] = "renikud"
-    # Stress mark (U+05AB, ole) in the speech text: off | targeted (only the words the stress
-    # step decided, speech_prep.stress) | non_final (every word RenikudPlus stresses before the
-    # last syllable, Hebrew's default) | all.
-    stress_marks: Literal["off", "targeted", "non_final", "all"] = "off"
-
-
-class HomographConfig(BaseModel):
-    """Pronunciation dictionary for homographs (speech_prep.homographs), applied after nikud."""
-
-    enabled: bool = True
-    lexicon: str = "configs/hebrew/homographs.yaml"
-
-
-class StressConfig(BaseModel):
-    """Words that differ only in stress (speech_prep.stress): decided from part of speech, the
-    English source and time words; needs DictaBERT. Reported, and marked with stress_marks."""
-
-    enabled: bool = True
-    lexicon: str = "configs/hebrew/stress.yaml"
+    # Stress mark (U+05AB, ole) in the speech text: off | non_final (every word RenikudPlus
+    # stresses before the last syllable, Hebrew's default) | all.
+    stress_marks: Literal["off", "non_final", "all"] = "off"
 
 
 class HebrewSpeechConfig(BaseModel):
@@ -198,7 +182,7 @@ class HebrewSpeechConfig(BaseModel):
     # llm = OpenAI model; local = Dicta; renikud = RenikudPlus (nikud derived from its
     # phonemes); dicta_renikud = Dicta nikud checked and stress-marked by RenikudPlus
     backend: Literal["llm", "local", "renikud", "dicta_renikud"] = "llm"
-    source_aware: bool = True  # llm backend: also send the source (e.g. English) text
+    source_aware: bool = True  # llm backend: also send the source text
     normalize: bool = True  # numbers, dates, units, acronyms as words (off = baseline)
     model_role: str = "mini"  # key under llm.models for the llm backend
     prompt_version: str = "v1"
@@ -207,42 +191,15 @@ class HebrewSpeechConfig(BaseModel):
         revision="4dfc20b94565d7868e1c8c00bf039d38c071a062",
     )
     renikud: RenikudConfig = Field(default_factory=RenikudConfig)
-    homographs: HomographConfig = Field(default_factory=HomographConfig)
-    # The article hidden after ב/כ/ל (בְּבַיִת "a house" / בַּבַּיִת "the house") from grammar and
-    # the English source (speech_prep.articles); needs DictaBERT.
+    # The definite article hidden after ב/כ/ל, from grammar and the English source
+    # (speech_prep.articles); needs DictaBERT.
     hidden_article: bool = True
-    stress: StressConfig = Field(default_factory=StressConfig)
     max_chars: int = 1500  # longer texts are spoken without nikud (latency)
     latin_acronyms: Literal["spell", "keep"] = "spell"
 
 
-class CodeSwitchConfig(BaseModel):
-    """Words of the other language in an answer (speech_prep.code_switch)."""
-
-    enabled: bool = True
-    lexicon: str = "configs/hebrew/code_switching.yaml"
-    # Hebrew answers, listed English words: as written, or vocalized Hebrew transliteration
-    hebrew_answers: Literal["keep", "transliterate"] = "keep"
-    # English answers, listed Hebrew terms: as written, or romanized
-    english_answers: Literal["keep", "romanize"] = "romanize"
-    # English answers: also romanize unlisted Hebrew words with RenikudPlus (g2p backend)
-    romanize_unlisted: bool = False
-
-
 class SpeechPrepConfig(BaseModel):
     hebrew: HebrewSpeechConfig = Field(default_factory=HebrewSpeechConfig)
-    code_switching: CodeSwitchConfig = Field(default_factory=CodeSwitchConfig)
-
-
-UITab = Literal["ask", "translate_simplify", "live_voice", "research"]
-
-
-class UIConfig(BaseModel):
-    # Which web app tabs to show (the order on screen is fixed). Hidden tabs keep their code.
-    tabs: list[UITab] = Field(
-        default_factory=lambda: ["ask", "translate_simplify", "live_voice", "research"],
-        min_length=1,
-    )
 
 
 class AppConfig(BaseModel):
@@ -254,7 +211,6 @@ class AppConfig(BaseModel):
     speech_prep: SpeechPrepConfig = Field(default_factory=SpeechPrepConfig)
     tts: TTSConfig
     paths: PathsConfig = Field(default_factory=PathsConfig)
-    ui: UIConfig = Field(default_factory=UIConfig)
     root: Path = Field(default_factory=Path.cwd, exclude=True)
 
     def path(self, relative: str) -> Path:

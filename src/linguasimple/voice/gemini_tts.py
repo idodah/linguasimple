@@ -1,6 +1,6 @@
 """Gemini TTS as a LiveKit TTS plugin, built on the app's own client (providers.tts.GeminiTTS).
 
-The voice agent and the web app send the same request: the text alone as the part's text,
+The voice agent and the orchestrator send the same request: the text alone as the part's text,
 the delivery style (and the pace for "slower") in speech_metadata, never in the spoken text.
 LiveKit's own google.beta.GeminiTTS was tried first; with google-genai 3.8.0 its requests for
 the 3.8 TTS models are rejected (400: "Unknown name speechConfig at generation_config"), because

@@ -70,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
         if reconfigure:
             reconfigure(encoding="utf-8")
     # Some network monitors set SSLKEYLOGFILE to a device path (\\.\...), which makes OpenSSL
-    # in native dependencies (e.g. Gradio's) abort at import time. Only drop that form.
+    # in native dependencies abort at import time. Only drop that form.
     if os.environ.get("SSLKEYLOGFILE", "").startswith("\\\\.\\"):
         del os.environ["SSLKEYLOGFILE"]
 

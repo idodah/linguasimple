@@ -72,7 +72,7 @@ def paired_mean(a: Sequence[float], b: Sequence[float], seed: int = 0) -> Compar
 def paired_ratio(
     a: Sequence[tuple[float, float]], b: Sequence[tuple[float, float]], seed: int = 0
 ) -> Comparison:
-    """Difference of corpus-level rates (sum of errors / sum of totals), e.g. WER, resampling
+    """Difference of corpus-level rates (sum of errors / sum of totals) such as WER, resampling
     items: a[i] = (errors, total) of system A on item i."""
     if len(a) != len(b):
         raise ValueError("paired samples must have the same length")

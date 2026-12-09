@@ -3,14 +3,13 @@
     uv run python -m linguasimple.evaluation.article_eval --run v1
 
 Data: eval_data/articles/cases.jsonl: an English source, its Hebrew translation, and for each
-noun with a ב/כ/ל prefix whether it is spoken with the article (בַּבַּיִת "in the house") or
-without it (בְּבַיִת "in a house", and every noun in construct: בְּבֵית הַסֵּפֶר). Many pairs have
-the same Hebrew and differ only in the English ("in the house" / "in a house").
+noun with a ב/כ/ל prefix whether it is spoken with the article or without it (as is every
+noun in construct). Many pairs have the same Hebrew and differ only in the English article.
 split=dev cases were written with the rules; split=test cases afterwards.
 
 A target is correct when the prefix vowel of the spoken word shows the gold reading (patah or
-qamats = definite; sheva or hiriq = indefinite); anything else, including malformed nikud such
-as בֶּבַּיִת, is wrong. Conditions: the nikud backend alone, the step with Hebrew grammar only (no
+qamats = definite; sheva or hiriq = indefinite); anything else, including malformed nikud,
+is wrong. Conditions: the nikud backend alone, the step with Hebrew grammar only (no
 source), and with the English source (the app).
 """
 

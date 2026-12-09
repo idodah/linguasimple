@@ -4,11 +4,8 @@ Normalization makes the comparison about words, not formatting:
 - Unicode NFC, nikud and cantillation removed, geresh/gershayim and quotes unified
 - punctuation removed, Latin lowercased, whitespace collapsed
 - Hebrew numbers: both reference and hypothesis have digits rewritten as Hebrew words with the
-  same rules, so "65" and "שישים וחמש" compare equal. Gender agreement is ignored for this
-  (words are mapped to a gender-neutral value), because the score is about recognition.
-- Code-switching: an English word listed in configs/hebrew/code_switching.yaml counts the same
-  in either script, with or without a Hebrew prefix ("בוואטסאפ" = "ב-WhatsApp", "לינק" =
-  "link"), since both are correct transcriptions of the same speech.
+  same rules, so a number written in digits and in words compares equal. Gender agreement is ignored
+  for this (words are mapped to a gender-neutral value), because the score is about recognition.
 """
 
 from __future__ import annotations
@@ -17,28 +14,26 @@ import re
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
-from functools import lru_cache
 
 _NIKUD = re.compile("[֑-ׇ]")
 _PUNCT = re.compile(r"[^\w\s]|_")
 _SPACES = re.compile(r"\s+")
 _DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 _PREFIX_HYPHEN = re.compile("(?<![א-ת])([ובכלמהש]{1,3})[-־]")
-# A one-letter prefix written as a word of its own ("ש 6", "ב דונלד"): no Hebrew word is one of
-# these letters alone, so it joins the next word. (Two-letter tokens such as מה, בה are words.)
+# A one-letter prefix written as a word of its own: no Hebrew word is one of these letters
+# alone, so it joins the next word. (Two-letter tokens are left alone: many are words.)
 _PREFIX_SPACE = re.compile(r"(?<!\S)([ובכלמהש]) (?=[א-תA-Za-z0-9])")
 _IN_WORD_MARK = re.compile("(?<=[א-ת])[\"'](?=[א-ת])")
 
 
 def normalize(text: str, numbers_as_words: bool = True) -> str:
     text = unicodedata.normalize("NFC", text)
-    # A Hebrew prefix joined by a hyphen or maqaf, or standing alone, is part of the next word:
-    # ב-2024, ו־צה"ל, ב 2024.
+    # A Hebrew prefix joined by a hyphen or maqaf, or standing alone, is part of the next word.
     text = _PREFIX_HYPHEN.sub(r"\1", text)
     text = _PREFIX_SPACE.sub(r"\1", text)
     text = _NIKUD.sub("", text)
     text = text.replace("״", '"').replace("׳", "'").replace("־", " ").replace("-", " ")
-    # Gershayim/geresh inside Hebrew words belong to the word: צה"ל -> צהל, not "צה ל".
+    # Gershayim/geresh inside Hebrew words belong to the word (removed, not split on).
     text = _IN_WORD_MARK.sub("", text)
     if numbers_as_words:
         text = _hebrew_digits_to_words(text)
@@ -70,7 +65,7 @@ def _hebrew_digits_to_words(text: str) -> str:
     return _DIGITS.sub(repl, text)
 
 
-# Gender variants of number words collapse to one form, so "שלושה"/"שלוש" both count as correct.
+# Gender variants of number words collapse to one form, so either gender counts as correct.
 _NUMBER_WORD_VARIANTS = {
     "אחד": "אחת", "שניים": "שתיים", "שני": "שתיים", "שתי": "שתיים", "שלושה": "שלוש",
     "שלושת": "שלוש", "ארבעה": "ארבע", "ארבעת": "ארבע", "חמישה": "חמש", "חמשת": "חמש",
@@ -80,50 +75,16 @@ _NUMBER_WORD_VARIANTS = {
 
 
 def _canonical(word: str) -> str:
-    """Collapse number-word gender, also after one-letter prefixes: ושלושה, השישה, לשתי."""
-    for cut in range(3):  # up to two prefix letters: והאחד
+    """Collapse number-word gender, also after one-letter prefixes."""
+    for cut in range(3):  # up to two prefix letters
         prefix, stem = word[:cut], word[cut:]
         if all(c in "והבלמש" for c in prefix) and stem in _NUMBER_WORD_VARIANTS:
             return prefix + _NUMBER_WORD_VARIANTS[stem]
     return word
 
 
-@lru_cache(maxsize=1)
-def _loanwords() -> tuple[dict[str, str], tuple[tuple[str, str], ...]]:
-    """(single-word spelling -> key, (multi-word spelling, key) longest first), from the
-    code-switching dictionary; empty if it is missing."""
-    from linguasimple.core.settings import find_project_root
-    from linguasimple.speech_prep.code_switch import CodeSwitchLexicon
-
-    path = find_project_root() / "configs" / "hebrew" / "code_switching.yaml"
-    if not path.exists():
-        return {}, ()
-    spellings = {
-        normalize(k): v.replace(" ", "")
-        for k, v in CodeSwitchLexicon.load(path).spellings().items()
-    }
-    single = {k: v for k, v in spellings.items() if " " not in k}
-    multi = tuple(
-        sorted(((k, v) for k, v in spellings.items() if " " in k), key=lambda x: -len(x[0]))
-    )
-    return single, multi
-
-
-def _loanword_key(word: str, single: dict[str, str]) -> str:
-    from linguasimple.hebrew.inflection import prefix_splits
-
-    for prefix, stem in prefix_splits(word):
-        if stem in single:
-            return prefix + single[stem]
-    return word
-
-
 def words(text: str) -> list[str]:
-    text = normalize(text)
-    single, multi = _loanwords()
-    for phrase, key in multi:  # "google maps" / "גוגל מפס" -> one token
-        text = re.sub(rf"(?<!\S)([ובכלמהש]{{0,3}}){re.escape(phrase)}(?!\S)", rf"\g<1>{key}", text)
-    return [_canonical(_loanword_key(w, single)) for w in text.split()]
+    return [_canonical(w) for w in normalize(text).split()]
 
 
 def edit_distance(ref: Sequence[str], hyp: Sequence[str]) -> int:
@@ -160,21 +121,13 @@ def char_errors(reference: str, hypothesis: str) -> ErrorCounts:
     return ErrorCounts(edit_distance(ref, hyp), len(ref))
 
 
-def numbers_in(text: str) -> list[float]:
-    """Numeric values in a text: digits, plus Hebrew/English number words (via validation)."""
-    from linguasimple.validation.checks import digit_mentions, word_number_values
-
-    values = [min(m.values) for m in digit_mentions(text)]
-    return sorted(values) + sorted(word_number_values(text) - set(values))
-
-
 _CLOCK = re.compile(r"(?<![\d:.])(\d{1,2}):(\d{2})(?![\d:])")
 _HALF = ("חצי", "half")
 _QUARTER = ("רבע", "quarter")
 
 
 def _said(words_: set[str], options: tuple[str, ...]) -> bool:
-    return any(w.endswith(o) for w in words_ for o in options)  # וחצי, ורבע
+    return any(w.endswith(o) for w in words_ for o in options)  # also with a prefix
 
 
 def numeral_recall(reference: str, hypothesis: str) -> ErrorCounts:
@@ -182,7 +135,7 @@ def numeral_recall(reference: str, hypothesis: str) -> ErrorCounts:
     words). 'errors' = missed numbers, 'total' = numbers in the reference.
 
     A clock time ("6:30") is one number. It counts as recognized when the hour is there and the
-    minutes are too, as digits or words, or as half/quarter ("שש וחצי", "half past six")."""
+    minutes are too, as digits or words, or as half/quarter."""
     from linguasimple.validation.checks import digit_mentions, word_number_values
 
     hyp_values = {v for m in digit_mentions(hypothesis) for v in m.values}
@@ -220,8 +173,8 @@ def add_noise(samples, snr_db: float, seed: int = 0):  # type: ignore[no-untyped
 
 
 # --- Morphology-aware scoring -----------------------------------------------------------------
-# Hebrew writes prefixes (ו ה ב כ ל מ ש) as part of the word, so a missed "ב" makes a whole word
-# wrong in WER. These measures separate morphology and spelling from wrong words.
+# Hebrew writes prefixes (ו ה ב כ ל מ ש) as part of the word, so a missed prefix makes a whole
+# word wrong in WER. These measures separate morphology and spelling from wrong words.
 
 
 def align(ref: Sequence[str], hyp: Sequence[str]) -> list[tuple[str, str, str]]:
@@ -255,9 +208,8 @@ def _without_matres(word: str) -> str:
 
 def substitution_kind(ref: str, hyp: str) -> str:
     """Why two Hebrew words differ, checked in this order:
-    prefix:    the same word with other prefixes (מדרגות / במדרגות)
-    spelling:  the same letters except ו/י (גליונות / גיליונות). Lenient: ו/י can also be a real
-               difference (אותו / את)
+    prefix:    the same word with other prefixes
+    spelling:  the same letters except ו/י. Lenient: ו/י can also be a real difference
     prefix+spelling, inflection (the same stem with another ending, hebrew.inflection), other."""
     from linguasimple.hebrew.inflection import base_forms, prefix_splits
 
@@ -283,13 +235,13 @@ def spelling_tolerant_errors(reference: str, hypothesis: str) -> ErrorCounts:
 
 
 def morpheme_errors(ref_units: Sequence[str], hyp_units: Sequence[str]) -> ErrorCounts:
-    """Error rate over morphemes: words with their prefixes split off (by a segmenter, e.g.
+    """Error rate over morphemes: words with their prefixes split off (by a segmenter such as
     DictaBERT), so a wrong prefix costs one prefix, not the whole word."""
     return ErrorCounts(edit_distance(ref_units, hyp_units), len(ref_units))
 
 
 def split_prefix_letters(prefix: str) -> list[str]:
-    """A prefix segment as morphemes: וכשה -> ו, כש, ה; מה -> מ, ה."""
+    """A prefix segment as its morphemes (conjunction, relative, preposition, article)."""
     from linguasimple.hebrew.inflection import PREFIX
 
     m = PREFIX.match(prefix)

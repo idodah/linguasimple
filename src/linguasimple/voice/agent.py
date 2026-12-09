@@ -4,7 +4,7 @@
     uv run linguasimple voice dev       # join rooms on a LiveKit server (Cloud or self-hosted)
 
 The LiveKit agent handles audio transport, voice activity detection, turn-taking and
-interruptions. Each user turn goes through the same code as the web UI's Ask in your own words tab:
+interruptions. Each user turn goes through conversation.Conversation:
 - STT:   the OpenAI API for both languages (asr.live_hebrew: api), or the app's ASR router
          (ivrit.ai locally for Hebrew) with asr.live_hebrew: ivrit
 - "LLM": NLU -> CLTS strategy -> checks -> judge -> refinement (no free-form chat model)
@@ -270,7 +270,7 @@ class VoiceTTS:
 
 def _gemini_voice(config: AppConfig, secrets: Secrets) -> _Voice | None:
     """Gemini TTS for LiveKit, on the app's own client (voice/gemini_tts.py), or None without
-    GEMINI_API_KEY. Same model, voice, style and pace as the web app."""
+    GEMINI_API_KEY. Same model, voice, style and pace as the orchestrator's TTS."""
     if secrets.gemini_api_key is None:
         return None
     settings = config.tts.gemini
@@ -402,7 +402,7 @@ def windows_trust_bundle(folder: Path) -> Path:
 
     LiveKit's room connection runs in its Rust SDK, which reads SSL_CERT_FILE. On Windows the
     trust store is not a file, so LiveKit decides there is none and points SSL_CERT_FILE at
-    certifi, which drops certificates only Windows trusts (e.g. a TLS-inspecting proxy or
+    certifi, which drops certificates only Windows trusts (such as a TLS-inspecting proxy or
     antivirus) and fails with "invalid peer certificate: UnknownIssuer"."""
     import ssl
 

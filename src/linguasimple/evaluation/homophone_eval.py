@@ -4,7 +4,7 @@
 
 1. Sentences: eval_data/homophones/cases.jsonl pairs a correct sentence (`written`) with the
    same sentence as a recognizer might write it (`heard`): a real word that is wrong in context
-   (אם for עם, לו for לא, האור for העור) or a non-word (וקדומה, נחון). A case is fixed when the
+   or a non-word. A case is fixed when the
    corrector turns `heard` into `written` exactly; the `written` sentences are controls, where
    any change is a false correction. The margin is chosen on split=dev, and split=test is scored
    with it once.
@@ -22,7 +22,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from linguasimple.core.settings import find_project_root, load_config
+from linguasimple.core.settings import load_config
 from linguasimple.evaluation.asr_metrics import word_errors, words
 from linguasimple.hebrew.homophones import HomophoneCorrector
 from linguasimple.hebrew.morphology import DictaBertAnalyzer
@@ -142,11 +142,10 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     config = load_config()
     analyzer = DictaBertAnalyzer(config.hebrew.dictabert_revision)
-    groups = find_project_root() / "configs" / "hebrew" / "homophones.yaml"
     cases = [json.loads(x) for x in args.data.read_text(encoding="utf-8").splitlines() if x]
     dev = [c for c in cases if c["split"] == "dev"]
 
-    corrector = HomophoneCorrector.load(analyzer, groups)
+    corrector = HomophoneCorrector(analyzer)
     proposed = propose(corrector, cases)
     proposed_dev = [c for c in proposed if c["split"] == "dev"]
     sweep: dict[float, list[dict]] = {}

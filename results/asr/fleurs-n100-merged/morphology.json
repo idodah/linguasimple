@@ -32,7 +32,7 @@
   "fleurs/ivrit/clean": {
     "n": 100,
     "wer": 0.2107,
-    "morpheme_er": 0.1877,
+    "morpheme_er": 0.1873,
     "spelling_tolerant_wer": 0.1876,
     "word_errors": {
       "deleted": 105,

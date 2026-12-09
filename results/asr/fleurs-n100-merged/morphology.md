@@ -6,7 +6,7 @@ Rescored from `results/asr/fleurs-n100-merged/utterances.jsonl` (linguasimple.ev
 | --- | --- | --- | --- | --- | --- | --- |
 | fleurs | 10 | ivrit | 100 | 30.8% | 27.0% | 28.6% |
 | fleurs | 5 | ivrit | 100 | 42.7% | 37.9% | 40.2% |
-| fleurs | clean | ivrit | 100 | 21.1% | 18.8% | 18.8% |
+| fleurs | clean | ivrit | 100 | 21.1% | 18.7% | 18.8% |
 | fleurs | 10 | openai | 100 | 30.2% | 26.9% | 28.4% |
 | fleurs | 5 | openai | 100 | 39.9% | 35.2% | 37.9% |
 | fleurs | clean | openai | 100 | 20.6% | 18.7% | 18.3% |

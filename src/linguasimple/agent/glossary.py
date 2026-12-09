@@ -1,13 +1,12 @@
 """Glossary retrieval for the explain-term tool.
 
 Deterministic lookup over a small curated glossary, in order:
-1. the exact term, then the term without Hebrew one-letter prefixes (הנוגדי -> נוגדי)
+1. the exact term, then the term without Hebrew one-letter prefixes
 2. an inflected form (hebrew.inflection): prefixes, plural, feminine and construct endings and
-   ו/י spelling variants are undone word by word, so "לתופעות הלוואי" finds "תופעת לוואי" and
-   "ביופסיות" finds "ביופסיה"; English plurals likewise ("biopsies")
-3. whole-word containment: the query's words appear in a term in order, or the reverse
-   ("blood thinner medication"), or a run of the query's words is an inflected form of a term
-   ("הפניות לרופא"). Not raw substrings: "דלק" (fuel) is not "דלקת".
+   ו/י spelling variants are undone word by word; English plurals likewise
+3. whole-word containment: the query's words appear in a term in order, or the reverse, or a
+   run of the query's words is an inflected form of a term. Never raw substrings, so a word
+   that is the start of another word does not match it.
 A vector index is unnecessary at this size; every result carries its entry id and the
 glossary's source.
 """
@@ -49,7 +48,7 @@ def _contains_words(text: str, part: str) -> bool:
 
 
 def _contains_term(query: str, term: str) -> bool:
-    """Some run of the query's words is an inflected form of the term ("הפניות לרופא")."""
+    """Some run of the query's words is an inflected form of the term."""
     words, n = query.split(), len(term.split())
     return any(phrase_matches(" ".join(words[i : i + n]), term) for i in range(len(words) - n + 1))
 

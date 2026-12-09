@@ -15,7 +15,7 @@ from linguasimple.hebrew.acronyms import normalize_marks
 from linguasimple.speech_prep.nikud import strip_nikud
 
 _HEBREW_WORD = re.compile("[א-ת]+")
-# An abbreviation ends in a geresh after a letter: עמ', וכד', בשד'.
+# An abbreviation ends in a geresh after a letter.
 _ABBREVIATION = re.compile("[א-ת]['׳][.,;:!?)]*$")
 _PREFIX_LETTERS = re.compile("[ובכלמהש]{1,3}")
 _DIGITS = re.compile(r"\d+")
@@ -25,10 +25,10 @@ _EDGE_PUNCT = "\"'.,;:!?()[]{}*_#…–—-•״׳“”‘’`"
 def _display_words(text: str) -> Counter[str]:
     """Hebrew words outside anything normalization may rewrite.
 
-    Skipped: tokens with digits (numbers, dates, times, prefixed numbers like מ-2), tokens with
+    Skipped: tokens with digits (numbers, dates, times, prefixed numbers), tokens with
     gershayim or geresh (acronyms, abbreviations, units), tokens with Latin letters (a prefix
-    joins a spelled acronym: ו-CT -> וסי טי), and אלף right after a number, which the number
-    absorbs ("3 אלף" -> שלושת אלפים). Every other word, negations included, is checked.
+    joins a spelled acronym), and אלף right after a number, which the number absorbs. Every
+    other word, negations included, is checked.
     """
     words: Counter[str] = Counter()
     after_number = False
@@ -52,7 +52,7 @@ def normalization_issues(display: str, speech: str) -> list[str]:
     plain = normalize_marks(strip_nikud(speech))
     spoken = Counter(_HEBREW_WORD.findall(plain))
     missing = _display_words(display) - spoken
-    # A number's prefix may move onto its noun: "ו-1 ילדה" -> "וילדה אחת".
+    # A number's prefix may move onto its noun (when "one" follows the noun).
     for word in list(missing):
         if any(w.endswith(word) and _PREFIX_LETTERS.fullmatch(w[: -len(word)]) for w in spoken):
             del missing[word]

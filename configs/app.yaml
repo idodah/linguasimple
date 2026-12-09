@@ -28,8 +28,8 @@ clts:
 asr:
   # Always transcribes in the spoken language (never translates).
   # OpenAI API model, used for English and as the fallback. gpt-4o-mini-transcribe was rejected:
-  # on a spoken "translate this into Hebrew: ..." request it sometimes translated the audio or
-  # dropped the instruction (tested 2026-12-05). gpt-transcribe was verbatim. No dated snapshot.
+  # on spoken requests it sometimes translated the audio or dropped the instruction (tested
+  # 2026-12-05). gpt-transcribe was verbatim. No dated snapshot.
   model: gpt-transcribe
   # Hebrew: "ivrit" = local ivrit.ai Whisper (needs `uv sync --extra asr`), "api" = the model above.
   hebrew: ivrit
@@ -43,15 +43,14 @@ asr:
   device: auto          # cuda if available, else cpu
   compute_type: auto    # float16 on GPU, int8 on CPU
   beam_size: 1          # live app; greedy gave the same text and is faster on CPU (eval uses 5)
-  # Hebrew homophones in transcripts (אם/עם, לא/לו, האור/העור, non-words like וקדומה): "correct"
-  # respells a word when DictaBERT's masked-LM score of another spelling that sounds the same
-  # is higher by homophone_margin (needs the `morph` extra; else off). See configs/hebrew/
-  # homophones.yaml and the homophone evaluation in the README.
+  # Hebrew homophones in transcripts (letters that sound the same: א/ע, ח/כ, כ/ק, ט/ת, ס/שׂ):
+  # "correct" respells a word when DictaBERT's masked-LM score of another spelling that sounds
+  # the same is higher by homophone_margin (needs the `morph` extra; else off).
   hebrew_homophones: correct
   homophone_margin: 6.0
   # Hebrew transcripts: spoken numbers written as numbers, in Hebrew writing style (11 and up,
-  # and any number with %, money, a time, a date or a unit): "מאה עשרים ושניים שקל" -> "122 ₪",
-  # "בשבע וחצי" -> "ב-7:30". The recognizer's text is kept. See hebrew/itn.py.
+  # and any number with %, money, a time, a date or a unit). The recognizer's text is kept.
+  # See hebrew/itn.py.
   hebrew_itn: true
   local:                # local models (CTranslate2), pinned for reproducibility
     ivrit:
@@ -63,7 +62,7 @@ asr:
 
 nlu:
   model_role: mini   # key under llm.models used for understanding free-form requests
-  prompt_version: "3"   # configs/prompts/nlu_v3.yaml (v2: an instruction without its text was UNKNOWN; v1: small talk counted as "another version")
+  prompt_version: "3"   # configs/prompts/nlu_v3.yaml
 
 hebrew:
   # dictabert: local DictaBERT-joint for number gender, agreement checks and Hebrew features
@@ -82,8 +81,8 @@ speech_prep:
     # Nikud already in the text is respected: a fully vocalized text runs no model; a word
     # with nikud keeps it unless the model's reading contains every given mark.
     diacritization: full
-    # llm:   source-aware nikud from the model below; it sees the source (e.g. English) text,
-    #        so "The barber read a book" -> הַסַּפָּר קָרָא סֵפֶר. One extra (cached) call per answer.
+    # llm:   source-aware nikud from the model below; it also sees the source text.
+    #        One extra (cached) call per answer.
     # local: dicta-il/dictabert-large-char-menaked on this machine (needs `uv sync --extra
     #        morph`; full nikud only; no source text). Falls back to llm if not installed.
     # renikud: nikud derived from notmax123/RenikudPlus's per-letter phonemes (needs
@@ -92,25 +91,13 @@ speech_prep:
     #        compared, conflicts are resolved by renikud.conflict_policy and reported.
     #        Missing extras degrade it to local or renikud (logged).
     backend: dicta_renikud
-    # Use the source text (e.g. English) for pronunciation: the llm backend sees it, and the
-    # homograph dictionary takes cue words from it. false = Hebrew context only.
+    # Use the source text for pronunciation (the llm backend and the hidden-article step).
+    # false = Hebrew context only.
     source_aware: true
-    # Homograph pronunciation dictionary, applied after the nikud backend: ספר is read סֵפֶר,
-    # סַפָּר or סָפַר from grammar (prefixes, את, של), English cue words in the source, then
-    # Hebrew context words; otherwise the backend's reading stays. Edit the YAML to add words.
-    homographs:
-      enabled: true
-      lexicon: configs/hebrew/homographs.yaml
-    # The article hidden after ב/כ/ל: בבית is בְּבַיִת ("in a house") or בַּבַּיִת ("in the
-    # house"). Decided from a following adjective, של or construct noun, then from "the"/"a" in
-    # the English source; otherwise the nikud model's reading stays. Needs DictaBERT.
+    # The definite article hidden after ב/כ/ל, decided from DictaBERT's analysis of the
+    # sentence, then from the English source; otherwise the nikud model's reading stays.
+    # Needs DictaBERT.
     hidden_article: true
-    # Words that differ only in stress (בָּאָה "she came" BA-a / "she is coming" ba-A),
-    # listed in the file below: decided from part of speech, the English source and time words.
-    # Written into the speech only with renikud.stress_marks targeted/non_final/all.
-    stress:
-      enabled: true
-      lexicon: configs/hebrew/stress.yaml
     # Numbers, dates, times, currencies, units and acronyms as spoken words (with gender
     # agreement). false = the no-preprocessing baseline (only markup removed).
     normalize: true
@@ -123,44 +110,30 @@ speech_prep:
       repo: notmax123/RenikudPlus
       revision: 679c56ca449d41873fb8ff7711ddf7563d28198f  # pinned: reviewed renikud_onnx.py
       model_file: model_int8.onnx   # 312 MB, CPU; model.onnx = fp32 1.2 GB (card: 86.2 vs 85.9)
-      # Gender of the speaker (אני רוצֶה/רוצָה) and of the person addressed (אתה/את):
-      # unknown | male | female. unknown = decided from context.
+      # Gender of the speaker and of the person addressed: unknown | male | female.
+      # unknown = decided from context.
       speaker_gender: unknown
       listener_gender: unknown
       # dicta_renikud: which reading wins when the two models disagree on a word.
       conflict_policy: renikud
-      # Stress mark (U+05AB) in the speech text: off | targeted (only words the stress step
-      # decided) | non_final | all. non_final doubled the OpenAI voice's WER; see README.
+      # Stress mark (U+05AB) in the speech text: off | non_final | all. non_final doubled the
+      # OpenAI voice's WER; see README.
       stress_marks: "off"       # quoted: YAML reads a bare off as false
     max_chars: 1500           # longer texts are spoken without nikud (latency)
-    latin_acronyms: spell     # spell: MRI -> אֶם אָר אַיי (Hebrew letter names) | keep
-  # Words of the other language in an answer, spoken by this language's voice (display text
-  # unchanged), from the dictionary below. Defaults follow results/code_switching/:
-  code_switching:
-    enabled: true
-    lexicon: configs/hebrew/code_switching.yaml
-    # Hebrew answers: keep | transliterate (ב-WhatsApp -> בְּוַוטְסְאַפּ). keep: no gain measured with
-    # the OpenAI Hebrew voice; not yet measured with Gemini.
-    hebrew_answers: keep
-    # English answers: keep | romanize (ביטוח לאומי -> Bituakh Leumi). romanize halved the
-    # character error rate of listed terms with ElevenLabs.
-    english_answers: romanize
-    # English answers: also romanize unlisted Hebrew words with RenikudPlus. Off: ElevenLabs read
-    # them better as Hebrew script.
-    romanize_unlisted: false
+    latin_acronyms: spell     # spell: Latin acronyms as Hebrew letter names | keep
 
 tts:
   # elevenlabs is used when ELEVENLABS_API_KEY is set; otherwise openai.
   # No provider is sent SSML, IPA or pronunciation dictionaries. eleven_v3 has no SSML break tags. Its pronunciation
   # dictionaries (phoneme rules list eleven_v3; Hebrew IPA is not documented) replace a string
-  # wherever it occurs, without context, so they cannot choose between homograph readings
-  # (סֵפֶר / סַפָּר) and are not used. OpenAI TTS takes plain text. Pronunciation help is
+  # wherever it occurs, without context, so they cannot choose between homograph readings and
+  # are not used. OpenAI TTS takes plain text. Pronunciation help is
   # therefore in the text itself: nikud chosen in context, words instead of digits and symbols.
   preferred_provider: elevenlabs
   # Hebrew goes to Gemini (needs GEMINI_API_KEY). Gemini takes plain text only (no SSML/IPA),
   # so pronunciation reaches it as nikud. Without the key, or when a Gemini request fails
-  # after retries, Hebrew falls back to hebrew_fallback. OpenAI as fallback: it follows nikud
-  # (הַסַּפָּר "hasapar"); eleven_v3 often ignores or garbles nikud (tested 2026-12-07).
+  # after retries, Hebrew falls back to hebrew_fallback. OpenAI as fallback: it follows nikud;
+  # eleven_v3 often ignores or garbles nikud (tested 2026-12-07).
   # English stays on preferred_provider. The LiveKit voice agent uses the same Gemini model and
   # client (voice/gemini_tts.py, sentence by sentence), with the same fallback.
   hebrew_provider: gemini
@@ -210,8 +183,3 @@ paths:
   cache_dir: .cache
   prompts_dir: configs/prompts
   glossary: configs/glossary.json
-
-ui:
-  # Web app tabs to show: ask (Ask in your own words), translate_simplify (Translate & simplify), live_voice, research.
-  # Hidden tabs keep their code.
-  tabs: [ask, translate_simplify, live_voice]

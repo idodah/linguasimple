@@ -1,21 +1,20 @@
 """Inverse text normalization (ITN) for Hebrew transcripts: spoken number words -> written form.
 
-Speech recognizers write what they hear, so a transcript may say "מאה עשרים ושניים שקל",
-"בשבע וחצי" or "שלושה באפריל" where a written text has "122 ₪", "ב-7:30" and "3 באפריל". This is
-the reverse of the speech normalization in hebrew/numbers.py, and it follows Hebrew writing
-style rather than turning every number into digits:
+Speech recognizers write what they hear, so a transcript spells out amounts, times and dates in
+words where a written text has digits and symbols. This is the reverse of the speech normalization
+in hebrew/numbers.py, and it follows Hebrew writing style rather than turning every number into
+digits:
 
-- 0-10 stay words ("שני ילדים", "פעם אחת", "אחד הדברים"), as in edited Hebrew text, unless
+- 0-10 stay words, as in edited Hebrew text, unless
   the context is numeric: a percent, money, a clock time, a date, a decimal, a range with a
   larger number, or a digit sequence (phone numbers).
-- 11 and above become digits, with a prefix joined by a hyphen (בשלושים -> ב-30,
-  "המאה העשרים" -> "המאה ה-20"). מאה, אלף and מיליון alone stay words (המאה = the century,
-  "אלף תודות").
-- Gender and construct forms are all read: שלוש / שלושה / שלושת, שתיים / שניים / שתי / שני,
-  "שתים עשרה" / "שנים עשר".
+- 11 and above become digits, with a prefix joined by a hyphen. מאה, אלף and מיליון alone stay
+  words (they are also ordinary nouns).
+- Gender and construct forms are all read.
 
-Output formats: 2026 (no separator below 10,000), 25,000, "3 מיליון", 20%, "122 ₪",
-"7.90 ₪", ב-7:30, "3 באפריל", 2.5, 054-1234567.
+Output formats: thousands separators from 10,000 up, a scale word kept after a short number,
+% and ₪ after the number, H:MM for times, a decimal point, and phone numbers grouped as
+written in Israel.
 """
 
 from __future__ import annotations
@@ -46,7 +45,7 @@ _UNITS = {
     "שמונה": 8, "שמונת": 8,
     "תשע": 9, "תשעה": 9, "תשעת": 9,
 }  # fmt: skip
-_TEEN_TWO = {"שתים": 2, "שנים": 2}  # only before עשרה / עשר: "שתים עשרה", "שנים עשר"
+_TEEN_TWO = {"שתים": 2, "שנים": 2}  # only before עשרה / עשר
 _TEN = {"עשר": 10, "עשרה": 10, "עשרת": 10}
 _TENS = {"עשרים": 20, "שלושים": 30, "ארבעים": 40, "חמישים": 50, "שישים": 60, "שבעים": 70,
          "שמונים": 80, "תשעים": 90}  # fmt: skip
@@ -108,7 +107,7 @@ class _Span:
 
 
 def _split(word: str) -> tuple[str, str] | None:
-    """(prefix, number word) of a token, preferring the whole word (שמונה, not ש+מונה)."""
+    """(prefix, number word) of a token, preferring the whole word over prefix + word."""
     if word in _NUMBER_WORDS or word in _TEEN_TWO:
         return "", word
     for i in range(1, min(4, len(word) - 1)):
@@ -175,7 +174,7 @@ class _Parser:
             elif s in _TEN and s != "עשרת":
                 value, j, stage = value + 10, j + 1, 3
         s = self.stem(j, first=first and j == i) if j == i else self.next_stem(j)
-        # after tens a unit needs ו (עשרים ושלוש); "עשרים שלושים" are two numbers
+        # after tens a unit needs ו; two tens in a row are two numbers
         unit_ok = s is not None and stage < 3 and s in _UNITS and s != "אפס"
         if unit_ok and s is not None and (stage != 2 or self.t[j].prefix == "ו"):
             value, j = value + _UNITS[s], j + 1
@@ -242,12 +241,12 @@ def inverse_normalize(text: str, style: Style = "hebrew") -> str:
 
 
 def _minutes_to(text: str, changes: list[dict[str, str]]) -> str:
-    """ "ברבע לשמונה" -> "ב-7:45", "בעשרה לתשע" -> "ב-8:50" (minutes before the hour)."""
+    """Minutes before the hour (quarter or a number, ל + hour, after ב) as a clock time."""
 
     def repl(m: re.Match[str]) -> str:
         prefix, minutes = m.group("p"), _TO_MINUTES[m.group("m")]
         if minutes != 15 and "ב" not in prefix:
-            return m.group()  # "עשרים לשמונה" without ב: not clearly a time
+            return m.group()  # without ב: not clearly a time
         hour = _HOURS[m.group("h")] - 1 or 12
         new = f"{prefix}-" * bool(prefix) + f"{hour}:{60 - minutes:02d}"
         changes.append({"heard": m.group(), "written": new})
@@ -264,8 +263,8 @@ _DIGIT_FRACTION = re.compile(
 
 
 def _digit_fractions(text: str, changes: list[dict[str, str]]) -> str:
-    """Recognizers that write digits may leave the fraction as a word: "בשעה 10 ורבע" ->
-    "בשעה 10:15" (a time), "3 וחצי מיליון" -> "3.5 מיליון" (a quantity)."""
+    """Recognizers that write digits may leave the fraction as a word: after a time word it
+    is a clock time, before a scale word or percent a quantity."""
 
     def repl(m: re.Match[str]) -> str:
         n, half = int(m.group("n")), m.group("f") == "וחצי"
@@ -329,11 +328,11 @@ def _decide(span: _Span, tokens: list[_Tok], parser: _Parser, text: str) -> None
     prev = _word(tokens, span.first - 1)
     single = span.last - span.first == 1
     value = span.value
-    # decimal: "שתיים נקודה חמש" -> 2.5
+    # decimal: number, נקודה, digits
     if nxt == "נקודה" and (frac := parser.number(j + 1)) is not None:
         frac_value, k = frac
         stems = [tokens[m].stem for m in range(j + 1, k)]
-        if all(stem in _UNITS for stem in stems):  # "נקודה שתיים חמש" -> .25
+        if all(stem in _UNITS for stem in stems):  # digit by digit after the point
             fraction = "".join(str(_UNITS[stem]) for stem in stems)
         else:
             fraction = str(int(frac_value))
@@ -353,7 +352,7 @@ def _decide(span: _Span, tokens: list[_Tok], parser: _Parser, text: str) -> None
             minutes, after = int(m[0]), m[1]
     day_part = _word(tokens, after) in _DAY_PARTS
     if minutes == 30 and _word(tokens, after) in (*_SCALES, *_PERCENT):
-        # "X וחצי מיליון/אחוז" is a quantity, not a time, whatever the prefix
+        # a half before a scale word or percent is a quantity, not a time, whatever the prefix
         value += 0.5
         span.value, span.end, j = value, after, after
         nxt = _word(tokens, j)
@@ -361,13 +360,13 @@ def _decide(span: _Span, tokens: list[_Tok], parser: _Parser, text: str) -> None
         if minutes is not None and (is_clock_cue or day_part or prev in _CLOCK_CUES):
             span.digits, span.end, span.convert = f"{int(value)}:{minutes:02d}", after, True
             return
-        if minutes == 30 and value > 10:  # "עשרים וחצי" (not a time): 20.5
+        if minutes == 30 and value > 10:  # not an hour: a decimal half
             span.digits, span.end, span.convert = f"{_fmt(value + 0.5)}", after, True
             return
         if prev in ("בשעה", "השעה", "שעה") or (day_part and "ב" in span.prefix):
             span.convert = True
             return
-    if nxt in _SCALES and span.value < 1000:  # "3.5 מיליון"
+    if nxt in _SCALES and span.value < 1000:  # the scale word stays
         span.digits = f"{_fmt(value)} {nxt}"
         span.end, j = j + 1, j + 1
         nxt = _word(tokens, j) if _joined(tokens, text, j - 1, j) else ""
@@ -435,7 +434,7 @@ def _sequences(spans: list[_Span], tokens: list[_Tok], text: str) -> None:
 
 
 def _ranges(spans: list[_Span], tokens: list[_Tok], text: str) -> None:
-    """ "בין חמישה לעשרים" -> "בין 5 ל-20": both ends of a range in the same form."""
+    """Both ends of a range (בין ... ל..., מ... עד ...) in the same form."""
     for a, b in itertools.pairwise(spans):
         if a.sequence or b.sequence:
             continue

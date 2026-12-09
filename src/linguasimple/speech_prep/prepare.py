@@ -11,11 +11,8 @@ Hebrew, in order:
    would say. Checked by speech_prep.checks: no Hebrew word lost, no digit added.
 2. Diacritization (optional): nikud from the source-aware LLM or the local Dicta model,
    selective or full. Checked: only marks added, every character kept.
-Code-switching (optional, after normalization): listed English words in a Hebrew answer become
-   vocalized Hebrew transliterations; Hebrew terms in an English answer become romanizations
-   (speech_prep.code_switch).
-3. Homographs (optional): words in the pronunciation dictionary get the reading that grammar,
-   the source text or the Hebrew context points to (speech_prep.homographs). Same check.
+3. Hidden article (optional): the article after ב/כ/ל, decided from DictaBERT's analysis and
+   the source text (speech_prep.articles). Same check.
 A failed step falls back (normalization -> the original text; nikud -> no nikud), is logged
 and recorded in the SpeechPrepReport. Speech preparation never raises on these failures.
 """
@@ -28,7 +25,6 @@ import threading
 import time
 import unicodedata
 from collections import OrderedDict
-from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -42,8 +38,6 @@ from linguasimple.hebrew.numbers import normalize_shekel, verbalize_numbers
 from linguasimple.hebrew.units import normalize_currency, normalize_units, spell_latin_acronyms
 from linguasimple.speech_prep.articles import resolve_articles
 from linguasimple.speech_prep.checks import normalization_issues
-from linguasimple.speech_prep.code_switch import CodeSwitchLexicon
-from linguasimple.speech_prep.homographs import HomographResolver
 from linguasimple.speech_prep.nikud import (
     DiacritizationRequest,
     Diacritizer,
@@ -56,7 +50,6 @@ from linguasimple.speech_prep.nikud import (
     restore_matres,
     strip_nikud,
 )
-from linguasimple.speech_prep.stress import StressLexicon, resolve_stress
 
 log = logging.getLogger(__name__)
 
@@ -92,7 +85,7 @@ def speech_text(
 ) -> str:
     """The normalized text a TTS engine will read (before nikud). Order matters: dates/times
     before numbers (numbers skip anything with / or :), currencies and units before numbers
-    (the unit word sets the gender), numbers before acronyms (units like מ״ג set gender).
+    (the unit word sets the gender), numbers before acronyms (unit abbreviations set gender).
     With an analyzer, number gender comes from DictaBERT's parse of the text at that point."""
     text = normalize_for_speech(text)
     if language is Lang.HE:
@@ -128,10 +121,7 @@ class SpeechPrepReport:
     given_nikud_words: int = 0  # words whose explicit nikud was kept over the model's
     ipa: str | None = None  # RenikudPlus backends (diagnostics only; never spoken)
     pronunciation_conflicts: list[dict[str, Any]] = field(default_factory=list)
-    homographs: list[dict[str, Any]] = field(default_factory=list)  # dictionary decisions
-    code_switching: list[dict[str, Any]] = field(default_factory=list)  # rewritten words
     articles: list[dict[str, Any]] = field(default_factory=list)  # hidden-article decisions
-    stress: list[dict[str, Any]] = field(default_factory=list)  # stress-pair decisions
     speaker_gender: str = "unknown"
     listener_gender: str = "unknown"
 
@@ -151,22 +141,10 @@ class SpeechPreparer:
         analyzer: MorphAnalyzer | None = None,
         diacritizer: Diacritizer | None = None,
         memo_size: int = 64,
-        homographs: HomographResolver | None = None,
-        code_switch: CodeSwitchLexicon | None = None,
-        romanize: Callable[[str], str | None] | None = None,
-        code_switch_languages: frozenset[Lang] = frozenset({Lang.HE, Lang.EN}),
-        stress: StressLexicon | None = None,
-        g2p: Any = None,
     ) -> None:
         self.config = config or HebrewSpeechConfig(diacritization="off")
         self.analyzer = analyzer
         self.diacritizer = diacritizer
-        self.homographs = homographs
-        self.code_switch = code_switch
-        self.romanize = romanize  # English answers: unlisted Hebrew words (with code_switch)
-        self.code_switch_languages = code_switch_languages  # answers whose voice it applies to
-        self.stress = stress
-        self.g2p = g2p  # RenikudPlus: its stress, for the stress report
         self._memo: OrderedDict[tuple[Any, ...], SpeakableText] = OrderedDict()
         self._memo_size = memo_size
         self._lock = threading.Lock()
@@ -237,34 +215,20 @@ class SpeechPreparer:
             report.validation_failures += issues
             report.fallback = "normalization check failed; original text spoken"
             text = original
-        if self.code_switch is not None and language in self.code_switch_languages:
-            if language is Lang.HE:
-                text, report.code_switching = self.code_switch.for_hebrew_voice(text)
-            elif language is Lang.EN:
-                text, report.code_switching = self.code_switch.for_english_voice(
-                    text, self.romanize
-                )
         report.latency_s["normalize"] = round(time.perf_counter() - start, 4)
 
         if language is Lang.HE:
             if not self.config.source_aware:
                 source_text, source_lang = "", None
-            before_nikud = text
             text = self._diacritize(text, display, source_text, source_lang, report)
-            if self.homographs is not None:
-                text = self._resolve_homographs(
-                    text, before_nikud, source_text, source_lang, report
-                )
             if self.config.hidden_article and self.analyzer is not None and has_nikud(text):
-                text = self._resolve_articles(text, source_text, source_lang, report)
-            if self.stress is not None and self.analyzer is not None and has_nikud(text):
-                text = self._resolve_stress(text, source_text, source_lang, report)
+                text = _articles_step(text, self.analyzer, source_text, source_lang, report)
 
         if report.validation_failures:
             log.warning("speech prep validation failed: %s", "; ".join(report.validation_failures))
         log.info(
             "speech prep: lang=%s nikud=%s backend=%s model=%s coverage=%.2f given=%d "
-            "conflicts=%d homographs=%d/%d latency=%s calls=%d",
+            "conflicts=%d latency=%s calls=%d",
             language.value,
             report.diacritization,
             report.backend,
@@ -272,8 +236,6 @@ class SpeechPreparer:
             report.nikud_coverage,
             report.given_nikud_words,
             len(report.pronunciation_conflicts),
-            sum(d["changed"] for d in report.homographs),
-            len(report.homographs),
             report.latency_s,
             len(report.calls),
         )
@@ -346,75 +308,6 @@ class SpeechPreparer:
         report.nikud_coverage = round(nikud_coverage(vocalized), 3)
         return vocalized
 
-    def _resolve_articles(
-        self, text: str, source_text: str, source_lang: Lang | None, report: SpeechPrepReport
-    ) -> str:
-        assert self.analyzer is not None
-        return _articles_step(text, self.analyzer, source_text, source_lang, report)
-
-    def _resolve_stress(
-        self, text: str, source_text: str, source_lang: Lang | None, report: SpeechPrepReport
-    ) -> str:
-        assert self.stress is not None and self.analyzer is not None
-        start = time.perf_counter()
-        try:
-            marked, decisions = resolve_stress(
-                text,
-                self.stress,
-                self.analyzer,
-                self.g2p,
-                source_text,
-                source_lang,
-                write_marks=self.config.renikud.stress_marks != "off",
-            )
-        except Exception as exc:
-            log.exception("stress step failed; keeping the model's stress")
-            report.validation_failures.append(f"stress error: {exc}")
-            return text
-        finally:
-            report.latency_s["stress"] = round(time.perf_counter() - start, 4)
-        if not preserves_letters(text, marked):
-            report.validation_failures.append("stress step changed the letters; ignored")
-            return text
-        report.stress = [d.as_dict() for d in decisions]
-        if decisions:
-            log.info(
-                "stress: %s", ", ".join(f"{d.word}:{d.stress} ({d.evidence})" for d in decisions)
-            )
-        return marked
-
-    def _resolve_homographs(
-        self,
-        text: str,
-        before_nikud: str,
-        source_text: str,
-        source_lang: Lang | None,
-        report: SpeechPrepReport,
-    ) -> str:
-        assert self.homographs is not None
-        start = time.perf_counter()
-        try:
-            resolved, decisions = self.homographs.resolve(
-                text, before_nikud, source_text, source_lang, analyzer=self.analyzer
-            )
-        except Exception as exc:
-            log.exception("homograph resolution failed; keeping the model's readings")
-            report.validation_failures.append(f"homograph error: {exc}")
-            return text
-        finally:
-            report.latency_s["homographs"] = round(time.perf_counter() - start, 4)
-        if not preserves_letters(text, resolved):
-            report.validation_failures.append("homograph dictionary changed the letters; ignored")
-            return text
-        report.homographs = [d.as_dict() for d in decisions]
-        if any(d.changed for d in decisions):
-            report.nikud_coverage = round(nikud_coverage(resolved), 3)
-            log.info(
-                "homographs: %s",
-                ", ".join(f"{d.word}->{d.reading} ({d.evidence})" for d in decisions if d.changed),
-            )
-        return resolved
-
 
 def _articles_step(
     text: str,
@@ -425,10 +318,7 @@ def _articles_step(
 ) -> str:
     start = time.perf_counter()
     try:
-        decided = frozenset(str(d["word"]) for d in report.homographs)
-        resolved, decisions = resolve_articles(
-            text, analyzer, source_text, source_lang, skip=decided
-        )
+        resolved, decisions = resolve_articles(text, analyzer, source_text, source_lang)
     except Exception as exc:
         log.exception("hidden-article step failed; keeping the model's readings")
         report.validation_failures.append(f"article error: {exc}")
@@ -443,10 +333,3 @@ def _articles_step(
     if changed:
         log.info("articles: %s", ", ".join(f"{d.word}->{d.spoken} ({d.evidence})" for d in changed))
     return resolved
-
-
-def prepare_for_speech(
-    validated: ValidatedOutput, analyzer: MorphAnalyzer | None = None
-) -> SpeakableText:
-    """Normalization only (no nikud). The app uses SpeechPreparer, built by the orchestrator."""
-    return SpeechPreparer(analyzer=analyzer).prepare(validated)

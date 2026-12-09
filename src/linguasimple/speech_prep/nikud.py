@@ -3,7 +3,7 @@
 Two backends behind one protocol:
 - LLMDiacritizer: source-aware. The model sees the source text (usually English), the Hebrew
   display text and the speech text, and vocalizes the speech text. Homographs are resolved by
-  the source meaning and the Hebrew context: "The barber read a book" -> הַסַּפָּר קָרָא סֵפֶר.
+  the source meaning and the Hebrew context.
 - LocalDiacritizer: dicta-il/dictabert-large-char-menaked on this machine (no source text,
   full nikud only).
 
@@ -26,7 +26,6 @@ from typing import Any, Literal, Protocol
 from linguasimple.clts.prompts import PromptSet
 from linguasimple.core.settings import ModelSpec
 from linguasimple.core.types import Lang, LLMCall
-from linguasimple.hebrew.inflection import PREFIX
 from linguasimple.hebrew.morphology import split_sentences
 from linguasimple.providers.llm import LLMClient, string_fields
 
@@ -75,8 +74,8 @@ def _clusters(text: str) -> list[list[str]]:
 
 def restore_matres(plain: str, vocalized: str) -> str | None:
     """Put back vowel letters (ו, י) that a diacritizer dropped by switching to the defective
-    dictionary spelling (שולחן -> שֻׁלְחָן, חום -> חֹם), carrying the vowel onto the letter:
-    holam + ו -> וֹ, qubuts + ו -> וּ (שׁוּלְחָן, חוֹם). Also moves holam/qubuts onto a bare
+    dictionary spelling, carrying the vowel onto the letter: holam + ו -> וֹ, qubuts + ו -> וּ.
+    Also moves holam/qubuts onto a bare
     ו that follows it. Returns None if the texts differ in any other way."""
     want = [c for c, _ in _clusters(strip_nikud(plain))]
     have = _clusters(vocalized)
@@ -105,31 +104,6 @@ def restore_matres(plain: str, vocalized: str) -> str | None:
 _SHEVA, _PATAH, _QAMATS, _HIRIQ, _TSERE = "ְ", "ַ", "ָ", "ִ", "ֵ"
 
 
-def prefix_vowels(prefix: str, nikud: str) -> str:
-    """Standard vowels for a prefix written before a vocalized word `nikud`: ו וְ (וּ before
-    ב מ פ or a sheva), ש שֶׁ, כש כְּשֶׁ, ב/כ/ל with sheva (hiriq before a sheva),
-    מ מִ (מֵ before a guttural), the article הַ (הָ before א ע ר).
-    Definiteness after ב/כ/ל is not guessed (sheva)."""
-    first, marks = _clusters(nikud)[0]
-    m = PREFIX.match(prefix)
-    assert m is not None
-    vav, sub, prep = m.groups()
-    out = ""
-    if vav:
-        out += "ו" + ("ּ" if first in "במפ" or _SHEVA in marks else _SHEVA)
-    if sub:
-        out += "כְּשֶׁ" if sub == "כש" else "שֶׁ"
-    if prep in ("ה", "מה"):
-        if prep == "מה":
-            out += "מֵ"
-        out += "ה" + (_QAMATS if first in "אער" else _PATAH)
-    elif prep == "מ":
-        out += "מ" + (_TSERE if first in "אהחער" else _HIRIQ)
-    elif prep:
-        out += prep + ("ּ" if prep in "בכ" else "") + (_HIRIQ if _SHEVA in marks else _SHEVA)
-    return unicodedata.normalize("NFC", out)
-
-
 _IGNORED_MARKS = re.compile("[֑-ֽ֯]")  # cantillation, stress, meteg
 
 
@@ -138,7 +112,7 @@ def merge_given_nikud(given: str, predicted: str) -> tuple[str, int]:
     marks takes the prediction; a letter with given marks keeps them, unless the prediction
     contains every one of them (then the fuller prediction is used). So a fully vocalized word
     stays as written, a partly vocalized word is completed around its given marks, and a
-    prefix in front of a vocalized word (ה + רַמַטְכָּל) still gets nikud.
+    prefix in front of a vocalized word still gets nikud.
     Returns the merged text and the number of words where given marks overrode the model.
     Both texts must have the same letters; otherwise the prediction is returned unchanged."""
     g_clusters, p_clusters = _clusters(given), _clusters(predicted)

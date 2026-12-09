@@ -30,7 +30,7 @@ class ValidatedOutput:
     language: Lang
     status: OutcomeStatus
     _token: object = field(repr=False, compare=False, default=None)
-    # The request's source text: context for speech preparation (e.g. source-aware nikud).
+    # The request's source text: context for speech preparation (source-aware nikud).
     source_text: str = ""
     source_lang: Lang | None = None
 
@@ -40,7 +40,7 @@ class ValidatedOutput:
         if self.status is OutcomeStatus.FAILED:
             raise SpeechGateError("an output with critical issues cannot be marked as validated")
 
-    # Immutable: copies (e.g. Gradio session state) return the same object, keeping the token.
+    # Immutable: copies return the same object, keeping the token.
     def __copy__(self) -> ValidatedOutput:
         return self
 

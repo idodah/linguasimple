@@ -1,7 +1,7 @@
 """Speech recognition. Always transcribes in the spoken language; never translates.
 
 - OpenAIASR:        OpenAI transcription API (no local model, any machine)
-- FasterWhisperASR: a local Whisper model via faster-whisper (CTranslate2), e.g. ivrit.ai's
+- FasterWhisperASR: a local Whisper model via faster-whisper (CTranslate2), such as ivrit.ai's
                     Hebrew fine-tune; CPU int8 on a laptop, float16 on a GPU
 - RoutedASR:        Hebrew audio -> the Hebrew model, everything else -> the default provider
 """

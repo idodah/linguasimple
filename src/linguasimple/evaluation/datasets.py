@@ -30,7 +30,7 @@ class Utterance:
 
 
 def unquote_csv(cell: str) -> str:
-    """FLEURS quotes cells that contain quotes, CSV style: '"ארה""ב"' -> 'ארה"ב'. The file
+    """FLEURS quotes cells that contain quotes, CSV style (doubled inside). The file
     must be read with QUOTE_NONE (some cells hold unbalanced quotes), so undo it here."""
     if len(cell) >= 2 and cell[0] == cell[-1] == '"':
         return cell[1:-1].replace('""', '"')
@@ -116,7 +116,7 @@ def fleurs_parallel(n: int, seed: int = 13, min_words: int = 18) -> list[Paralle
 
 def own_recordings(folder: Path) -> list[Utterance]:
     """Your recordings: audio files plus references.tsv with columns file, language, text, tags.
-    tags is a comma-separated list such as numbers,names,codeswitch."""
+    tags is a comma-separated list."""
     out = []
     with open(folder / "references.tsv", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):

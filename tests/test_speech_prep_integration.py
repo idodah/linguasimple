@@ -47,12 +47,9 @@ class Script:
         return {f: HE if f == "final_text" else "טקסט ביניים 3." for f in fields}
 
 
-def _app(
-    mode: str = "full", homographs: bool = True
-) -> tuple[Orchestrator, FakeLLM, FakeTTS, Script]:
+def _app(mode: str = "full") -> tuple[Orchestrator, FakeLLM, FakeTTS, Script]:
     config = load_config()
     config.speech_prep.hebrew.diacritization = mode  # type: ignore[assignment]
-    config.speech_prep.hebrew.homographs.enabled = homographs
     config.speech_prep.hebrew.backend = "llm"
     script = Script()
     llm, tts = FakeLLM(script), FakeTTS()
@@ -90,18 +87,10 @@ def test_llm_selective_mode() -> None:
 
 
 def test_off_means_no_extra_call() -> None:
-    orchestrator, llm, tts, _ = _app(mode="off", homographs=False)
-    orchestrator.run(CLTSRequest(source_text=EN, source_lang=Lang.EN, target_lang=Lang.HE))
-    assert not any(c["purpose"].startswith("speech.") for c in llm.calls)
-    assert tts.spoken == [("הספר קרא ספר. קחו שתי טבליות.", 1.0)]
-
-
-def test_without_a_nikud_model_the_dictionary_still_marks_homographs() -> None:
     orchestrator, llm, tts, _ = _app(mode="off")
     orchestrator.run(CLTSRequest(source_text=EN, source_lang=Lang.EN, target_lang=Lang.HE))
     assert not any(c["purpose"].startswith("speech.") for c in llm.calls)
-    # "The barber read a book": the English cues, paired in order; other words stay plain
-    assert tts.spoken == [("הַסַפָּר קרא סֵפֶר. קחו שתי טבליות.", 1.0)]
+    assert tts.spoken == [("הספר קרא ספר. קחו שתי טבליות.", 1.0)]
 
 
 def test_english_target_is_not_diacritized() -> None:

@@ -28,3 +28,6 @@ eval_data/own_recordings/*.wav
 eval_data/own_recordings/*.mp3
 eval_data/own_recordings/*.m4a
 eval_data/own_recordings/*.webm
+
+# Cluster setup and job scripts (kept local)
+cluster/

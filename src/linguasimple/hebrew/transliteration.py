@@ -1,14 +1,12 @@
 """English words left untranslated in a Hebrew answer, written in Hebrew letters.
 
 A translation model sometimes writes an English word in Hebrew letters instead of translating
-it. Some such words are normal Hebrew loanwords (טלפון, אינטרנט), but others are not, and some
-are real Hebrew words with another meaning: asked for "The barber counted how many pages there
-are in his book", gpt-5.4-mini wrote הברבר ("the barbarian / the Berber") every time, avoiding
-"הספר ספר" (barber and counted are both written ספר), and the judge passed it.
+it. Some such words are normal Hebrew loanwords, but others are not, and some are real Hebrew
+words with another meaning, which a judge reading only the Hebrew passes.
 
 The test compares consonant skeletons, with sounds Hebrew spelling merges put in one class
 (b/v/w, p/f, k/c/q/kh, s/z/sh/ts, t/th). Vowels and the letters that mostly write vowels
-(א ה ע ו י; English a e i o u y w h) are ignored: barber -> BRBR, ברבר -> BRBR. A match is a
+(א ה ע ו י; English a e i o u y w h) are ignored. A match is a
 candidate, not an error: the validation feedback asks the model to keep the word only if it
 is the usual Hebrew word.
 """
@@ -53,7 +51,7 @@ _STOPWORDS = {
 }
 _EN_WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
 _HE_WORD = re.compile("[א-ת][א-ת'׳\"״]*")
-MIN_SKELETON = 4  # 3 matched by chance (don't / מדיניות, north / נראתה)
+MIN_SKELETON = 4  # 3 consonants matched unrelated words by chance
 
 
 def hebrew_skeleton(word: str) -> str:

@@ -2,7 +2,8 @@
 
 One analysis per text gives, for every token: prefix segmentation, part of speech, gender /
 number / person features, lemma, dependency head and relation, plus named entities. It feeds:
-- number verbalization: "2" counts "טבליות" (feminine) -> שתי; "65" belongs to "גיל" -> label
+- number verbalization: the gender of the noun a number counts, or "label" when it counts
+  nothing
 - the agreement check: subject-verb and noun-adjective gender/number mismatches
 - Hebrew simplicity features for evaluation
 
@@ -144,7 +145,7 @@ def counted_genders(analysis: Analysis) -> dict[int, str]:
 
 def preceding_genders(analysis: Analysis) -> dict[int, str]:
     """For each number written in digits: the gender of the noun right before it in the same
-    sentence ("בקומה ה-4": feminine, so the ordinal is הרביעית). Keyed like counted_genders."""
+    sentence, for ordinals after a noun. Keyed like counted_genders."""
     hints: dict[int, str] = {}
     for i, token in enumerate(analysis.tokens):
         digit = _DIGIT.search(token.text)
@@ -196,7 +197,7 @@ def agreement_errors(analysis: Analysis) -> list[AgreementError]:
             continue
         head = analysis.tokens[token.head]
         if token.dep_func in ("nsubj", "nsubj:pass") and head.pos in ("VERB", "AUX", "ADJ"):
-            # Coordinated subjects ("דני ורותי הלכו") are plural as a whole: skip.
+            # Coordinated subjects are plural as a whole: skip.
             if any(analysis.tokens[c].dep_func == "conj" for c in analysis.children(i)):
                 continue
             if token.pos not in ("NOUN", "PROPN", "PRON"):
@@ -204,7 +205,7 @@ def agreement_errors(analysis: Analysis) -> list[AgreementError]:
             if differ := _mismatch(token, head):
                 errors.append(AgreementError(token, head, "subject-verb", differ))
         elif token.dep_func == "amod" and token.pos == "ADJ" and head.pos == "NOUN":
-            # Coordinated nouns share a plural adjective ("האופי והזהות הילידיים"): skip.
+            # Coordinated nouns share a plural adjective: skip.
             if any(analysis.tokens[c].dep_func == "conj" for c in analysis.children(token.head)):
                 continue
             if differ := _mismatch(token, head):

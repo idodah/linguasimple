@@ -1,13 +1,11 @@
 """Hebrew dates and times for TTS.
 
-- 31/03/2027, 31.3.27      -> שלושים ואחד במרץ אלפיים עשרים ושבע
-- 31 במרץ (2027)           -> שלושים ואחד במרץ (the year is read by the number verbalizer)
-- 2027-03-31               -> שלושים ואחד במרץ אלפיים עשרים ושבע
-- 10:30, 14:15, 08:00      -> עשר וחצי, ארבע עשרה ורבע, שמונה
-- 8:00-12:00               -> שמונה עד שתים עשרה
-- יום א', בימים א'-ה'      -> יום ראשון, בימים ראשון עד חמישי
+- numeric dates (day/month/year with / or ., and ISO year-month-day) as day, month name, year
+- a day with a Hebrew month name (the year is read by the number verbalizer)
+- clock times and time ranges, with quarter and half past as words
+- weekdays written as letters with a geresh, alone or as a range
 
-Day of month is masculine ("אחד במאי"); years and clock hours use the feminine counting form.
+Day of month is masculine; years and clock hours use the feminine counting form.
 Runs before number verbalization, which leaves anything with "/" or ":" alone.
 """
 
@@ -32,7 +30,7 @@ _TIME_RANGE = re.compile(
     _PREFIX + r"(?P<h>\d{1,2}):(?P<min>\d{2})\s?[-–]\s?(?P<h2>\d{1,2}):(?P<min2>\d{2})(?![\d:])"
 )
 WEEKDAYS = {"א": "ראשון", "ב": "שני", "ג": "שלישי", "ד": "רביעי", "ה": "חמישי", "ו": "שישי"}
-# "יום א'", "ביום ו'", "ימים א'-ה'", "בימים ב' עד ד'" (geresh or apostrophe).
+# A weekday letter after יום/ימים (with prefixes), alone or as a range (geresh or apostrophe).
 _WEEKDAY = re.compile(
     r"(?<![א-ת])(?P<lead>[ובלמה]{0,2}(?:יום|ימים|ימי))\s+(?P<a>[א-ו])['׳]"
     r"(?:\s?(?P<sep>[-–]|עד)\s?(?P<b>[א-ו])['׳])?"
@@ -61,8 +59,8 @@ def time_words(hour: int, minute: int) -> str:
     if minute == 30:
         return f"{h} וחצי"
     if minute <= 20:
-        return f"{h} ו{cardinal(minute, 'f')}"  # עשר וחמש, עשר ועשרים
-    return f"{h} {cardinal(minute, 'f')}"  # תשע ארבעים, שבע ארבעים וחמש
+        return f"{h} ו{cardinal(minute, 'f')}"
+    return f"{h} {cardinal(minute, 'f')}"
 
 
 def _numeric_date(m: re.Match[str]) -> str:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -37,13 +36,10 @@ from linguasimple.providers.tts import (
     RoutedTTS,
     TTSProvider,
 )
-from linguasimple.speech_prep.code_switch import CodeSwitchLexicon, romanize_g2p
 from linguasimple.speech_prep.g2p import RenikudG2P
-from linguasimple.speech_prep.homographs import HomographResolver
 from linguasimple.speech_prep.nikud import Diacritizer, LLMDiacritizer, LocalDiacritizer
 from linguasimple.speech_prep.prepare import SpeechPreparer
 from linguasimple.speech_prep.pronunciation import DictaRenikudDiacritizer, RenikudDiacritizer
-from linguasimple.speech_prep.stress import StressLexicon
 from linguasimple.validation.judge import Judge, TransliterationCheck
 from linguasimple.validation.pipeline import CLTSPipeline, Outcome, Reviser, Validator
 
@@ -149,8 +145,6 @@ def build_diacritizer(
         else:
             log.warning("RenikudPlus needs `uv sync --extra g2p`")
     stress = settings.renikud.stress_marks
-    if stress == "targeted":  # written by the stress step, not by the nikud backend
-        stress = "off"
     if dicta is not None and g2p is not None:
         policy = settings.renikud.conflict_policy
         return DictaRenikudDiacritizer(dicta, g2p, policy, stress)
@@ -167,40 +161,6 @@ def build_diacritizer(
     )
 
 
-def build_homographs(config: AppConfig) -> HomographResolver | None:
-    """The homograph pronunciation dictionary, if enabled (speech_prep.hebrew.homographs)."""
-    settings = config.speech_prep.hebrew.homographs
-    if not settings.enabled:
-        return None
-    return HomographResolver.load(config.path(settings.lexicon))
-
-
-def build_stress(config: AppConfig, morph: MorphAnalyzer | None) -> StressLexicon | None:
-    """The stress-pair list, if enabled and DictaBERT is available."""
-    settings = config.speech_prep.hebrew.stress
-    if not settings.enabled or morph is None:
-        return None
-    return StressLexicon.load(config.path(settings.lexicon))
-
-
-def homograph_nikud(
-    homographs: HomographResolver, morph: MorphAnalyzer | None
-) -> Callable[[str, str, Lang], str]:
-    """Plain Hebrew -> the same text with nikud on dictionary homographs, chosen from the
-    source (for the judge: הספר ספר -> הַסַּפָּר סָפַר when the English says "barber counted")."""
-
-    def vocalize(text: str, source: str, source_lang: Lang) -> str:
-        return homographs.resolve(text, "", source, source_lang, analyzer=morph)[0]
-
-    return vocalize
-
-
-def build_code_switch(config: AppConfig) -> CodeSwitchLexicon | None:
-    """The code-switching pronunciation dictionary, if enabled."""
-    settings = config.speech_prep.code_switching
-    return CodeSwitchLexicon.load(config.path(settings.lexicon)) if settings.enabled else None
-
-
 @dataclass
 class PipelineResult:
     outcome: Outcome
@@ -213,8 +173,7 @@ def build_homophones(config: AppConfig, morph: MorphAnalyzer | None) -> Correcto
     """Homophone respelling for Hebrew transcripts, when enabled and DictaBERT is available."""
     if config.asr.hebrew_homophones == "off" or not isinstance(morph, DictaBertAnalyzer):
         return None
-    path = config.path("configs/hebrew/homophones.yaml")
-    return build_corrector(morph, path, config.asr.homophone_margin)
+    return build_corrector(morph, config.asr.homophone_margin)
 
 
 class Orchestrator:
@@ -242,7 +201,6 @@ class Orchestrator:
         )
         ctx = StrategyContext(llm=llm, prompts=self.prompts, model=config.llm.model("generation"))
         judge = Judge(llm, self.prompts, config.llm.model("judge")) if judge_enabled else None
-        homographs = build_homographs(config)
         self.pipeline = CLTSPipeline(
             strategy_ctx=ctx,
             validator=Validator(
@@ -251,29 +209,12 @@ class Orchestrator:
                 TransliterationCheck(llm, self.prompts, config.llm.model("judge"))
                 if judge_enabled
                 else None,
-                vocalize=homograph_nikud(homographs, morph) if homographs else None,
-                hints=homographs.lexicon.translation_hints if homographs else None,
             ),
             reviser=Reviser(llm, self.prompts, config.llm.model("generation")),
             max_refinements=config.clts.max_refinements,
         )
-        diacritizer = build_diacritizer(config, llm, self.prompts)
-        g2p = getattr(diacritizer, "g2p", None)  # RenikudPlus backends: romanizes Hebrew words
-        switching = config.speech_prep.code_switching
-        romanize = switching.romanize_unlisted and g2p is not None
-        languages = {Lang.HE} if switching.hebrew_answers == "transliterate" else set()
-        if switching.english_answers == "romanize":
-            languages.add(Lang.EN)
         self.speech = SpeechPreparer(
-            config.speech_prep.hebrew,
-            morph,
-            diacritizer,
-            homographs=homographs,
-            code_switch=build_code_switch(config),
-            romanize=romanize_g2p(g2p) if romanize else None,
-            code_switch_languages=frozenset(languages),
-            stress=build_stress(config, morph),
-            g2p=g2p,
+            config.speech_prep.hebrew, morph, build_diacritizer(config, llm, self.prompts)
         )
 
     @classmethod

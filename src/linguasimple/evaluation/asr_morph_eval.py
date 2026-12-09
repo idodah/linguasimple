@@ -6,12 +6,12 @@ Rescores the saved Hebrew transcripts of an ASR run (utterances.jsonl); no audio
 Writes morphology.md and morphology.json into the run directory. Per system and noise level:
 
 - WER:             as in the run's summary (asr_metrics.word_errors)
-- morpheme ER:     the same, after DictaBERT splits each word into its prefixes and the rest
-                   (וּבַבַּיִת -> ו ב בית), so a missed prefix costs one unit, not the whole word.
+- morpheme ER:     the same, after DictaBERT splits each word into its prefixes and the rest,
+                   so a missed prefix costs one unit, not the whole word.
                    Reference and hypothesis are segmented the same way.
 - spelling-tolerant WER: words that differ only in ו/י after the first letter count as correct
-                   (plene / defective spelling: גליונות = גיליונות). A lenient upper bound: ו/י
-                   can also be a real difference (אותו / את).
+                   (plene and defective spelling). A lenient upper bound: ו/י can also be a
+                   real difference.
 - word errors by kind: substitutions split into prefix only, ו/י spelling, prefix + spelling,
                    inflection (same stem, another ending) and other words; plus deletions and
                    insertions (asr_metrics.substitution_kind).

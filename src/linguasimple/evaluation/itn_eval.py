@@ -3,11 +3,10 @@
     uv run python -m linguasimple.evaluation.itn_eval --run v1                # text + FLEURS
     uv run python -m linguasimple.evaluation.itn_eval --run v1 --audio        # + TTS -> ASR
 
-Data: eval_data/itn/cases.jsonl: a sentence as a recognizer may write it (numbers as words) and
-its written form. kind: time, date, year, money, percent, digits (phone numbers, codes),
-decimal, cardinal, and keep (numbers that edited Hebrew writes as words: "שלושה ילדים", "אחד
-הדברים", "באר שבע"). split=dev cases were written with the rules; split=test cases afterwards,
-without changing them.
+Data: eval_data/itn/cases.jsonl: a sentence as a recognizer may write it (numbers as words) and its
+written form. kind: time, date, year, money, percent, digits (phone numbers, codes), decimal,
+cardinal, and keep (numbers that edited Hebrew writes as words). split=dev cases were written with
+the rules; split=test cases afterwards, without changing them.
 
 1. Text: the spoken form through each condition, exactly equal to the written form:
    - as transcribed (nothing done)
@@ -33,7 +32,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from linguasimple.core.types import Lang
+from linguasimple.core.types import CLTSRequest, Lang
 from linguasimple.hebrew.itn import inverse_normalize
 
 DATA = Path("eval_data/itn/cases.jsonl")
@@ -130,8 +129,16 @@ def fleurs_part(path: Path) -> list[str]:
     return [*lines, "", "Changes (first 12):", "", *examples]
 
 
+def validate(o: Any, case: dict[str, Any], lang: Lang) -> Any:
+    """The case's answer through the app's speech gate, as a translation of itself."""
+    other = Lang.EN if lang is Lang.HE else Lang.HE
+    request = CLTSRequest(
+        source_text=case["display"], source_lang=other, target_lang=lang, task="translate"
+    )
+    return o.pipeline.validate_text(request, case["display"])[1]
+
+
 def audio_part(cases: list[dict[str, Any]], out: Path, voice: str = "primary") -> list[str]:
-    from linguasimple.evaluation.code_switch_eval import validate
     from linguasimple.orchestrator import Orchestrator, use_system_tls
     from linguasimple.providers.tts import FallbackTTS, RoutedTTS, extension_for
 

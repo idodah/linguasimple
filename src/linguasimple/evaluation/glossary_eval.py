@@ -2,12 +2,11 @@
 
     uv run python -m linguasimple.evaluation.glossary_eval --run v1
 
-Data: eval_data/glossary/lookups.jsonl: queries as a user or the model would write them
-(prefixes, plural, feminine and construct forms, ו/י spelling variants, English plurals) with
-the glossary entry they should find, and look-alike words that should find nothing (דלק "fuel"
-is not דלקת "inflammation"). split=dev queries were written with the rules in
-hebrew.inflection; split=test queries afterwards. A query is found when the first hit is the
-expected entry; a false match is any hit for a query that should find nothing.
+Data: eval_data/glossary/lookups.jsonl: queries as a user or the model would write them (prefixes,
+plural, feminine and construct forms, ו/י spelling variants, English plurals) with the glossary
+entry they should find, and look-alike words that should find nothing. split=dev queries were
+written with the rules in hebrew.inflection; split=test queries afterwards. A query is found when
+the first hit is the expected entry; a false match is any hit for a query that should find nothing.
 """
 
 from __future__ import annotations

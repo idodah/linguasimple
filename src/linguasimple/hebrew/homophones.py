@@ -1,17 +1,15 @@
 """Hebrew homophones in speech transcripts: words spelled differently but said the same.
 
 Israeli Hebrew no longer distinguishes several letter pairs: א/ע (both silent or a glottal stop),
-ח/כ (both "kh"), כ/ק (both "k"), ט/ת (both "t") and ס/שׂ (both "s"). A recognizer that hears
-"im" must choose between אם ("if") and עם ("with"); one that hears "vekhadome" may write
-וקדומה, a non-word, for וכדומה. Some homophones differ in other letters (לא "no" / לו "to
-him") and are listed in configs/hebrew/homophones.yaml.
+ח/כ (both "kh"), כ/ק (both "k"), ט/ת (both "t") and ס/שׂ (both "s"). A recognizer must choose
+between such letters by itself, and may write the wrong word or a non-word.
 
-For each word of a Hebrew transcript, HomophoneCorrector builds the spellings that sound the
-same (up to two letter swaps, plus the listed groups, with any prefix kept) and keeps those that
-are known words. If any remain, a masked language model scores each spelling in the sentence
-(DictaBERT; the same model as the morphology analysis), and a word is replaced only when
-another spelling scores higher by at least `margin` (natural-log units). A known word therefore
-needs strong context to change, and an unknown word is replaced by a known one that fits.
+For each word of a Hebrew transcript, HomophoneCorrector builds the spellings that sound the same
+(up to two letter swaps, with any prefix kept) and keeps those that are known words. If any remain,
+a masked language model scores each spelling in the sentence (DictaBERT; the same model as the
+morphology analysis), and a word is replaced only when another spelling scores higher by at least
+`margin` (natural-log units). A known word therefore needs strong context to change, and an unknown
+word is replaced by a known one that fits.
 """
 
 from __future__ import annotations
@@ -22,10 +20,7 @@ import logging
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Protocol
-
-import yaml
 
 from linguasimple.core.langid import detect_language
 from linguasimple.core.types import Lang
@@ -89,29 +84,16 @@ class HomophoneCorrector:
     def __init__(
         self,
         scorer: ContextScorer,
-        groups: Sequence[Sequence[str]] = (),
         margin: float = 4.0,
         max_swaps: int = MAX_SWAPS,
     ) -> None:
         self.scorer = scorer
         self.margin = margin
         self.max_swaps = max_swaps
-        self._groups: dict[str, set[str]] = {}
-        for group in groups:
-            for word in group:
-                self._groups.setdefault(word, set()).update(w for w in group if w != word)
-
-    @classmethod
-    def load(cls, scorer: ContextScorer, path: Path, margin: float = 4.0) -> HomophoneCorrector:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        return cls(scorer, [list(g) for g in data.get("groups") or []], margin)
 
     def candidates(self, word: str) -> list[str]:
         """Known words that sound like `word` (prefixes kept as written)."""
-        found = respellings(word, self.max_swaps)
-        for prefix, stem in [("", word), *prefix_splits(word)]:
-            found.update(prefix + alt for alt in self._groups.get(stem, ()))
-        return sorted(w for w in found if w != word and self._known(w))
+        return sorted(w for w in respellings(word, self.max_swaps) if self._known(w))
 
     def _known(self, word: str) -> bool:
         if self.scorer.known_word(word):
@@ -187,7 +169,5 @@ def correct_transcript(transcript: Transcript, correct: Corrector | None) -> Tra
     )
 
 
-def build_corrector(scorer: ContextScorer | None, path: Path, margin: float) -> Corrector | None:
-    if scorer is None or not path.exists():
-        return None
-    return HomophoneCorrector.load(scorer, path, margin).correct
+def build_corrector(scorer: ContextScorer | None, margin: float) -> Corrector | None:
+    return None if scorer is None else HomophoneCorrector(scorer, margin).correct

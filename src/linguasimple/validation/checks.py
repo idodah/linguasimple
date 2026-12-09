@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 def hebrew_agreement_issues(text: str, analyzer: MorphAnalyzer) -> list[Issue]:
     """Gender/number agreement errors found by DictaBERT, as WARNINGs: shown, never a revision
     trigger. The evaluation found 100% precision on planted errors but 0 of 18 real flags
-    on CLTS outputs to be true errors (coordination, homographs like משתנה, quantity subjects),
+    on CLTS outputs to be true errors (coordination, homographs, quantity subjects),
     and revisions forced by false alarms can only make an output worse."""
     try:
         errors = agreement_errors(analyzer.analyze(text))
@@ -34,8 +34,8 @@ def hebrew_agreement_issues(text: str, analyzer: MorphAnalyzer) -> list[Issue]:
 MIN_HEBREW_SHARE = 0.5
 MAX_HEBREW_SHARE_IN_ENGLISH = 0.2
 
-# Short code-switched Hebrew ("תפתח את Google Maps") fails the letter share: Hebrew is written
-# without most vowels, so one English name outweighs the Hebrew. Up to this many words, a Hebrew
+# Short code-switched Hebrew fails the letter share: Hebrew is written without most vowels, so
+# one English name outweighs the Hebrew. Up to this many words, a Hebrew
 # output also passes when at least half of its words are Hebrew. Longer outputs keep the letter
 # rule, which is what catches wrong-language injections (whole answers in English).
 SHORT_OUTPUT_WORDS = 12
@@ -76,7 +76,7 @@ def check_target_language(text: str, target: Lang) -> list[Issue]:
 
 # --- Numbers -----------------------------------------------------------------------------------
 
-# No \w in the lookbehind: Hebrew prefixes attach directly to numbers ("ב2024", "ו-3").
+# No \w in the lookbehind: Hebrew prefixes attach directly to numbers, or with a hyphen.
 _NUMBER = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?")
 _WORD = re.compile(r"[A-Za-z]+|[א-ת]+")
 
@@ -172,7 +172,7 @@ _SCALES = {
 }
 _HE_PREFIXES = ("ו", "ה", "ב", "כ", "ל", "מ", "ש")
 
-# Ordinals: "eleventh" = 11th, "השלישי" = 3rd. Like all word values, they only excuse numbers.
+# Ordinals. Like all word values, they only excuse numbers.
 _EN_ORDINALS = {
     "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
     "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
@@ -185,19 +185,19 @@ _HE_ORDINALS = {
     "חמישי": 5, "חמישית": 5, "שישי": 6, "שישית": 6, "שביעי": 7, "שביעית": 7,
     "שמיני": 8, "שמינית": 8, "תשיעי": 9, "תשיעית": 9, "עשירי": 10, "עשירית": 10,
 }  # fmt: skip
-_TEENS = {"עשר", "עשרה"}  # אחד עשר / אחת עשרה = 11 ... תשעה עשר / תשע עשרה = 19
+_TEENS = {"עשר", "עשרה"}  # after a unit: 11-19
 _EN_UNITS = {w for w, v in _EN_WORDS.items() if 1 <= v <= 9}
 
 
 @dataclass(frozen=True)
 class NumberMention:
     surface: str
-    values: frozenset[float]  # a mention can match several values: "3 million" -> {3, 3e6}
+    values: frozenset[float]  # a mention can match several values (with and without a scale)
 
 
 def _strip_prefixes(word: str, table: dict[str, int]) -> str | None:
-    """The word, or the word without up to two one-letter Hebrew prefixes (ו, ב, ה, ...),
-    whichever is in table: "ושלושה" -> "שלושה"."""
+    """The word, or the word without up to two one-letter Hebrew prefixes, whichever is in
+    table."""
     if word in table:
         return word
     for _ in range(2):
@@ -246,7 +246,8 @@ def digit_mentions(text: str) -> list[NumberMention]:
 
 def word_number_values(text: str) -> set[float]:
     """Values of number words. Used only to excuse a 'missing' number, never to flag one:
-    Hebrew number words are ambiguous (e.g. שני = 'two' or 'second' or 'Monday')."""
+    Hebrew number words are ambiguous (the same spelling can be a number, an ordinal or a
+    weekday)."""
     values: set[float] = set()
     words = [w.group(0).lower() for w in _WORD.finditer(text)]
     for i, word in enumerate(words):
@@ -257,10 +258,10 @@ def word_number_values(text: str) -> set[float]:
         following = words[i + 1] if i + 1 < len(words) else ""
         if scale := _SCALES.get(following):
             values.add(float(value * scale))
-        if 1 <= value <= 9 and following in _TEENS:  # (ה)אחד עשר = 11, שש עשרה = 16
+        if 1 <= value <= 9 and following in _TEENS:
             values.add(float(value + 10))
         if value in range(20, 100, 10) and following:
-            # twenty-one / twenty one; עשרים ואחד (the unit carries the ו prefix)
+            # tens then a unit (in Hebrew the unit carries the ו prefix)
             if following in _EN_UNITS:
                 values.add(float(value + _EN_WORDS[following]))
             elif following.startswith("ו") and (unit := _is_unit(following)) is not None:

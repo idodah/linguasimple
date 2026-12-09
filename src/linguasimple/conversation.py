@@ -1,4 +1,4 @@
-"""Ask in your own words: natural-language requests and follow-ups over a per-session context.
+"""Natural-language requests and follow-ups over a per-session context (the voice agent's turns).
 
 The NLU decides what the user wants; this module decides what runs. Follow-ups reuse the
 session's last validated output, so "read it slower" or "repeat" make no LLM call at all.

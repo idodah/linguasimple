@@ -49,9 +49,3 @@ revise_user: |
   {% for issue in issues -%}
   - {{ issue }}
   {% endfor %}
-  {%- if hints %}
-  Notes:
-  {% for hint in hints -%}
-  - {{ hint }}
-  {% endfor %}
-  {%- endif %}

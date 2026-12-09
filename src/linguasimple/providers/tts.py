@@ -145,7 +145,7 @@ class ElevenLabsTTS(_CachedProvider):
 
 
 class RoutedTTS:
-    """Per-language provider choice: e.g. Hebrew -> OpenAI (follows nikud), others -> default."""
+    """Per-language provider choice; languages not listed go to the default provider."""
 
     def __init__(self, default: TTSProvider, by_language: dict[Lang, TTSProvider]) -> None:
         self.default = default
@@ -206,7 +206,7 @@ class GeminiTTS(_CachedProvider):
     Only the prepared speech text is sent as the part's text: no instructions, no IPA. Style
     goes in the structured `speech_metadata` field, and only when the model is configured as
     supporting it (documented for the 3.8 models; the docs warn that directions written into
-    the text, e.g. "Say cheerfully: ...", may be read aloud). The response is base64 audio:
+    the text may be read aloud). The response is base64 audio:
     WAV (RIFF) is kept, raw 16-bit PCM (audio/L16) is wrapped into WAV.
     Retries 429/5xx and timeouts with exponential backoff (Retry-After is honored).
     """

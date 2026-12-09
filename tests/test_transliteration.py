@@ -51,27 +51,3 @@ def test_unusual_transliteration_is_an_error(prompts: PromptRegistry, model: Mod
     errors = [i for i in report.issues if i.check == "transliteration"]
     assert len(errors) == 1 and errors[0].severity is Severity.ERROR
     assert "barbarian" in errors[0].message and report.needs_revision
-
-
-def test_judge_sees_homograph_nikud(prompts: PromptRegistry, model: ModelSpec) -> None:
-    llm = FakeLLM(lambda call: GOOD_VERDICT)
-    request = CLTSRequest(source_text=BARBER, source_lang=Lang.EN, target_lang=Lang.HE)
-    vocalized = "הַסַּפָּר סָפַר כמה עמודים יש בַּסֵּפֶר שלו."
-    validator = _validator(llm, prompts, model, vocalize=lambda text, src, lang: vocalized)
-    validator.validate(request, "הספר ספר כמה עמודים יש בספר שלו.")
-    judged = [c["user"] for c in llm.calls if c["purpose"] == "validation.judge"]
-    assert vocalized in judged[0]
-
-
-def test_revision_hint_names_the_dictionary_word() -> None:
-    from pathlib import Path
-
-    from linguasimple.speech_prep.homographs import HomographLexicon
-
-    lexicon = HomographLexicon.load(Path("configs/hebrew/homographs.yaml"))
-    source = "the barber counted how many pages there are in his book"
-    # three cue words of ספר (barber, counted, book) and two forms of it: the nouns get a hint
-    hints = lexicon.translation_hints(source, "הספרן ספר כמה עמודים יש בספר שלו")
-    assert any('"barber"' in h and "סַפָּר" in h for h in hints)
-    assert not any('"counted"' in h or '"there"' in h for h in hints)  # verbs, adverbs: none
-    assert lexicon.translation_hints(source, "הספר ספר כמה עמודים יש בספר שלו") == []

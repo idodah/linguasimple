@@ -26,7 +26,7 @@ class PromptSet:
     hash: str
 
     def render(self, key: str, **variables: Any) -> str:
-        """Render a top-level key (e.g. 'system', 'judge_user') or a key under 'templates'."""
+        """Render a top-level key or a key under 'templates'."""
         source = self.data.get(key)
         if source is None:
             source = self.data.get("templates", {}).get(key)
