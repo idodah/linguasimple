@@ -1,0 +1,44 @@
+{"id": "dev-01", "split": "dev", "kind": "hollow", "text": "אתמול היא באה לבקר אותנו.", "word": "באה", "gold": 2, "source": "Yesterday she came to visit us."}
+{"id": "dev-02", "split": "dev", "kind": "hollow", "text": "עכשיו היא באה אלינו.", "word": "באה", "gold": 1, "source": "She is coming to us now."}
+{"id": "dev-03", "split": "dev", "kind": "hollow", "text": "היא באה מחר בבוקר.", "word": "באה", "gold": 1, "source": "She is coming tomorrow morning."}
+{"id": "dev-04", "split": "dev", "kind": "hollow", "text": "היא קמה מוקדם ושתתה קפה.", "word": "קמה", "gold": 2, "source": "She got up early and drank coffee."}
+{"id": "dev-05", "split": "dev", "kind": "hollow", "text": "כל יום היא קמה בשש.", "word": "קמה", "gold": 1, "source": "Every day she gets up at six."}
+{"id": "dev-06", "split": "dev", "kind": "hollow", "text": "היא שבה הביתה אחרי שלוש שנים.", "word": "שבה", "gold": 2, "source": "She returned home after three years."}
+{"id": "dev-07", "split": "dev", "kind": "hollow", "text": "היא גרה בתל אביב כבר שנים.", "word": "גרה", "gold": 1, "source": "She has been living in Tel Aviv for years."}
+{"id": "dev-08", "split": "dev", "kind": "hollow", "text": "בעבר היא גרה בחיפה.", "word": "גרה", "gold": 2, "source": "In the past she lived in Haifa."}
+{"id": "dev-09", "split": "dev", "kind": "hollow", "text": "היא רצה כל בוקר בפארק.", "word": "רצה", "gold": 1, "source": "She runs in the park every morning."}
+{"id": "dev-10", "split": "dev", "kind": "hollow", "text": "אתמול היא רצה חמישה קילומטרים.", "word": "רצה", "gold": 2, "source": "Yesterday she ran five kilometres."}
+{"id": "dev-11", "split": "dev", "kind": "hollow", "text": "הזמרת שרה בלהקה כבר שנים.", "word": "שרה", "gold": 1, "source": "The singer has been singing in a band for years."}
+{"id": "dev-12", "split": "dev", "kind": "hollow", "text": "בחתונה היא שרה שיר יפה.", "word": "שרה", "gold": 2, "source": "At the wedding she sang a beautiful song."}
+{"id": "dev-13", "split": "dev", "kind": "hollow", "text": "היא שמה את המפתחות על השולחן ויצאה.", "word": "שמה", "gold": 2, "source": "She put the keys on the table and left."}
+{"id": "dev-14", "split": "dev", "kind": "hollow", "text": "הציפור עפה מעל הבית ונחתה על הגג.", "word": "עפה", "gold": 2, "source": "The bird flew over the house and landed on the roof."}
+{"id": "dev-15", "split": "dev", "kind": "hollow", "text": "היא באה לכאן לעתים קרובות.", "word": "באה", "gold": 1, "source": "She often comes here."}
+{"id": "dev-16", "split": "dev", "kind": "hollow", "text": "היא זזה הצידה כדי לפנות מקום.", "word": "זזה", "gold": 2, "source": "She moved aside to make room."}
+{"id": "dev-17", "split": "dev", "kind": "hollow", "text": "אחרי הריצה היא נחה על הספה.", "word": "נחה", "gold": 2, "source": "After the run she rested on the couch."}
+{"id": "dev-18", "split": "dev", "kind": "pos", "text": "הוא מנה את הכסף פעמיים.", "word": "מנה", "gold": 2, "source": "He counted the money twice."}
+{"id": "dev-19", "split": "dev", "kind": "pos", "text": "קחו מנה אחת אחרי האוכל.", "word": "מנה", "gold": 1, "source": "Take one dose after the meal."}
+{"id": "dev-20", "split": "dev", "kind": "control", "text": "הוא רצה ללכת הביתה.", "word": "רצה", "gold": 1, "source": "He wanted to go home."}
+{"id": "dev-21", "split": "dev", "kind": "control", "text": "שמה של המורה הוא רינה.", "word": "שמה", "gold": 1, "source": "The teacher's name is Rina."}
+{"id": "dev-22", "split": "dev", "kind": "control", "text": "שתיתי בירה קרה.", "word": "בירה", "gold": 2, "source": "I drank a cold beer."}
+{"id": "test-01", "split": "test", "kind": "hollow", "text": "שלשום היא באה מאוחר לעבודה.", "word": "באה", "gold": 2, "source": "The day before yesterday she came to work late."}
+{"id": "test-02", "split": "test", "kind": "hollow", "text": "תראו, הנה היא באה!", "word": "באה", "gold": 1, "source": "Look, here she comes!"}
+{"id": "test-03", "split": "test", "kind": "hollow", "text": "בשבוע שעבר היא קמה בחמש כל בוקר.", "word": "קמה", "gold": 2, "source": "Last week she got up at five every morning."}
+{"id": "test-04", "split": "test", "kind": "hollow", "text": "בדרך כלל היא קמה מאוחר בשבת.", "word": "קמה", "gold": 1, "source": "She usually gets up late on Saturday."}
+{"id": "test-05", "split": "test", "kind": "hollow", "text": "אחרי המלחמה היא שבה לעיר הולדתה.", "word": "שבה", "gold": 2, "source": "After the war she returned to her hometown."}
+{"id": "test-06", "split": "test", "kind": "hollow", "text": "היא שבה עכשיו מהחופשה.", "word": "שבה", "gold": 1, "source": "She is coming back from vacation now."}
+{"id": "test-07", "split": "test", "kind": "hollow", "text": "הסטודנטית גרה במעונות.", "word": "גרה", "gold": 1, "source": "The student lives in the dorms."}
+{"id": "test-08", "split": "test", "kind": "hollow", "text": "היא גרה בלונדון ועבדה שם כמורה.", "word": "גרה", "gold": 2, "source": "She lived in London and worked there as a teacher."}
+{"id": "test-09", "split": "test", "kind": "hollow", "text": "הכלבה רצה אל הדלת ונבחה.", "word": "רצה", "gold": 2, "source": "The dog ran to the door and barked."}
+{"id": "test-10", "split": "test", "kind": "hollow", "text": "תמיד היא רצה לפני העבודה.", "word": "רצה", "gold": 1, "source": "She always runs before work."}
+{"id": "test-11", "split": "test", "kind": "hollow", "text": "הילדה שרה ורקדה כל הערב.", "word": "שרה", "gold": 2, "source": "The girl sang and danced all evening."}
+{"id": "test-12", "split": "test", "kind": "hollow", "text": "היא שרה עכשיו במקהלה.", "word": "שרה", "gold": 1, "source": "She is singing in the choir now."}
+{"id": "test-13", "split": "test", "kind": "hollow", "text": "כל ערב היא שמה את הילדים לישון.", "word": "שמה", "gold": 1, "source": "Every evening she puts the children to bed."}
+{"id": "test-14", "split": "test", "kind": "hollow", "text": "היא טסה מחר ללונדון.", "word": "טסה", "gold": 1, "source": "She is flying to London tomorrow."}
+{"id": "test-15", "split": "test", "kind": "hollow", "text": "אתמול היא טסה לאילת.", "word": "טסה", "gold": 2, "source": "Yesterday she flew to Eilat."}
+{"id": "test-16", "split": "test", "kind": "hollow", "text": "הסבתא מתה לפני שנתיים.", "word": "מתה", "gold": 2, "source": "Grandmother died two years ago."}
+{"id": "test-17", "split": "test", "kind": "hollow", "text": "היא באה ממשפחה גדולה.", "word": "באה", "gold": 1, "source": "She comes from a large family."}
+{"id": "test-18", "split": "test", "kind": "pos", "text": "המלך מנה את חייליו.", "word": "מנה", "gold": 2, "source": "The king counted his soldiers."}
+{"id": "test-19", "split": "test", "kind": "pos", "text": "הזמנתי מנה ראשונה וקינוח.", "word": "מנה", "gold": 1, "source": "I ordered a starter and a dessert."}
+{"id": "test-20", "split": "test", "kind": "control", "text": "הוא רצה לדבר איתך.", "word": "רצה", "gold": 1, "source": "He wanted to talk to you."}
+{"id": "test-21", "split": "test", "kind": "control", "text": "השרה נאמה בכנסת.", "word": "השרה", "gold": 1, "source": "The minister spoke in the Knesset."}
+{"id": "test-22", "split": "test", "kind": "control", "text": "רינה הגיעה לפגישה.", "word": "רינה", "gold": 2, "source": "Rina arrived at the meeting."}

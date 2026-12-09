@@ -71,3 +71,18 @@ def test_full_hebrew_speech_pipeline(text: str, spoken: str) -> None:
 
 def test_english_left_for_the_tts_engine() -> None:
     assert speech_text("Take 2 tablets at 10:30.", Lang.EN) == "Take 2 tablets at 10:30."
+
+
+@pytest.mark.parametrize(
+    ("text", "spoken"),
+    [
+        ("נתראה ביום ב'", "נתראה ביום שני"),
+        ("בימים א'-ה'", "בימים ראשון עד חמישי"),
+        ("שעות הקבלה 8:00-12:00", "שעות הקבלה שמונה עד שתים עשרה"),
+        ("ב-2027-03-31", "בשלושים ואחד במרץ אלפיים עשרים ושבע"),
+    ],
+)
+def test_weekdays_iso_dates_and_time_ranges(text: str, spoken: str) -> None:
+    from linguasimple.hebrew.dates import verbalize_dates_and_times
+
+    assert verbalize_dates_and_times(text) == spoken

@@ -107,7 +107,14 @@ def build_app(orchestrator: Orchestrator) -> gr.Blocks:
             raise gr.Error("Record or upload audio first.")
         transcript = orchestrator.transcribe(Path(path))
         conf = f", confidence {transcript.confidence:.0%}" if transcript.confidence else ""
-        info = f"<sub>Transcribed with {transcript.model}{conf}. Edit the text if needed.</sub>"
+        fixed = ", ".join(f"{c['heard']} → {c['written']}" for c in transcript.corrections)
+        respelled = f" Respelled by context: {fixed}." if fixed else ""
+        numbers = ", ".join(f"{c['heard']} → {c['written']}" for c in transcript.numbers)
+        respelled += f" Numbers: {numbers}." if numbers else ""
+        info = (
+            f"<sub>Transcribed with {transcript.model}{conf}.{respelled} "
+            "Edit the text if needed.</sub>"
+        )
         direction = DIRECTION_BY_SOURCE.get(transcript.language or Lang.EN)
         return (
             gr.Textbox(value=transcript.text, rtl=transcript.language is Lang.HE),

@@ -42,6 +42,9 @@ class Transcript:
     cached: bool
     audio_s: float | None = None  # duration of the audio, when known
     words: tuple[Word, ...] = field(default=())
+    heard: str | None = None  # the recognizer's text, when post-processing changed it
+    corrections: tuple[dict[str, object], ...] = field(default=())  # homophone respellings
+    numbers: tuple[dict[str, str], ...] = field(default=())  # number words written as numbers
 
     @property
     def real_time_factor(self) -> float | None:

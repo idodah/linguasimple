@@ -29,6 +29,10 @@ class Session:
     last_request: CLTSRequest | None = None
     last_validated: ValidatedOutput | None = None
     last_audio: AudioResult | None = None
+    help_given: bool = False  # voice mode: the full help is said once, then a short prompt
+    # A translate/simplify request that came without its text ("translate the following
+    # text", then a pause): the next message is taken as that text, unless it is a new request.
+    pending: IntentFrame | None = None
 
 
 @dataclass
@@ -55,9 +59,10 @@ _HELP = {
     ),
 }
 _NEED_TEXT = {
-    Lang.EN: "Which text should I work on? Paste it in the text box or include it in your message.",
-    Lang.HE: "על איזה טקסט לעבוד? הדביקו אותו בתיבת הטקסט או כללו אותו בהודעה.",
+    Lang.EN: "Which text should I work on? Say or paste it now.",
+    Lang.HE: "על איזה טקסט לעבוד? אמרו או הדביקו אותו עכשיו.",
 }
+_TEXT_INTENTS = (Intent.TRANSLATE_AND_SIMPLIFY, Intent.TRANSLATE, Intent.SIMPLIFY)
 _NOTHING_YET = {
     Lang.EN: "There is no previous answer yet. Send a text first.",
     Lang.HE: "עדיין אין תשובה קודמת. שלחו קודם טקסט.",
@@ -84,10 +89,28 @@ class Conversation:
             has_previous=previous is not None,
             previous_language=previous.language if previous else None,
         )
+        frame = self._resume(session, frame, message, attached)
         turn = self._dispatch(session, frame, message, attached, speak, ui_lang)
         if nlu_call is not None:
             turn.calls.insert(0, nlu_call)
         return turn
+
+    @staticmethod
+    def _resume(
+        session: Session, frame: IntentFrame, message: str, attached: str | None
+    ) -> IntentFrame:
+        """The message after a request that lacked its text: that text, under the pending
+        request, unless the message is a request of its own (with its text, or another kind)."""
+        pending, session.pending = session.pending, None
+        if pending is None or attached is not None:
+            return frame
+        if frame.intent in _TEXT_INTENTS and frame.source_text:
+            text = frame.source_text.strip()
+            if text and text != message.strip():  # the NLU found an instruction and a text
+                return frame
+        elif frame.intent not in (*_TEXT_INTENTS, Intent.UNKNOWN):
+            return frame  # explain, repeat, slower...: a new request
+        return pending.model_copy(update={"source_text": message.strip()})
 
     # --- dispatch -----------------------------------------------------------------------------
 
@@ -118,6 +141,7 @@ class Conversation:
         if text is None and frame.uses_previous_output and session.last_validated:
             text = session.last_validated.text
         if not text:
+            session.pending = frame  # the next message is the text
             return Turn(kind="clarify", frame=frame, reply=_NEED_TEXT[ui_lang])
 
         source = detect_language(text) or Lang.EN

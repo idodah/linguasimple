@@ -1,0 +1,158 @@
+# Hebrew homograph pronunciation dictionary (speech_prep.homographs).
+#
+# Hebrew is written without vowels, so one spelling can be several words: ספר is סֵפֶר (book),
+# סַפָּר (barber) or סָפַר (counted). The nikud models (Dicta, RenikudPlus) see only the Hebrew;
+# this dictionary lets speech preparation pick the reading from evidence, in this order:
+#   1. grammar: a word with an article or preposition prefix (ה, ב, ל, כ, מ) is not a verb; a
+#      word followed by את is a verb; one followed by של, or after את, כל or a preposition, is not
+#   2. the source text: an English cue word of exactly one reading (the barber -> סַפָּר); when
+#      the spelling occurs as often in the Hebrew as cues in the English, they are paired in order
+#   3. Hebrew context: a cue word within three words
+#   4. otherwise the model's reading is kept
+#
+# Per spelling (unvocalized, no prefix), a list of readings:
+#   nikud: the word's vocalization, without prefixes
+#   pos:   noun | adj | verb | adv | prep | particle (one, or a list)
+#   sense: a short English gloss (reports only)
+#   en:    English words that mean this reading (whole words, case ignored, "'s" allowed);
+#          list inflections that need the same reading (book, but not books: ספרים is a different
+#          spelling)
+#   he:    Hebrew context words (unvocalized, whole words, prefixes ignored)
+#   forms: full nikud for prefixed spellings whose prefix vowel changes (the article is הֶ before
+#          an unstressed חָ/עָ/הָ: הֶחָלָב); other prefixes keep the model's vowel. A form also
+#          covers more prefixes in front of it: החלב הֶחָלָב -> מהחלב מֵהֶחָלָב, והחלב וְהֶחָלָב
+#
+# Rich morphology: a prefix is split off by rule, but some inflected words start with the same
+# letters (the infinitive לְסַפֵּר "to tell" looks like ל + ספר; the participle מְדַבֵּר like
+# מ + דבר). Such look-alikes are entries of their own, with all their readings.
+# Readings that sound the same may be listed separately (כָּתַב wrote, כַּתָּב reporter).
+
+version: 1
+entries:
+  ספר:
+    - {nikud: סֵפֶר, pos: noun, sense: book, en: [book, novel, textbook],
+       he: [עמודים, עמוד, פרק, פרקים, ספרייה, מדף, סופר]}
+    - {nikud: סַפָּר, pos: noun, sense: barber, en: [barber, hairdresser],
+       he: [תספורת, שיער, מספרה, מספרת, זקן]}
+    - {nikud: סָפַר, pos: verb, sense: counted, en: [counted]}
+  ספרים:
+    - {nikud: סְפָרִים, pos: noun, sense: books, en: [books, novels]}
+    - {nikud: סַפָּרִים, pos: noun, sense: barbers, en: [barbers, hairdressers]}
+  ספרה:
+    - {nikud: סִפְרָה, pos: noun, sense: digit, en: [digit, digits, figure]}
+    - {nikud: סָפְרָה, pos: verb, sense: she counted, en: [counted]}
+  מספר:
+    - {nikud: מִסְפָּר, pos: noun, sense: number, en: [number, several]}
+    - {nikud: מְסַפֵּר, pos: verb, sense: tells, en: [tells, telling, tell, narrates]}
+    - {nikud: מִסֵּפֶר, pos: noun, sense: from a book, en: [from a book, from the book]}
+  לספר:   # the infinitive, or ל + ספר
+    - {nikud: לְסַפֵּר, pos: verb, sense: to tell, en: [tell, telling, say, describe]}
+    - {nikud: לַסַּפָּר, pos: noun, sense: to the barber, en: [barber, hairdresser]}
+    - {nikud: לַסֵּפֶר, pos: noun, sense: to the book, en: [book]}
+  חלב:
+    - {nikud: חָלָב, pos: noun, sense: milk, en: [milk, dairy],
+       he: [קפה, תה, כוס, פרה, עיזים, שוקולד, שתה, שתתה, שותה, שותים, שתו, תינוק, דגני],
+       forms: {החלב: הֶחָלָב, בחלב: בֶּחָלָב}}
+    - {nikud: חֵלֶב, pos: noun, sense: animal fat, en: [fat, suet, tallow, lard],
+       he: [בשר, שומן, כבש]}
+  שמן:
+    - {nikud: שֶׁמֶן, pos: noun, sense: oil, en: [oil],
+       he: [זית, קנולה, מחבת, טיגון, מנוע, סלט]}
+    - {nikud: שָׁמֵן, pos: adj, sense: fat, en: [fat, overweight, chubby, plump]}
+  שם:
+    - {nikud: שָׁם, pos: adv, sense: there, en: [there]}
+    - {nikud: שֵׁם, pos: noun, sense: name, en: [name, named]}
+    - {nikud: שָׂם, pos: verb, sense: puts, en: [put, puts, putting, placed, places]}
+  האם:
+    - {nikud: הַאִם, pos: particle, sense: whether, en: [whether]}
+    - {nikud: הָאֵם, pos: noun, sense: the mother, en: [mother, mom, mum]}
+  אם:
+    - {nikud: אִם, pos: particle, sense: if, en: [if, whether]}
+    - {nikud: אֵם, pos: noun, sense: mother, en: [mother, mom, mum],
+       forms: {לאם: לָאֵם, באם: בָּאֵם}}
+  עם:
+    - {nikud: עִם, pos: prep, sense: with, en: [with, together]}
+    - {nikud: עַם, pos: noun, sense: nation, en: [nation, nations, nationality]}
+  לחם:
+    - {nikud: לֶחֶם, pos: noun, sense: bread, en: [bread, loaf]}
+    - {nikud: לָחַם, pos: verb, sense: fought, en: [fought, battled]}
+  מלך:
+    - {nikud: מֶלֶךְ, pos: noun, sense: king, en: [king]}
+    - {nikud: מָלַךְ, pos: verb, sense: reigned, en: [reigned, ruled]}
+  ערב:
+    - {nikud: עֶרֶב, pos: noun, sense: evening, en: [evening, eve],
+       forms: {בערב: בָּעֶרֶב}}
+    - {nikud: עָרַב, pos: verb, sense: guaranteed, en: [guaranteed, vouched]}
+  קבר:
+    - {nikud: קֶבֶר, pos: noun, sense: grave, en: [grave, tomb]}
+    - {nikud: קָבַר, pos: verb, sense: buried, en: [buried]}
+  ישן:
+    - {nikud: יָשָׁן, pos: [adj, verb], sense: old / slept, en: [old, stale, former, slept]}
+    - {nikud: יָשֵׁן, pos: [adj, verb], sense: sleeping, en: [sleeping, asleep, sleeps, sleep]}
+  רכב:
+    - {nikud: רֶכֶב, pos: noun, sense: vehicle, en: [vehicle, vehicles, car]}
+    - {nikud: רָכַב, pos: verb, sense: rode, en: [rode, ridden]}
+  גבר:
+    - {nikud: גֶּבֶר, pos: noun, sense: man, en: [man, guy]}
+    - {nikud: גָּבַר, pos: verb, sense: grew stronger,
+       en: [intensified, increased, strengthened, overcame, prevailed, stronger]}
+  כתב:
+    - {nikud: כְּתָב, pos: noun, sense: handwriting, en: [handwriting, script, font, writing]}
+    - {nikud: כַּתָּב, pos: noun, sense: reporter, en: [reporter, correspondent, journalist]}
+    - {nikud: כָּתַב, pos: verb, sense: wrote, en: [wrote, written]}
+  שבע:
+    - {nikud: שֶׁבַע, pos: noun, sense: seven, en: [seven, "7"]}
+    - {nikud: שָׂבֵעַ, pos: adj, sense: full (after eating), en: [full, satisfied, sated]}
+  חזה:
+    - {nikud: חָזֶה, pos: noun, sense: chest, en: [chest, breast],
+       forms: {החזה: הֶחָזֶה, בחזה: בֶּחָזֶה}}
+    - {nikud: חָזָה, pos: verb, sense: predicted, en: [predicted, forecast, foresaw]}
+  סבל:
+    - {nikud: סֵבֶל, pos: noun, sense: suffering, en: [suffering]}
+    - {nikud: סַבָּל, pos: noun, sense: porter, en: [porter]}
+    - {nikud: סָבַל, pos: verb, sense: suffered, en: [suffered, endured]}
+  עבד:
+    - {nikud: עֶבֶד, pos: noun, sense: slave, en: [slave, servant]}
+    - {nikud: עָבַד, pos: verb, sense: worked, en: [worked]}
+  עבר:
+    - {nikud: עָבַר, pos: verb, sense: passed, en: [passed, crossed, moved]}
+    - {nikud: עָבָר, pos: noun, sense: past, en: [past, history],
+       forms: {העבר: הֶעָבָר, בעבר: בֶּעָבָר}}
+  מעבר:
+    - {nikud: מֵעֵבֶר, pos: prep, sense: beyond, en: [beyond, across]}
+    - {nikud: מַעֲבָר, pos: noun, sense: crossing,
+       en: [crossing, passage, transition, aisle, corridor, transfer]}
+  כבש:
+    - {nikud: כֶּבֶשׂ, pos: noun, sense: lamb, en: [lamb, sheep, ram]}
+    - {nikud: כֶּבֶשׁ, pos: noun, sense: ramp, en: [ramp, gangway]}
+    - {nikud: כָּבַשׁ, pos: verb, sense: conquered, en: [conquered, captured, occupied, pickled]}
+  מכר:
+    - {nikud: מַכָּר, pos: noun, sense: acquaintance, en: [acquaintance]}
+    - {nikud: מָכַר, pos: verb, sense: sold, en: [sold]}
+  שבר:
+    - {nikud: שֶׁבֶר, pos: noun, sense: fracture, en: [fracture, crack, breakage]}
+    - {nikud: שָׁבַר, pos: verb, sense: broke, en: [broke, fractured, cracked, smashed]}
+  חום:
+    - {nikud: חוֹם, pos: noun, sense: heat / fever, en: [fever, heat, temperature, warmth]}
+    - {nikud: חוּם, pos: adj, sense: brown, en: [brown]}
+  כאב:
+    - {nikud: כְּאֵב, pos: noun, sense: pain, en: [pain, ache]}
+    - {nikud: כָּאַב, pos: verb, sense: hurt, en: [hurt, ached]}
+  הרים:
+    - {nikud: הָרִים, pos: noun, sense: mountains, en: [mountains, hills],
+       forms: {ההרים: הֶהָרִים}}
+    - {nikud: הֵרִים, pos: verb, sense: lifted, en: [lifted, raised, picked]}
+  זכר:
+    - {nikud: זָכַר, pos: [verb, noun, adj], sense: remembered / male,
+       en: [remembered, recalled, male, masculine]}
+    - {nikud: זֵכֶר, pos: noun, sense: memory, en: [memory, memorial, remembrance, trace]}
+  חדר:
+    - {nikud: חֶדֶר, pos: noun, sense: room, en: [room, bedroom, chamber]}
+    - {nikud: חָדַר, pos: verb, sense: penetrated, en: [penetrated, entered, seeped, infiltrated]}
+  אוכל:
+    - {nikud: אוֹכֶל, pos: noun, sense: food, en: [food, meal]}
+    - {nikud: אוֹכֵל, pos: verb, sense: eats, en: [eat, eats, eating]}
+    - {nikud: אוּכַל, pos: verb, sense: I will be able, en: [can, able]}
+  מדבר:
+    - {nikud: מִדְבָּר, pos: noun, sense: desert, en: [desert]}
+    - {nikud: מְדַבֵּר, pos: verb, sense: speaks, en: [speaks, speaking, talks, talking]}

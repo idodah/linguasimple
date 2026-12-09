@@ -6,11 +6,13 @@ estimates; issues derived from it are ERROR or CRITICAL so they trigger refineme
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from linguasimple.clts.prompts import PromptRegistry
 from linguasimple.core.settings import ModelSpec
 from linguasimple.core.types import Issue, JudgeVerdict, Lang, LLMCall, Severity
+from linguasimple.hebrew.transliteration import Transliteration
 from linguasimple.providers.llm import LLMClient, strict_object_schema
 
 _LIST = {"type": "array", "items": {"type": "string"}}
@@ -27,6 +29,80 @@ JUDGE_SCHEMA: dict[str, Any] = strict_object_schema(
         "fluency": _SCORE,
     }
 )
+
+
+log = logging.getLogger(__name__)
+
+TRANSLITERATION_SCHEMA: dict[str, Any] = strict_object_schema(
+    {
+        "words": {
+            "type": "array",
+            "items": strict_object_schema(
+                {
+                    "hebrew": {"type": "string"},
+                    "usual_word": {"type": "boolean"},
+                    "meaning_in_hebrew": {"type": "string"},
+                    "better_word": {"type": "string"},
+                }
+            ),
+        }
+    }
+)
+
+
+class TransliterationCheck:
+    """English words an answer writes in Hebrew letters (hebrew.transliteration finds them by
+    spelling): one short model call asks whether each is the usual Hebrew word. Those that are
+    not become errors, so the answer is revised (הברבר for "the barber" -> הספר)."""
+
+    def __init__(self, llm: LLMClient, prompts: PromptRegistry, model: ModelSpec) -> None:
+        self._llm = llm
+        self._prompts = prompts.get("validation", "v1")
+        self._model = model
+
+    def check(
+        self, source: str, output: str, words: list[Transliteration], target_lang: Lang
+    ) -> tuple[list[Issue], list[LLMCall]]:
+        variables = {
+            "source": source,
+            "output": output,
+            "words": words,
+            "target_lang": target_lang.english_name,
+        }
+        try:
+            response = self._llm.complete(
+                model=self._model,
+                system=self._prompts.render("transliteration_system", **variables),
+                user=self._prompts.render("transliteration_user", **variables),
+                json_schema=TRANSLITERATION_SCHEMA,
+                purpose="validation.transliteration",
+            )
+            answers = {a["hebrew"]: a for a in (response.data or {})["words"]}
+        except Exception:  # an extra check: never fail validation because of it
+            log.exception("transliteration check failed; skipped")
+            return [], []
+        issues = []
+        for word in words:
+            answer = answers.get(word.hebrew)
+            if answer is None or answer["usual_word"]:
+                continue
+            meaning = (answer.get("meaning_in_hebrew") or "").strip()
+            better = (answer.get("better_word") or "").strip()
+            issues.append(
+                Issue(
+                    check="transliteration",
+                    severity=Severity.ERROR,
+                    message=(
+                        f'"{word.hebrew}" writes the English word "{word.english}" in Hebrew '
+                        "letters, but it is not the usual Hebrew word"
+                        + (f" (in Hebrew it means: {meaning})" if meaning else "")
+                        + f'. Translate "{word.english}"'
+                        + (f" (e.g. {better})" if better else "")
+                        + "; if that makes the same spelling repeat, keep it anyway or reword."
+                    ),
+                )
+            )
+        return issues, [response.call]
 
 
 class Judge:

@@ -1,0 +1,31 @@
+# Stress pairs: words whose letters and nikud are the same but whose stressed syllable (and so
+# meaning) differs (speech_prep.stress). Standard nikud does not mark stress, so a TTS voice
+# reading בָּאָה cannot tell "she came" (BA-a) from "she is coming" (ba-A).
+#
+# hollow_verbs: feminine singular of verbs with a middle ו/י root (בוא, קום, ...): the past is
+#   stressed on the first syllable, the present on the last. `past` and `present` list English
+#   forms that, in the source sentence, settle which one the Hebrew is. Masculine forms are
+#   other verbs (הוא רָצָה "he wanted") and are skipped.
+# by_pos: spellings whose stress follows the part of speech DictaBERT gives
+#   (מָנָה: verb "counted" MA-na, noun "portion" ma-NA). stress: 1 = last syllable, 2 = the one
+#   before.
+# Other stress pairs (בִּירָה beer / capital, רִינָה the name / "joy") are left to RenikudPlus,
+# which read them correctly from context in the evaluation.
+
+version: 1
+hollow_verbs:
+  - {spelling: באה, root: בוא, past: [came, arrived], present: [comes, coming, arrives, arriving]}
+  - {spelling: קמה, root: קום, past: [got up, woke up, stood up, rose], present: [gets up, getting up, wakes up, stands up, rises]}
+  - {spelling: שבה, root: שוב, past: [returned, came back, went back], present: [returns, returning, comes back, coming back]}
+  - {spelling: גרה, root: גור, past: [lived], present: [lives, living]}
+  - {spelling: רצה, root: רוץ, past: [ran], present: [runs, running]}
+  - {spelling: שרה, root: שיר, past: [sang], present: [sings, singing]}
+  # "put" is past and present, so it is not listed
+  - {spelling: שמה, root: שים, past: [placed], present: [puts, putting, places, placing]}
+  - {spelling: טסה, root: טוס, past: [flew], present: [flies, flying]}
+  - {spelling: עפה, root: עוף, past: [flew], present: [flies, flying]}
+  - {spelling: זזה, root: זוז, past: [moved], present: [moves, moving]}
+  - {spelling: נחה, root: נוח, past: [rested], present: [rests, resting]}
+  - {spelling: מתה, root: מות, past: [died], present: [dies, dying]}
+by_pos:
+  - {spelling: מנה, VERB: 2, NOUN: 1}

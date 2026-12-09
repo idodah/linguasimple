@@ -127,14 +127,22 @@ class ASRConfig(BaseModel):
     model: str = "gpt-transcribe"
     hebrew: str = "api"  # ivrit | api
     hebrew_local: str = "ivrit"  # key in `local` used for Hebrew
+    live_hebrew: str = "api"  # ivrit | api: Hebrew in the real-time voice agent
     device: str = "auto"
     compute_type: str = "auto"
     beam_size: int = 1
     local: dict[str, LocalASRModel] = Field(default_factory=dict)
+    # Hebrew transcripts: respell homophones (אם/עם, לא/לו, וקדומה -> וכדומה) from context with
+    # DictaBERT (hebrew.homophones); needs the `morph` extra, else off.
+    hebrew_homophones: Literal["off", "correct"] = "correct"
+    homophone_margin: float = 6.0  # log-probability gain needed to change a word
+    # Hebrew transcripts: number words written as numbers ("בשבע וחצי" -> "ב-7:30"; hebrew.itn)
+    hebrew_itn: bool = True
 
 
 class NLUConfig(BaseModel):
     model_role: str = "mini"
+    prompt_version: str = "1"  # configs/prompts/nlu*.yaml
 
 
 class HebrewConfig(BaseModel):
@@ -162,9 +170,25 @@ class RenikudConfig(BaseModel):
     #   dicta:   keep Dicta's nikud (the conflict is reported)
     #   renikud: use the nikud derived from RenikudPlus for that word
     conflict_policy: Literal["dicta", "renikud"] = "renikud"
-    # Stress mark (U+05AB, ole) from RenikudPlus: off | non_final (only words not stressed on
-    # the last syllable, Hebrew's default) | all. Whether a TTS engine follows it is untested.
-    stress_marks: Literal["off", "non_final", "all"] = "off"
+    # Stress mark (U+05AB, ole) in the speech text: off | targeted (only the words the stress
+    # step decided, speech_prep.stress) | non_final (every word RenikudPlus stresses before the
+    # last syllable, Hebrew's default) | all.
+    stress_marks: Literal["off", "targeted", "non_final", "all"] = "off"
+
+
+class HomographConfig(BaseModel):
+    """Pronunciation dictionary for homographs (speech_prep.homographs), applied after nikud."""
+
+    enabled: bool = True
+    lexicon: str = "configs/hebrew/homographs.yaml"
+
+
+class StressConfig(BaseModel):
+    """Words that differ only in stress (speech_prep.stress): decided from part of speech, the
+    English source and time words; needs DictaBERT. Reported, and marked with stress_marks."""
+
+    enabled: bool = True
+    lexicon: str = "configs/hebrew/stress.yaml"
 
 
 class HebrewSpeechConfig(BaseModel):
@@ -183,12 +207,31 @@ class HebrewSpeechConfig(BaseModel):
         revision="4dfc20b94565d7868e1c8c00bf039d38c071a062",
     )
     renikud: RenikudConfig = Field(default_factory=RenikudConfig)
+    homographs: HomographConfig = Field(default_factory=HomographConfig)
+    # The article hidden after ב/כ/ל (בְּבַיִת "a house" / בַּבַּיִת "the house") from grammar and
+    # the English source (speech_prep.articles); needs DictaBERT.
+    hidden_article: bool = True
+    stress: StressConfig = Field(default_factory=StressConfig)
     max_chars: int = 1500  # longer texts are spoken without nikud (latency)
     latin_acronyms: Literal["spell", "keep"] = "spell"
 
 
+class CodeSwitchConfig(BaseModel):
+    """Words of the other language in an answer (speech_prep.code_switch)."""
+
+    enabled: bool = True
+    lexicon: str = "configs/hebrew/code_switching.yaml"
+    # Hebrew answers, listed English words: as written, or vocalized Hebrew transliteration
+    hebrew_answers: Literal["keep", "transliterate"] = "keep"
+    # English answers, listed Hebrew terms: as written, or romanized
+    english_answers: Literal["keep", "romanize"] = "romanize"
+    # English answers: also romanize unlisted Hebrew words with RenikudPlus (g2p backend)
+    romanize_unlisted: bool = False
+
+
 class SpeechPrepConfig(BaseModel):
     hebrew: HebrewSpeechConfig = Field(default_factory=HebrewSpeechConfig)
+    code_switching: CodeSwitchConfig = Field(default_factory=CodeSwitchConfig)
 
 
 UITab = Literal["ask", "translate_simplify", "live_voice", "research"]

@@ -1,0 +1,54 @@
+{"id": "im-with", "split": "dev", "kind": "real", "written": "הלכתי לסרט עם חברים מהעבודה.", "heard": "הלכתי לסרט אם חברים מהעבודה."}
+{"id": "im-if", "split": "dev", "kind": "real", "written": "אם יש לך חום, הישאר בבית.", "heard": "עם יש לך חום, הישאר בבית."}
+{"id": "lo-no", "split": "dev", "kind": "real", "written": "הרופא אמר שהוא לא יכול לבוא היום.", "heard": "הרופא אמר שהוא לו יכול לבוא היום."}
+{"id": "lo-him", "split": "dev", "kind": "real", "written": "תן לו את המרשם לפני שהוא הולך.", "heard": "תן לא את המרשם לפני שהוא הולך."}
+{"id": "or-skin", "split": "dev", "kind": "real", "written": "מרחו את הקרם על העור פעמיים ביום.", "heard": "מרחו את הקרם על האור פעמיים ביום."}
+{"id": "or-light", "split": "dev", "kind": "real", "written": "כבו את האור לפני השינה.", "heard": "כבו את העור לפני השינה."}
+{"id": "kol-voice", "split": "dev", "kind": "real", "written": "שמעתי את הקול שלה בטלפון.", "heard": "שמעתי את הכל שלה בטלפון."}
+{"id": "kol-all", "split": "dev", "kind": "real", "written": "הכל בסדר, אין צורך לדאוג.", "heard": "הקול בסדר, אין צורך לדאוג."}
+{"id": "ken-yes", "split": "dev", "kind": "real", "written": "כן, אני מסכים עם ההצעה.", "heard": "קן, אני מסכים עם ההצעה."}
+{"id": "ken-nest", "split": "dev", "kind": "real", "written": "הציפור בנתה קן על העץ.", "heard": "הציפור בנתה כן על העץ."}
+{"id": "tal-dew", "split": "dev", "kind": "real", "written": "בבוקר היה טל על הדשא.", "heard": "בבוקר היה תל על הדשא."}
+{"id": "tel-aviv", "split": "dev", "kind": "real", "written": "אנחנו גרים בתל אביב.", "heard": "אנחנו גרים בטל אביב."}
+{"id": "kar-cold", "split": "dev", "kind": "real", "written": "קר לי, תביא לי שמיכה.", "heard": "כר לי, תביא לי שמיכה."}
+{"id": "ad-until", "split": "dev", "kind": "real", "written": "חכו עד שהתוצאות יגיעו.", "heard": "חכו אד שהתוצאות יגיעו."}
+{"id": "et-time", "split": "dev", "kind": "real", "written": "בכל עת אפשר להתקשר למוקד.", "heard": "בכל את אפשר להתקשר למוקד."}
+{"id": "ani-poor", "split": "dev", "kind": "real", "written": "הוא גדל בבית עני מאוד.", "heard": "הוא גדל בבית אני מאוד."}
+{"id": "iti-slow", "split": "dev", "kind": "real", "written": "האינטרנט איטי מאוד היום.", "heard": "האינטרנט איתי מאוד היום."}
+{"id": "sam-drug", "split": "dev", "kind": "real", "written": "הרעל הוא סם מסוכן.", "heard": "הרעל הוא שם מסוכן."}
+{"id": "vekhadome", "split": "dev", "kind": "nonword", "written": "תרופות, ויטמינים וכדומה.", "heard": "תרופות, ויטמינים וקדומה."}
+{"id": "nakhon", "split": "dev", "kind": "nonword", "written": "זה נכון, התור נקבע לשבוע הבא.", "heard": "זה נחון, התור נקבע לשבוע הבא."}
+{"id": "todah", "split": "dev", "kind": "nonword", "written": "תודה רבה על העזרה.", "heard": "טודה רבה על העזרה."}
+{"id": "taarikh", "split": "dev", "kind": "nonword", "written": "בדקו את תאריך התפוגה של התרופה.", "heard": "בדקו את טאריך התפוגה של התרופה."}
+{"id": "mekhira", "split": "dev", "kind": "nonword", "written": "המכירה מתחילה ביום ראשון.", "heard": "המחירה מתחילה ביום ראשון."}
+{"id": "khimia", "split": "dev", "kind": "nonword", "written": "יש לנו מבחן בכימיה מחר.", "heard": "יש לנו מבחן בקימיה מחר."}
+{"id": "simkha", "split": "dev", "kind": "nonword", "written": "זו הייתה שמחה גדולה במשפחה.", "heard": "זו הייתה סמחה גדולה במשפחה."}
+{"id": "taam", "split": "dev", "kind": "nonword", "written": "לתרופה יש טעם מר.", "heard": "לתרופה יש תעם מר."}
+{"id": "kartis", "split": "dev", "kind": "nonword", "written": "הציגו את הכרטיס בכניסה.", "heard": "הציגו את הקרטיס בכניסה."}
+{"id": "ivrit", "split": "dev", "kind": "nonword", "written": "הוא מדבר עברית טובה.", "heard": "הוא מדבר אברית טובה."}
+{"id": "t-im-with", "split": "test", "kind": "real", "written": "אני רוצה לדבר עם הרופא שלי.", "heard": "אני רוצה לדבר אם הרופא שלי."}
+{"id": "t-im-if", "split": "test", "kind": "real", "written": "תגידו לי אם התרופה עוזרת.", "heard": "תגידו לי עם התרופה עוזרת."}
+{"id": "t-lo-no", "split": "test", "kind": "real", "written": "אני לא מרגיש טוב היום.", "heard": "אני לו מרגיש טוב היום."}
+{"id": "t-lo-him", "split": "test", "kind": "real", "written": "קבעתי לו תור לרופא העיניים.", "heard": "קבעתי לא תור לרופא העיניים."}
+{"id": "t-or-skin", "split": "test", "kind": "real", "written": "יש לי פריחה על העור בידיים.", "heard": "יש לי פריחה על האור בידיים."}
+{"id": "t-or-light", "split": "test", "kind": "real", "written": "האור בחדר חזק מדי.", "heard": "העור בחדר חזק מדי."}
+{"id": "t-kol-all", "split": "test", "kind": "real", "written": "כל הבדיקות יצאו תקינות.", "heard": "קול הבדיקות יצאו תקינות."}
+{"id": "t-kol-voice", "split": "test", "kind": "real", "written": "הקול שלי צרוד כבר שבוע.", "heard": "הכל שלי צרוד כבר שבוע."}
+{"id": "t-ken-yes", "split": "test", "kind": "real", "written": "כן, קיבלתי את ההודעה.", "heard": "קן, קיבלתי את ההודעה."}
+{"id": "t-kar-cold", "split": "test", "kind": "real", "written": "היה קר מאוד בלילה.", "heard": "היה כר מאוד בלילה."}
+{"id": "t-ad-until", "split": "test", "kind": "real", "written": "קחו את התרופה עד סוף השבוע.", "heard": "קחו את התרופה אד סוף השבוע."}
+{"id": "t-kara-read", "split": "test", "kind": "real", "written": "הוא קרא את המכתב מהבנק.", "heard": "הוא כרע את המכתב מהבנק."}
+{"id": "t-tmuna", "split": "test", "kind": "real", "written": "שלחו לי תמונה של המרשם.", "heard": "שלחו לי טמונה של המרשם."}
+{"id": "t-iti-with", "split": "test", "kind": "real", "written": "הבת שלי באה איתי לתור.", "heard": "הבת שלי באה איטי לתור."}
+{"id": "t-sar", "split": "test", "kind": "real", "written": "השר הודיע על תוכנית חדשה.", "heard": "הסר הודיע על תוכנית חדשה."}
+{"id": "t-et", "split": "test", "kind": "real", "written": "את הטופס צריך למלא מראש.", "heard": "עת הטופס צריך למלא מראש."}
+{"id": "t-vekhadome", "split": "test", "kind": "nonword", "written": "מים, מיץ וכדומה.", "heard": "מים, מיץ וקדומה."}
+{"id": "t-nakhon", "split": "test", "kind": "nonword", "written": "נכון לעכשיו אין תורים פנויים.", "heard": "נחון לעכשיו אין תורים פנויים."}
+{"id": "t-todah", "split": "test", "kind": "nonword", "written": "תודה, זה עזר לי.", "heard": "טודה, זה עזר לי."}
+{"id": "t-kosher", "split": "test", "kind": "nonword", "written": "הוא מכיר את הכללים היטב.", "heard": "הוא מחיר את הכללים היטב."}
+{"id": "t-khatima", "split": "test", "kind": "nonword", "written": "צריך חתימה של הרופא.", "heard": "צריך כתימה של הרופא."}
+{"id": "t-tov", "split": "test", "kind": "nonword", "written": "הטיפול עבד טוב מאוד.", "heard": "הטיפול עבד תוב מאוד."}
+{"id": "t-maase", "split": "test", "kind": "nonword", "written": "הוא עשה את כל הבדיקות.", "heard": "הוא אסה את כל הבדיקות."}
+{"id": "t-kibuy", "split": "test", "kind": "nonword", "written": "הכבאים עסקו בכיבוי השריפה.", "heard": "הכבאים עסקו בקיבוי השריפה."}
+{"id": "t-tikva", "split": "test", "kind": "nonword", "written": "יש תקווה שהמצב ישתפר.", "heard": "יש טקווה שהמצב ישתפר."}
+{"id": "t-seder", "split": "test", "kind": "nonword", "written": "הכל בסדר עם הבדיקות.", "heard": "הכל בשדר עם הבדיקות."}

@@ -1,0 +1,84 @@
+# Code-switching pronunciation dictionary (speech_prep.code_switching).
+#
+# Israelis mix English into Hebrew ("שלחו ב-WhatsApp", "תעשו update") and English answers about
+# Israel keep Hebrew terms ("your ארנונה bill"). A TTS voice reading the other script mid-sentence
+# may switch accent, misread the word, or garble the words around it. Speech preparation therefore
+# rewrites listed words, in the speech text only (the display text is never changed):
+#
+#   english_in_hebrew: in a Hebrew answer, a listed English word (any case, with a Hebrew prefix
+#     attached by a hyphen or directly: ב-WhatsApp, לZoom) is spoken as `say`, a vocalized Hebrew
+#     transliteration; the prefix gets its vowel (בְּוַוטְסְאַפּ). Unlisted English words stay as written.
+#     Acronyms (MRI) are spelled by speech_prep.hebrew.latin_acronyms, unless listed here.
+#   hebrew_in_english: in an English answer, a listed Hebrew term is spoken as `say`, a
+#     romanization. Unlisted Hebrew words are romanized from RenikudPlus's reading when the g2p
+#     backend is installed (speech_prep.code_switching.romanize_unlisted), else stay as written.
+#
+# `hebrew` lists Hebrew spellings of the same word (וואטסאפ); they are used to score ASR
+# transcripts (evaluation.asr_metrics), where either script is a correct transcription.
+# Longer entries win (Google Maps before Google).
+
+version: 1
+english_in_hebrew:
+  - {latin: [WhatsApp, Whatsapp], hebrew: [וואטסאפ, ווטסאפ, וואצאפ, ווצאפ], say: וַוטְסְאַפּ}
+  - {latin: [Zoom], hebrew: [זום], say: זוּם}
+  - {latin: [Gmail], hebrew: [ג'ימייל, גימייל], say: גִ'ימֵייל}
+  - {latin: [login, log in], hebrew: [לוגין], say: לוֹגִין}
+  - {latin: [logout, log out], hebrew: [לוגאאוט, לוג אאוט], say: לוֹג אָאוּט}
+  - {latin: [meeting], hebrew: [מיטינג], say: מִיטִינְג}
+  - {latin: [team], hebrew: [טים], say: טִים}
+  - {latin: [Teams], hebrew: [טימס], say: טִימְס}
+  - {latin: [App Store], hebrew: [אפ סטור, אפסטור], say: אַפּ סְטוֹר}
+  - {latin: [Google Play], hebrew: [גוגל פליי], say: גוּגְל פְּלֵיי}
+  - {latin: [Google Maps], hebrew: [גוגל מפס], say: גוּגְל מַפְּס}
+  - {latin: [Google Drive], hebrew: [גוגל דרייב], say: גוּגְל דְּרַייב}
+  - {latin: [Google], hebrew: [גוגל], say: גוּגְל}
+  - {latin: [app], hebrew: [אפ], say: אַפּ}
+  - {latin: [email, e-mail], hebrew: [אימייל, מייל], say: אִימֵייל}
+  - {latin: [mail], hebrew: [מייל], say: מֵייל}
+  - {latin: [update], hebrew: [אפדייט], say: אַפְּדֵייט}
+  - {latin: [link], hebrew: [לינק], say: לִינְק}
+  - {latin: [WiFi, Wi-Fi, wifi], hebrew: [וייפיי, וויי פיי, ויי פיי, וויפי], say: וַוי פַיי}
+  - {latin: [password], hebrew: [פסוורד], say: פָּסְוֶורְד}
+  - {latin: [username, user name], hebrew: [יוזרניים, יוזר ניים], say: יוּזֶר נֵיים}
+  - {latin: [feedback], hebrew: [פידבק], say: פִידְבֶּק}
+  - {latin: [Bit], hebrew: [ביט], say: בִּיט}
+  - {latin: [PayPal], hebrew: [פייפאל, פייפל], say: פֵּייפָּל}
+  - {latin: [iPhone], hebrew: [אייפון], say: אַייפוֹן}
+  - {latin: [Android], hebrew: [אנדרואיד], say: אַנְדְרוֹאִיד}
+  - {latin: [Facebook], hebrew: [פייסבוק], say: פֵייסְבּוּק}
+  - {latin: [Instagram], hebrew: [אינסטגרם], say: אִינְסְטַגְרָם}
+  - {latin: [YouTube], hebrew: [יוטיוב], say: יוּטְיוּב}
+  - {latin: [online], hebrew: [אונליין], say: אוֹנְלַיין}
+  - {latin: [upload], hebrew: [אפלואוד], say: אַפְּלוֹאוּד}
+  - {latin: [download], hebrew: [דאונלואוד], say: דַּאוּנְלוֹאוּד}
+  - {latin: [laptop], hebrew: [לפטופ], say: לֶפְּטוֹפּ}
+  - {latin: [backup], hebrew: [בקאפ, בק אפ], say: בֶּקְאַפּ}
+  - {latin: [screenshot], hebrew: [סקרינשוט], say: סְקְרִינְשׁוֹט}
+  - {latin: [OK, okay], hebrew: [אוקיי, אוקי], say: אוֹקֵיי}
+  - {latin: [chat], hebrew: [צ'אט], say: צֶ'אט}
+  - {latin: [scan], hebrew: [סקן], say: סְקֶן}
+  - {latin: [PDF], hebrew: [פי די אף], say: פִּי דִי אֶף}
+
+hebrew_in_english:
+  - {hebrew: [ארנונה], say: arnona}
+  - {hebrew: [קופת חולים, קופות חולים], say: kupat kholim}
+  - {hebrew: [מכבי], say: Maccabi}
+  - {hebrew: [כללית], say: Klalit}
+  - {hebrew: [מאוחדת], say: Meukhedet}
+  - {hebrew: [לאומית], say: Leumit}
+  - {hebrew: [המוסד לביטוח לאומי], say: ha-Mosad le-Bituakh Leumi}
+  - {hebrew: [ביטוח לאומי], say: Bituakh Leumi}
+  - {hebrew: [ייפוי כוח מתמשך, ייפוי כח מתמשך], say: yipuy koakh mitmashekh}
+  - {hebrew: [ייפוי כוח, ייפוי כח], say: yipuy koakh}
+  - {hebrew: [תעודת זהות], say: teudat zehut}
+  - {hebrew: [הפניה, הפנייה], say: hafnaya}
+  - {hebrew: [התחייבות], say: hitkhayvut}
+  - {hebrew: [טופס], say: tofes}
+  - {hebrew: [השתתפות עצמית], say: hishtatfut atzmit}
+  - {hebrew: [מענק], say: maanak}
+  - {hebrew: [משרד הפנים], say: Misrad ha-Pnim}
+  - {hebrew: [מס הכנסה], say: Mas Hakhnasa}
+  - {hebrew: [רמב"ם, רמב״ם], say: Rambam}
+  - {hebrew: [צה"ל, צה״ל], say: Tzahal}
+  - {hebrew: [חוק ההסדרים], say: khok ha-hesderim}
+  - {hebrew: [שוק], say: shuk}

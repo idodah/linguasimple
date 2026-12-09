@@ -1,0 +1,104 @@
+{"id": "gen-tablets", "split": "dev", "category": "gender", "display": "קחו 3 טבליות ביום.", "spoken": "קחו שלוש טבליות ביום"}
+{"id": "gen-days", "split": "dev", "category": "gender", "display": "נוחו 3 ימים.", "spoken": "נוחו שלושה ימים"}
+{"id": "gen-years", "split": "dev", "category": "gender", "display": "הטיפול נמשך 2 שנים.", "spoken": "הטיפול נמשך שתי שנים"}
+{"id": "gen-weeks", "split": "dev", "category": "gender", "display": "חזרו בעוד 6 שבועות.", "spoken": "חזרו בעוד שישה שבועות"}
+{"id": "gen-nights", "split": "dev", "category": "gender", "display": "אשפוז של 4 לילות.", "spoken": "אשפוז של ארבעה לילות"}
+{"id": "gen-women", "split": "dev", "category": "gender", "display": "בחדר יש 11 נשים ו-12 גברים.", "spoken": "בחדר יש אחת עשרה נשים ושנים עשר גברים"}
+{"id": "gen-words", "split": "dev", "category": "gender", "display": "כתבו עד 8 מילים.", "spoken": "כתבו עד שמונה מילים"}
+{"id": "gen-walls", "split": "dev", "category": "gender", "display": "צבעו 3 קירות בחדר.", "spoken": "צבעו שלושה קירות בחדר"}
+{"id": "gen-birds", "split": "dev", "category": "gender", "display": "על העץ ישבו 5 ציפורים.", "spoken": "על העץ ישבו חמש ציפורים"}
+{"id": "gen-spoons", "split": "test", "category": "gender", "display": "הוסיפו 2 כפות סוכר.", "spoken": "הוסיפו שתי כפות סוכר"}
+{"id": "gen-months", "split": "test", "category": "gender", "display": "המתינו 7 חודשים.", "spoken": "המתינו שבעה חודשים"}
+{"id": "gen-hours", "split": "test", "category": "gender", "display": "צום של 12 שעות.", "spoken": "צום של שתים עשרה שעות"}
+{"id": "gen-cities", "split": "test", "category": "gender", "display": "ביקרנו ב-4 ערים.", "spoken": "ביקרנו בארבע ערים"}
+{"id": "gen-windows", "split": "test", "category": "gender", "display": "פתחו 2 חלונות.", "spoken": "פתחו שני חלונות"}
+{"id": "gen-fields", "split": "test", "category": "gender", "display": "החווה כוללת 3 שדות.", "spoken": "החווה כוללת שלושה שדות"}
+{"id": "gen-kidneys", "split": "test", "category": "gender", "display": "לאדם יש 2 כליות.", "spoken": "לאדם יש שתי כליות"}
+{"id": "gen-letters", "split": "test", "category": "gender", "display": "הסיסמה צריכה 6 אותיות.", "spoken": "הסיסמה צריכה שש אותיות"}
+{"id": "one-boy", "split": "dev", "category": "one", "display": "יש לנו 1 ילד ו-1 ילדה.", "spoken": "יש לנו ילד אחד וילדה אחת"}
+{"id": "one-pill", "split": "dev", "category": "one", "display": "קחו 1 כדור בבוקר.", "spoken": "קחו כדור אחד בבוקר"}
+{"id": "one-dose", "split": "test", "category": "one", "display": "מספיקה 1 מנה.", "spoken": "מספיקה מנה אחת"}
+{"id": "one-day", "split": "test", "category": "one", "display": "נשאר 1 יום.", "spoken": "נשאר יום אחד"}
+{"id": "def-kids", "split": "dev", "category": "definite", "display": "3 הילדים הגיעו.", "spoken": "שלושת הילדים הגיעו"}
+{"id": "def-books", "split": "dev", "category": "definite", "display": "קראתי את 5 הספרים.", "spoken": "קראתי את חמשת הספרים"}
+{"id": "def-girls", "split": "dev", "category": "definite", "display": "4 הבנות שרו.", "spoken": "ארבע הבנות שרו"}
+{"id": "def-cups", "split": "dev", "category": "definite", "display": "שתו את 2 הכוסות.", "spoken": "שתו את שתי הכוסות"}
+{"id": "def-weeks", "split": "test", "category": "definite", "display": "במהלך 8 השבועות הבאים.", "spoken": "במהלך שמונת השבועות הבאים"}
+{"id": "def-days", "split": "test", "category": "definite", "display": "ב-3 הימים הראשונים.", "spoken": "בשלושת הימים הראשונים"}
+{"id": "def-minutes", "split": "test", "category": "definite", "display": "ב-10 הדקות האחרונות.", "spoken": "בעשר הדקות האחרונות"}
+{"id": "rng-times", "split": "dev", "category": "range", "display": "3-4 פעמים ביום.", "spoken": "שלוש עד ארבע פעמים ביום"}
+{"id": "rng-days", "split": "dev", "category": "range", "display": "תוך 2-3 ימים.", "spoken": "תוך שניים עד שלושה ימים"}
+{"id": "rng-minutes", "split": "dev", "category": "range", "display": "המתינו 10–15 דקות.", "spoken": "המתינו עשר עד חמש עשרה דקות"}
+{"id": "rng-hours", "split": "dev", "category": "range", "display": "פתוח בין השעות 9-17.", "spoken": "פתוח בין השעות תשע לשבע עשרה"}
+{"id": "rng-pills", "split": "test", "category": "range", "display": "קחו 1-2 טבליות.", "spoken": "קחו אחת עד שתי טבליות"}
+{"id": "rng-weeks", "split": "test", "category": "range", "display": "ההחלמה נמשכת 4-6 שבועות.", "spoken": "ההחלמה נמשכת ארבעה עד שישה שבועות"}
+{"id": "rng-clock", "split": "test", "category": "range", "display": "שעות הקבלה 8:00-12:00.", "spoken": "שעות הקבלה שמונה עד שתים עשרה"}
+{"id": "dec-liters", "split": "dev", "category": "decimal", "display": "שתו 2.5 ליטר מים.", "spoken": "שתו שניים וחצי ליטר מים"}
+{"id": "dec-hours", "split": "dev", "category": "decimal", "display": "הנסיעה לוקחת 3.5 שעות.", "spoken": "הנסיעה לוקחת שלוש וחצי שעות"}
+{"id": "dec-half-mg", "split": "dev", "category": "decimal", "display": "מינון של 0.5 מ\"ג.", "spoken": "מינון של חצי מיליגרם"}
+{"id": "dec-fever", "split": "dev", "category": "decimal", "display": "חום של 38.5 מעלות.", "spoken": "חום של שלושים ושמונה וחצי מעלות"}
+{"id": "dec-point", "split": "dev", "category": "decimal", "display": "הערך הוא 37.8 מעלות.", "spoken": "הערך הוא שלושים ושבע נקודה שמונה מעלות"}
+{"id": "dec-km", "split": "test", "category": "decimal", "display": "הליכה של 1.5 ק\"מ.", "spoken": "הליכה של קילומטר וחצי"}
+{"id": "dec-pct", "split": "test", "category": "decimal", "display": "ריבית של 4.5%.", "spoken": "ריבית של ארבעה וחצי אחוז"}
+{"id": "dec-kg", "split": "test", "category": "decimal", "display": "התינוק שוקל 3.2 ק\"ג.", "spoken": "התינוק שוקל שלוש נקודה שתיים קילוגרם"}
+{"id": "frac-half", "split": "dev", "category": "fraction", "display": "הוסיפו 1/2 כוס חלב.", "spoken": "הוסיפו חצי כוס חלב"}
+{"id": "frac-three-quarters", "split": "dev", "category": "fraction", "display": "3/4 מהמטופלים השתפרו.", "spoken": "שלושה רבעים מהמטופלים השתפרו"}
+{"id": "frac-quarter", "split": "test", "category": "fraction", "display": "קחו 1/4 כפית מלח.", "spoken": "קחו רבע כפית מלח"}
+{"id": "frac-third", "split": "test", "category": "fraction", "display": "כ-1/3 מהתושבים.", "spoken": "כשליש מהתושבים"}
+{"id": "frac-symbol", "split": "test", "category": "fraction", "display": "½ כוס סוכר.", "spoken": "חצי כוס סוכר"}
+{"id": "money-agorot", "split": "dev", "category": "money", "display": "זה עולה 99.90 ש\"ח.", "spoken": "זה עולה תשעים ותשעה שקלים ותשעים אגורות"}
+{"id": "money-symbol", "split": "dev", "category": "money", "display": "המחיר ₪12.50 לק\"ג.", "spoken": "המחיר שנים עשר שקלים וחמישים אגורות לקילוגרם"}
+{"id": "money-thousands", "split": "dev", "category": "money", "display": "דמי השכירות 4,500 ₪.", "spoken": "דמי השכירות ארבעת אלפים וחמש מאות שקלים"}
+{"id": "money-dollar", "split": "test", "category": "money", "display": "המנוי עולה $9.99 לחודש.", "spoken": "המנוי עולה תשעה דולר ותשעים ותשעה סנט לחודש"}
+{"id": "money-one", "split": "test", "category": "money", "display": "תשלום של 1 ₪.", "spoken": "תשלום של שקל אחד"}
+{"id": "money-agorot-only", "split": "test", "category": "money", "display": "היטל של 0.30 ש\"ח.", "spoken": "היטל של שלושים אגורות"}
+{"id": "ord-place", "split": "dev", "category": "ordinal", "display": "הגיע למקום ה-2.", "spoken": "הגיע למקום השני"}
+{"id": "ord-time", "split": "dev", "category": "ordinal", "display": "בפעם ה-3 זה עבד.", "spoken": "בפעם השלישית זה עבד"}
+{"id": "ord-floor", "split": "dev", "category": "ordinal", "display": "המרפאה בקומה ה-4.", "spoken": "המרפאה בקומה הרביעית"}
+{"id": "ord-century", "split": "dev", "category": "ordinal", "display": "במאה ה-21.", "spoken": "במאה העשרים ואחת"}
+{"id": "ord-decade", "split": "dev", "category": "ordinal", "display": "בשנות ה-90.", "spoken": "בשנות התשעים"}
+{"id": "ord-day-month", "split": "dev", "category": "ordinal", "display": "התשלום ב-10 בחודש.", "spoken": "התשלום בעשרה בחודש"}
+{"id": "ord-treatment", "split": "test", "category": "ordinal", "display": "זה הטיפול ה-5.", "spoken": "זה הטיפול החמישי"}
+{"id": "ord-dose", "split": "test", "category": "ordinal", "display": "המנה ה-2 ניתנת אחרי חודש.", "spoken": "המנה השנייה ניתנת אחרי חודש"}
+{"id": "ord-week", "split": "test", "category": "ordinal", "display": "בשבוע ה-12 להריון.", "spoken": "בשבוע השנים עשר להריון"}
+{"id": "ord-day-month2", "split": "test", "category": "ordinal", "display": "עד ה-15 בחודש.", "spoken": "עד החמישה עשר בחודש"}
+{"id": "ord-first", "split": "test", "category": "ordinal", "display": "ביום ה-1 לטיפול.", "spoken": "ביום הראשון לטיפול"}
+{"id": "date-numeric", "split": "dev", "category": "date_time", "display": "התור ב-12/01/2027 בשעה 9:30.", "spoken": "התור בשנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי"}
+{"id": "date-word", "split": "dev", "category": "date_time", "display": "נולד ב-5 במאי 1990.", "spoken": "נולד בחמישה במאי אלף תשע מאות ותשעים"}
+{"id": "time-range", "split": "dev", "category": "date_time", "display": "בין 8:00 ל-16:00.", "spoken": "בין שמונה לשש עשרה"}
+{"id": "weekday", "split": "dev", "category": "date_time", "display": "המרפאה פתוחה בימים א'-ה'.", "spoken": "המרפאה פתוחה בימים ראשון עד חמישי"}
+{"id": "weekday-one", "split": "dev", "category": "date_time", "display": "נתראה ביום ב'.", "spoken": "נתראה ביום שני"}
+{"id": "date-short", "split": "test", "category": "date_time", "display": "עד 31.3.27.", "spoken": "עד שלושים ואחד במרץ אלפיים עשרים ושבע"}
+{"id": "time-quarter", "split": "test", "category": "date_time", "display": "הגיעו ב-7:15.", "spoken": "הגיעו בשבע ורבע"}
+{"id": "weekday-friday", "split": "test", "category": "date_time", "display": "סגור ביום ו' ובשבת.", "spoken": "סגור ביום שישי ובשבת"}
+{"id": "weekday-range", "split": "test", "category": "date_time", "display": "קבלת קהל ימים ב'-ד' 10:00-13:00.", "spoken": "קבלת קהל ימים שני עד רביעי עשר עד שלוש עשרה"}
+{"id": "phone-mobile", "split": "dev", "category": "phone", "display": "התקשרו ל-054-1234567.", "spoken": "התקשרו לאפס חמש ארבע אחת שתיים שלוש ארבע חמש שש שבע"}
+{"id": "phone-star", "split": "dev", "category": "phone", "display": "חייגו *2700.", "spoken": "חייגו כוכבית שתיים שבע אפס אפס"}
+{"id": "phone-emergency", "split": "dev", "category": "phone", "display": "במקרה חירום חייגו 101.", "spoken": "במקרה חירום חייגו מאה ואחת"}
+{"id": "phone-landline", "split": "test", "category": "phone", "display": "הטלפון במשרד 03-6543210.", "spoken": "הטלפון במשרד אפס שלוש שש חמש ארבע שלוש שתיים אחת אפס"}
+{"id": "phone-800", "split": "test", "category": "phone", "display": "מוקד 1-800-300-400.", "spoken": "מוקד אחת שמונה אפס אפס שלוש אפס אפס ארבע אפס אפס"}
+{"id": "phone-star2", "split": "test", "category": "phone", "display": "או ב-*6050.", "spoken": "או בכוכבית שש אפס חמש אפס"}
+{"id": "label-age", "split": "dev", "category": "label", "display": "מגיל 65 ומעלה.", "spoken": "מגיל שישים וחמש ומעלה"}
+{"id": "label-year", "split": "dev", "category": "label", "display": "בשנת 1948.", "spoken": "בשנת אלף תשע מאות ארבעים ושמונה"}
+{"id": "label-page", "split": "dev", "category": "label", "display": "ראו עמ' 12.", "spoken": "ראו עמוד שתים עשרה"}
+{"id": "label-bus", "split": "test", "category": "label", "display": "קחו את קו 18.", "spoken": "קחו את קו שמונה עשרה"}
+{"id": "label-room", "split": "test", "category": "label", "display": "היכנסו לחדר 3.", "spoken": "היכנסו לחדר שלוש"}
+{"id": "label-son", "split": "test", "category": "label", "display": "הילד בן 7.", "spoken": "הילד בן שבע"}
+{"id": "neg-temp", "split": "dev", "category": "negative", "display": "טמפרטורה של -5 מעלות בלילה.", "spoken": "טמפרטורה של מינוס חמש מעלות בלילה"}
+{"id": "neg-test", "split": "test", "category": "negative", "display": "הטמפרטורה תרד עד -2 מעלות.", "spoken": "הטמפרטורה תרד עד מינוס שתיים מעלות"}
+{"id": "big-people", "split": "dev", "category": "large", "display": "הגיעו 3,500 איש.", "spoken": "הגיעו שלושת אלפים וחמש מאות איש"}
+{"id": "big-million", "split": "dev", "category": "large", "display": "תקציב של 2,000,000 שקלים.", "spoken": "תקציב של שני מיליון שקלים"}
+{"id": "big-days", "split": "test", "category": "large", "display": "אחרי 1,003 ימים.", "spoken": "אחרי אלף ושלושה ימים"}
+{"id": "big-thousand", "split": "test", "category": "large", "display": "קנס של 10,000 ₪.", "spoken": "קנס של עשרת אלפים שקלים"}
+{"id": "abbr-total", "split": "dev", "category": "abbreviation", "display": "סה\"כ 3 ביקורים.", "spoken": "סך הכל שלושה ביקורים"}
+{"id": "abbr-afternoon", "split": "dev", "category": "abbreviation", "display": "פתוח גם אחה\"צ.", "spoken": "פתוח גם אחר הצהריים"}
+{"id": "abbr-etc", "split": "dev", "category": "abbreviation", "display": "תרופות, ויטמינים וכד'.", "spoken": "תרופות ויטמינים וכדומה"}
+{"id": "abbr-boulevard", "split": "dev", "category": "abbreviation", "display": "המשרד בשד' רוטשילד 22, ת\"א.", "spoken": "המשרד בשדרות רוטשילד עשרים ושתיים תל אביב"}
+{"id": "abbr-company", "split": "dev", "category": "abbreviation", "display": "התקשרו לחב' החשמל.", "spoken": "התקשרו לחברת החשמל"}
+{"id": "abbr-area", "split": "dev", "category": "abbreviation", "display": "דירה של 80 מ\"ר.", "spoken": "דירה של שמונים מטר רבוע"}
+{"id": "abbr-meaning", "split": "test", "category": "abbreviation", "display": "ז\"א שצריך הפניה.", "spoken": "זאת אומרת שצריך הפניה"}
+{"id": "abbr-morning", "split": "test", "category": "abbreviation", "display": "בשעות לפנה\"צ.", "spoken": "בשעות לפני הצהריים"}
+{"id": "abbr-doctor", "split": "test", "category": "abbreviation", "display": "ד\"ר כהן ועו\"ד לוי.", "spoken": "דוקטור כהן ועורך דין לוי"}
+{"id": "abbr-section", "split": "test", "category": "abbreviation", "display": "לפי סע' 4 בחוק.", "spoken": "לפי סעיף ארבע בחוק"}
+{"id": "abbr-units", "split": "test", "category": "abbreviation", "display": "קיבלתם 3 יח' דם.", "spoken": "קיבלתם שלוש יחידות דם"}
+{"id": "abbr-total2", "split": "test", "category": "abbreviation", "display": "בסה\"כ 2 בקשות.", "spoken": "בסך הכל שתי בקשות"}

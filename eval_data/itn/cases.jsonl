@@ -1,0 +1,80 @@
+{"id": "dev-01", "split": "dev", "kind": "time", "spoken": "תזכיר לי לקחת את התרופה בשמונה וחצי בערב", "written": "תזכיר לי לקחת את התרופה ב-8:30 בערב"}
+{"id": "dev-02", "split": "dev", "kind": "time", "spoken": "התור לרופא בשעה עשר ורבע", "written": "התור לרופא בשעה 10:15"}
+{"id": "dev-03", "split": "dev", "kind": "time", "spoken": "האוטובוס יוצא ברבע לשבע", "written": "האוטובוס יוצא ב-6:45"}
+{"id": "dev-04", "split": "dev", "kind": "time", "spoken": "נפגשנו בשבע ועשרים", "written": "נפגשנו ב-7:20"}
+{"id": "dev-05", "split": "dev", "kind": "time", "spoken": "ניפגש ביום שני בשבע בבוקר", "written": "ניפגש ביום שני ב-7 בבוקר"}
+{"id": "dev-06", "split": "dev", "kind": "time", "spoken": "בין עשר לשתים עשרה בצהריים", "written": "בין 10 ל-12 בצהריים"}
+{"id": "dev-07", "split": "dev", "kind": "date", "spoken": "הפגישה נקבעה לעשרים ושלושה בנובמבר", "written": "הפגישה נקבעה ל-23 בנובמבר"}
+{"id": "dev-08", "split": "dev", "kind": "date", "spoken": "המבצע בתוקף עד השלושים ואחד בדצמבר", "written": "המבצע בתוקף עד ה-31 בדצמבר"}
+{"id": "dev-09", "split": "dev", "kind": "date", "spoken": "הוא נולד בשלושה במאי", "written": "הוא נולד ב-3 במאי"}
+{"id": "dev-10", "split": "dev", "kind": "year", "spoken": "נולדתי בשנת אלף תשע מאות תשעים ושתיים", "written": "נולדתי בשנת 1992"}
+{"id": "dev-11", "split": "dev", "kind": "money", "spoken": "המחיר הוא שלוש מאות וחמישים שקל", "written": "המחיר הוא 350 ₪"}
+{"id": "dev-12", "split": "dev", "kind": "money", "spoken": "תעביר לי מאתיים שקלים", "written": "תעביר לי 200 ₪"}
+{"id": "dev-13", "split": "dev", "kind": "money", "spoken": "שילמתי ארבעים ותשעה שקלים ותשעים אגורות", "written": "שילמתי 49.90 ₪"}
+{"id": "dev-14", "split": "dev", "kind": "money", "spoken": "התקציב הוא שני מיליארד שקל", "written": "התקציב הוא 2 מיליארד ₪"}
+{"id": "dev-15", "split": "dev", "kind": "money", "spoken": "אני צריך עשרה דולר", "written": "אני צריך 10 דולר"}
+{"id": "dev-16", "split": "dev", "kind": "percent", "spoken": "קיבלתי הנחה של חמישה עשר אחוז", "written": "קיבלתי הנחה של 15%"}
+{"id": "dev-17", "split": "dev", "kind": "percent", "spoken": "קיבלתי מאה אחוז במבחן", "written": "קיבלתי 100% במבחן"}
+{"id": "dev-18", "split": "dev", "kind": "percent", "spoken": "רק שבעה אחוזים מהתושבים", "written": "רק 7% מהתושבים"}
+{"id": "dev-19", "split": "dev", "kind": "digits", "spoken": "הטלפון שלה אפס חמש שתיים שבע אחת שלוש שמונה תשע ארבע אפס", "written": "הטלפון שלה 052-7138940"}
+{"id": "dev-20", "split": "dev", "kind": "digits", "spoken": "הקוד הוא ארבע שבע שתיים תשע אחת", "written": "הקוד הוא 47291"}
+{"id": "dev-21", "split": "dev", "kind": "cardinal", "spoken": "הוא רץ עשרים ואחד קילומטרים", "written": "הוא רץ 21 קילומטרים"}
+{"id": "dev-22", "split": "dev", "kind": "cardinal", "spoken": "בעיר גרים מאה ועשרים אלף תושבים", "written": "בעיר גרים 120,000 תושבים"}
+{"id": "dev-23", "split": "dev", "kind": "decimal", "spoken": "החום עלה לשלושים ושמונה נקודה חמש מעלות", "written": "החום עלה ל-38.5 מעלות"}
+{"id": "dev-24", "split": "dev", "kind": "cardinal", "spoken": "הוא בן שבעים וחמש", "written": "הוא בן 75"}
+{"id": "dev-25", "split": "dev", "kind": "cardinal", "spoken": "במאה התשע עשרה", "written": "במאה ה-19"}
+{"id": "dev-26", "split": "dev", "kind": "cardinal", "spoken": "הקורס נמשך שנים עשר שבועות", "written": "הקורס נמשך 12 שבועות"}
+{"id": "dev-27", "split": "dev", "kind": "cardinal", "spoken": "האוכלוסייה מונה כשמונה וחצי מיליון איש", "written": "האוכלוסייה מונה כ-8.5 מיליון איש"}
+{"id": "dev-28", "split": "dev", "kind": "cardinal", "spoken": "המשקל שלי שבעים ושניים קילו", "written": "המשקל שלי 72 קילו"}
+{"id": "dev-29", "split": "dev", "kind": "cardinal", "spoken": "בחודש יש שלושים יום", "written": "בחודש יש 30 יום"}
+{"id": "dev-30", "split": "dev", "kind": "cardinal", "spoken": "שמונה מאות מטרים מכאן", "written": "800 מטרים מכאן"}
+{"id": "dev-31", "split": "dev", "kind": "cardinal", "spoken": "בתור יש עשרים ושלושה אנשים לפניי", "written": "בתור יש 23 אנשים לפניי"}
+{"id": "dev-32", "split": "dev", "kind": "keep", "spoken": "צריך לקחת שתי כדורים פעמיים ביום", "written": "צריך לקחת שתי כדורים פעמיים ביום"}
+{"id": "dev-33", "split": "dev", "kind": "keep", "spoken": "יש לי שלושה ילדים", "written": "יש לי שלושה ילדים"}
+{"id": "dev-34", "split": "dev", "kind": "keep", "spoken": "אחד הדברים שהרופא אמר", "written": "אחד הדברים שהרופא אמר"}
+{"id": "dev-35", "split": "dev", "kind": "keep", "spoken": "זה קרה לפני חמש שנים", "written": "זה קרה לפני חמש שנים"}
+{"id": "dev-36", "split": "dev", "kind": "keep", "spoken": "באר שבע נמצאת בדרום", "written": "באר שבע נמצאת בדרום"}
+{"id": "dev-37", "split": "dev", "kind": "keep", "spoken": "יש שם מאות אנשים", "written": "יש שם מאות אנשים"}
+{"id": "dev-38", "split": "dev", "kind": "keep", "spoken": "אלף תודות על העזרה", "written": "אלף תודות על העזרה"}
+{"id": "dev-39", "split": "dev", "kind": "keep", "spoken": "היא קנתה שלושה ספרים ושני עטים", "written": "היא קנתה שלושה ספרים ושני עטים"}
+{"id": "dev-40", "split": "dev", "kind": "keep", "spoken": "השיעור מתחיל בתשע", "written": "השיעור מתחיל בתשע"}
+{"id": "test-01", "split": "test", "kind": "time", "spoken": "השעון המעורר מכוון לשש ורבע", "written": "השעון המעורר מכוון ל-6:15"}
+{"id": "test-02", "split": "test", "kind": "time", "spoken": "הרכבת הבאה בעשרה לתשע", "written": "הרכבת הבאה ב-8:50"}
+{"id": "test-03", "split": "test", "kind": "time", "spoken": "המשחק מתחיל בשעה תשע בערב", "written": "המשחק מתחיל בשעה 9 בערב"}
+{"id": "test-04", "split": "test", "kind": "time", "spoken": "הפגישה הוזזה לאחת עשרה ורבע", "written": "הפגישה הוזזה ל-11:15"}
+{"id": "test-05", "split": "test", "kind": "time", "spoken": "ביום שלישי בשמונה ועשרה בבוקר", "written": "ביום שלישי ב-8:10 בבוקר"}
+{"id": "test-06", "split": "test", "kind": "time", "spoken": "בין שלוש לארבע אחר הצהריים", "written": "בין 3 ל-4 אחר הצהריים"}
+{"id": "test-07", "split": "test", "kind": "time", "spoken": "החנות פתוחה עד עשר בלילה", "written": "החנות פתוחה עד 10 בלילה"}
+{"id": "test-08", "split": "test", "kind": "date", "spoken": "חתמתי על החוזה בעשרים ושמונה בפברואר", "written": "חתמתי על החוזה ב-28 בפברואר"}
+{"id": "test-09", "split": "test", "kind": "date", "spoken": "הכנס יתקיים בחמישה עשר ביוני", "written": "הכנס יתקיים ב-15 ביוני"}
+{"id": "test-10", "split": "test", "kind": "year", "spoken": "החברה הוקמה באלפיים ושבע", "written": "החברה הוקמה ב-2007"}
+{"id": "test-11", "split": "test", "kind": "money", "spoken": "החשבון יצא מאה שמונים ושבעה שקלים", "written": "החשבון יצא 187 ₪"}
+{"id": "test-12", "split": "test", "kind": "money", "spoken": "עלות הכרטיס תשעה עשר דולר", "written": "עלות הכרטיס 19 דולר"}
+{"id": "test-13", "split": "test", "kind": "money", "spoken": "שילמתי שבעים וחמש אגורות", "written": "שילמתי 75 אגורות"}
+{"id": "test-14", "split": "test", "kind": "percent", "spoken": "הריבית עלתה לארבעה וחצי אחוזים", "written": "הריבית עלתה ל-4.5%"}
+{"id": "test-15", "split": "test", "kind": "percent", "spoken": "ההנחה היא עשרה אחוזים בלבד", "written": "ההנחה היא 10% בלבד"}
+{"id": "test-16", "split": "test", "kind": "digits", "spoken": "מספר הזהות שלי שלוש אחת שתיים חמש שש שבע שמונה תשע אפס", "written": "מספר הזהות שלי 312567890"}
+{"id": "test-17", "split": "test", "kind": "digits", "spoken": "המספר של המשרד אפס שלוש שש אחת שתיים שלוש ארבע חמש שש", "written": "המספר של המשרד 03-6123456"}
+{"id": "test-18", "split": "test", "kind": "cardinal", "spoken": "בכיתה יש שלושים ושניים תלמידים", "written": "בכיתה יש 32 תלמידים"}
+{"id": "test-19", "split": "test", "kind": "cardinal", "spoken": "הוא חי עד גיל תשעים ושש", "written": "הוא חי עד גיל 96"}
+{"id": "test-20", "split": "test", "kind": "cardinal", "spoken": "המרחק הוא כשלוש מאות קילומטרים", "written": "המרחק הוא כ-300 קילומטרים"}
+{"id": "test-21", "split": "test", "kind": "cardinal", "spoken": "העיר מונה מאתיים וחמישים אלף תושבים", "written": "העיר מונה 250,000 תושבים"}
+{"id": "test-22", "split": "test", "kind": "cardinal", "spoken": "החוב הגיע לשלושה וחצי מיליארד", "written": "החוב הגיע ל-3.5 מיליארד"}
+{"id": "test-23", "split": "test", "kind": "cardinal", "spoken": "הטמפרטורה ירדה לשתי מעלות", "written": "הטמפרטורה ירדה ל-2 מעלות"}
+{"id": "test-24", "split": "test", "kind": "cardinal", "spoken": "התינוק שוקל שלושה קילו ושלוש מאות גרם", "written": "התינוק שוקל 3 קילו ו-300 גרם"}
+{"id": "test-25", "split": "test", "kind": "cardinal", "spoken": "במאה השמונה עשרה", "written": "במאה ה-18"}
+{"id": "test-26", "split": "test", "kind": "cardinal", "spoken": "התחנה נמצאת במרחק של חמש מאות מטר", "written": "התחנה נמצאת במרחק של 500 מטר"}
+{"id": "test-27", "split": "test", "kind": "cardinal", "spoken": "הבניין בן ארבעים קומות", "written": "הבניין בן 40 קומות"}
+{"id": "test-28", "split": "test", "kind": "cardinal", "spoken": "נשארו לי עוד שתים עשרה דקות", "written": "נשארו לי עוד 12 דקות"}
+{"id": "test-29", "split": "test", "kind": "cardinal", "spoken": "אני צריך את זה תוך עשרים וארבע שעות", "written": "אני צריך את זה תוך 24 שעות"}
+{"id": "test-30", "split": "test", "kind": "cardinal", "spoken": "בעוד שלושים ושישה חודשים", "written": "בעוד 36 חודשים"}
+{"id": "test-31", "split": "test", "kind": "keep", "spoken": "אני שוקל לקנות שתי מכוניות", "written": "אני שוקל לקנות שתי מכוניות"}
+{"id": "test-32", "split": "test", "kind": "keep", "spoken": "ראיתי את הסרט פעמיים או שלוש", "written": "ראיתי את הסרט פעמיים או שלוש"}
+{"id": "test-33", "split": "test", "kind": "keep", "spoken": "אחת השאלות הייתה קשה", "written": "אחת השאלות הייתה קשה"}
+{"id": "test-34", "split": "test", "kind": "keep", "spoken": "היו שם אלפי אנשים", "written": "היו שם אלפי אנשים"}
+{"id": "test-35", "split": "test", "kind": "keep", "spoken": "הוא סיים במקום השני", "written": "הוא סיים במקום השני"}
+{"id": "test-36", "split": "test", "kind": "keep", "spoken": "קניתי חבילה של שישה בקבוקים", "written": "קניתי חבילה של שישה בקבוקים"}
+{"id": "test-37", "split": "test", "kind": "keep", "spoken": "היא ילדה תאומים לפני שנה", "written": "היא ילדה תאומים לפני שנה"}
+{"id": "test-38", "split": "test", "kind": "keep", "spoken": "הפרש של שלוש נקודות", "written": "הפרש של שלוש נקודות"}
+{"id": "test-39", "split": "test", "kind": "keep", "spoken": "זה גדול פי שלושה", "written": "זה גדול פי שלושה"}
+{"id": "test-40", "split": "test", "kind": "keep", "spoken": "זה לוקח רבע שעה", "written": "זה לוקח רבע שעה"}

@@ -26,6 +26,7 @@ from typing import Any, Literal, Protocol
 from linguasimple.clts.prompts import PromptSet
 from linguasimple.core.settings import ModelSpec
 from linguasimple.core.types import Lang, LLMCall
+from linguasimple.hebrew.inflection import PREFIX
 from linguasimple.hebrew.morphology import split_sentences
 from linguasimple.providers.llm import LLMClient, string_fields
 
@@ -99,6 +100,34 @@ def restore_matres(plain: str, vocalized: str) -> str | None:
         elif _QUBUTS in prev[1]:
             prev[1], cur[1] = prev[1].replace(_QUBUTS, ""), _DAGESH
     return unicodedata.normalize("NFC", "".join(c + m for c, m in out))
+
+
+_SHEVA, _PATAH, _QAMATS, _HIRIQ, _TSERE = "ְ", "ַ", "ָ", "ִ", "ֵ"
+
+
+def prefix_vowels(prefix: str, nikud: str) -> str:
+    """Standard vowels for a prefix written before a vocalized word `nikud`: ו וְ (וּ before
+    ב מ פ or a sheva), ש שֶׁ, כש כְּשֶׁ, ב/כ/ל with sheva (hiriq before a sheva),
+    מ מִ (מֵ before a guttural), the article הַ (הָ before א ע ר).
+    Definiteness after ב/כ/ל is not guessed (sheva)."""
+    first, marks = _clusters(nikud)[0]
+    m = PREFIX.match(prefix)
+    assert m is not None
+    vav, sub, prep = m.groups()
+    out = ""
+    if vav:
+        out += "ו" + ("ּ" if first in "במפ" or _SHEVA in marks else _SHEVA)
+    if sub:
+        out += "כְּשֶׁ" if sub == "כש" else "שֶׁ"
+    if prep in ("ה", "מה"):
+        if prep == "מה":
+            out += "מֵ"
+        out += "ה" + (_QAMATS if first in "אער" else _PATAH)
+    elif prep == "מ":
+        out += "מ" + (_TSERE if first in "אהחער" else _HIRIQ)
+    elif prep:
+        out += prep + ("ּ" if prep in "בכ" else "") + (_HIRIQ if _SHEVA in marks else _SHEVA)
+    return unicodedata.normalize("NFC", out)
 
 
 _IGNORED_MARKS = re.compile("[֑-ֽ֯]")  # cantillation, stress, meteg

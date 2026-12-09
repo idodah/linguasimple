@@ -49,9 +49,12 @@ def _in_message(fragment: str, message: str) -> bool:
 
 
 class LLMNLU:
-    def __init__(self, llm: LLMClient, prompts: PromptRegistry, model: ModelSpec) -> None:
+    def __init__(
+        self, llm: LLMClient, prompts: PromptRegistry, model: ModelSpec, version: str = "1"
+    ) -> None:
         self._llm = llm
-        self._prompts = prompts.get("nlu", "1")
+        self._prompts = prompts.get("nlu", version)
+        self.prompt_id = f"nlu@{version}"
         self._model = model
 
     def understand(

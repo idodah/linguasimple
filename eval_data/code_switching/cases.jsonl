@@ -1,0 +1,31 @@
+{"id": "he-whatsapp", "language": "he", "display": "שלחו את התוצאות ב-WhatsApp.", "targets": {"whatsapp": ["whatsapp", "וואטסאפ", "ווטסאפ", "וואצאפ", "ווצאפ", "ווטצאפ"]}, "listed": true}
+{"id": "he-zoom", "language": "he", "display": "פתחו את Zoom באייפון.", "targets": {"zoom": ["zoom", "זום"]}, "listed": true}
+{"id": "he-gmail-login", "language": "he", "display": "היכנסו ל-Gmail ולחצו על Login.", "targets": {"gmail": ["gmail", "ג'ימייל", "גימייל", "גמייל"], "login": ["login", "log in", "לוגין"]}, "listed": true}
+{"id": "he-meeting-team", "language": "he", "display": "יש לך meeting עם ה-team בשלוש.", "targets": {"meeting": ["meeting", "מיטינג"], "team": ["team", "טים"]}, "listed": true}
+{"id": "he-app-store", "language": "he", "display": "תורידו את האפליקציה מה-App Store.", "targets": {"app store": ["app store", "appstore", "אפ סטור", "אפסטור", "אפ-סטור"]}, "listed": true}
+{"id": "he-app", "language": "he", "display": "קבעו תור דרך ה-app של מכבי.", "targets": {"app": ["app", "אפ", "אפליקציה"]}, "listed": true}
+{"id": "he-email", "language": "he", "display": "הרופא שלח לך email עם הסיכום.", "targets": {"email": ["email", "e-mail", "אימייל", "מייל", "אי-מייל"]}, "listed": true}
+{"id": "he-update", "language": "he", "display": "תעשו update לאפליקציה לפני הבדיקה.", "targets": {"update": ["update", "אפדייט", "אפדיט", "עדכון"]}, "listed": true}
+{"id": "he-link", "language": "he", "display": "ה-link נמצא בהודעה ששלחנו.", "targets": {"link": ["link", "לינק", "קישור"]}, "listed": true}
+{"id": "he-drive", "language": "he", "display": "שמרו את הקובץ ב-Google Drive.", "targets": {"google drive": ["google drive", "גוגל דרייב", "גוגל-דרייב"]}, "listed": true}
+{"id": "he-maps", "language": "he", "display": "פתחו את Google Maps ונווטו למרפאה.", "targets": {"google maps": ["google maps", "גוגל מפס", "גוגל מאפס"]}, "listed": true}
+{"id": "he-wifi", "language": "he", "display": "התחברו ל-WiFi של בית החולים.", "targets": {"wifi": ["wifi", "wi-fi", "wi fi", "וייפיי", "וויי פיי", "ויי פיי", "וויפי", "ויפי", "וואי פיי", "וויי-פיי"]}, "listed": true}
+{"id": "he-password", "language": "he", "display": "הזינו את ה-password שקיבלתם.", "targets": {"password": ["password", "פסוורד", "סיסמה"]}, "listed": true}
+{"id": "he-feedback", "language": "he", "display": "תנו לנו feedback על השירות.", "targets": {"feedback": ["feedback", "פידבק", "משוב"]}, "listed": true}
+{"id": "he-paypal", "language": "he", "display": "אפשר לשלם ב-Bit או ב-PayPal.", "targets": {"bit": ["bit", "ביט"], "paypal": ["paypal", "פייפאל", "פייפל", "פיי פאל"]}, "listed": true}
+{"id": "he-teams", "language": "he", "display": "הפגישה תהיה ב-Teams מחר בבוקר.", "targets": {"teams": ["teams", "טימס"]}, "listed": true}
+{"id": "he-dropbox", "language": "he", "display": "השתמשו ב-Dropbox כדי לשתף את הקבצים.", "targets": {"dropbox": ["dropbox", "דרופבוקס", "דרופ בוקס"]}, "listed": false}
+{"id": "he-newsletter", "language": "he", "display": "קראו את ה-newsletter החודשי שלנו.", "targets": {"newsletter": ["newsletter", "ניוזלטר", "ניוז לטר"]}, "listed": false}
+{"id": "he-acamol", "language": "he", "display": "התרופה Acamol מורידה חום.", "targets": {"acamol": ["acamol", "אקמול"]}, "listed": false}
+{"id": "en-arnona", "language": "en", "display": "Your arnona bill (ארנונה) is due on Sunday.", "targets": {"arnona": ["arnona", "ארנונה"]}, "listed": true}
+{"id": "en-kupat", "language": "en", "display": "When you go to your appointment at קופת חולים מכבי, remember to bring your ID card and the referral letter from your doctor.", "targets": {"kupat holim": ["kupat holim", "kupat cholim", "kupat kholim", "קופת חולים"], "maccabi": ["maccabi", "makabi", "מכבי"]}, "listed": true}
+{"id": "en-yipuy", "language": "en", "display": "The legal term ייפוי כוח means power of attorney, a document that lets someone you trust act on your behalf.", "targets": {"yipuy koach": ["yipuy koach", "yipui koach", "yipuy koakh", "ipui koach", "ייפוי כוח", "ייפוי כח", "yipui koakh"]}, "listed": true}
+{"id": "en-bituach", "language": "en", "display": "You should ask the ביטוח לאומי office about your מענק, and bring your bank details and a copy of your identity card with you.", "targets": {"bituach leumi": ["bituach leumi", "bituakh leumi", "bituah leumi", "ביטוח לאומי"], "maanak": ["maanak", "ma'anak", "manak", "מענק"]}, "listed": true}
+{"id": "en-teudat", "language": "en", "display": "Please bring your תעודת זהות to the appointment, because the clerk will need to check your identity before anything else.", "targets": {"teudat zehut": ["teudat zehut", "teudat zeut", "תעודת זהות"]}, "listed": true}
+{"id": "en-hafnaya", "language": "en", "display": "You need a הפניה from your family doctor.", "targets": {"hafnaya": ["hafnaya", "hafnaia", "hafnayah", "הפניה", "הפנייה"]}, "listed": true}
+{"id": "en-tofes", "language": "en", "display": "Ask for a טופס before the surgery.", "targets": {"tofes": ["tofes", "טופס"]}, "listed": true}
+{"id": "en-hishtatfut", "language": "en", "display": "Before you see the doctor, pay the השתתפות עצמית at the front desk and keep the receipt for your records.", "targets": {"hishtatfut atzmit": ["hishtatfut atzmit", "hishtatfut atsmit", "השתתפות עצמית"]}, "listed": true}
+{"id": "en-mashkanta", "language": "en", "display": "Your משכנתא payment changed this month.", "targets": {"mashkanta": ["mashkanta", "mashkenta", "משכנתא", "משכנתה"]}, "listed": false}
+{"id": "en-lishka", "language": "en", "display": "If you lost your job, you should visit the לשכת התעסוקה next week and register as soon as possible.", "targets": {"lishkat hataasuka": ["lishkat hataasuka", "lishkat ha-taasuka", "lishkat hatasuka", "לשכת התעסוקה"]}, "listed": false}
+{"id": "en-kartis", "language": "en", "display": "Please show your כרטיס מגנטי at the clinic reception when you arrive for the blood test tomorrow.", "targets": {"kartis magneti": ["kartis magneti", "kartis magnetic", "כרטיס מגנטי"]}, "listed": false}
+{"id": "en-misrad", "language": "en", "display": "Your passport expires soon, so renew it at משרד הפנים before July to avoid any delays.", "targets": {"misrad hapnim": ["misrad hapnim", "misrad ha-pnim", "misrad hapnin", "משרד הפנים"]}, "listed": true}

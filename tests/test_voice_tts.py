@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -39,7 +40,7 @@ def _hebrew_voices(voice: agent.VoiceTTS) -> list[Any]:
     """The Hebrew voice's [primary, fallback] plugins."""
     from livekit.agents import tts as lk_tts  # pyright: ignore[reportMissingImports]
 
-    adapter = voice.routed(Lang.HE)
+    adapter: Any = voice.routed(Lang.HE)  # Any: CI type-checks without the voice extra
     assert isinstance(adapter, lk_tts.FallbackAdapter)
     return list(adapter._tts_instances)
 
@@ -141,3 +142,43 @@ def test_speed_and_language_reach_every_voice(monkeypatch: pytest.MonkeyPatch) -
 def test_no_hebrew_provider_means_one_voice(monkeypatch: pytest.MonkeyPatch) -> None:
     voice = _build(monkeypatch, None)
     assert voice.by_language == {} and voice.routed(Lang.HE) is None
+
+
+class _FakeOrchestrator:
+    def __init__(self, live_hebrew: str, asr: Any) -> None:
+        self.config = load_config()
+        self.config.asr.live_hebrew = live_hebrew
+        self.asr = asr
+
+
+def test_live_agent_sends_hebrew_speech_to_the_api() -> None:
+    """ivrit.ai on a laptop CPU took ~1 min per turn, so turns queued and went unanswered."""
+    from linguasimple.providers.asr import RoutedASR
+
+    api = object()
+    orchestrator = _FakeOrchestrator("api", RoutedASR(SimpleNamespace(name="he"), api))  # type: ignore[arg-type]
+    agent.live_asr(orchestrator)  # type: ignore[arg-type]
+    assert orchestrator.asr is api
+
+
+def test_live_agent_keeps_ivrit_when_configured() -> None:
+    from linguasimple.providers.asr import RoutedASR
+
+    routed = RoutedASR(SimpleNamespace(name="he"), object())  # type: ignore[arg-type]
+    orchestrator = _FakeOrchestrator("ivrit", routed)
+    agent.live_asr(orchestrator)  # type: ignore[arg-type]
+    assert orchestrator.asr is routed
+
+
+async def _transcript(display: str | None, chunks: list[str]) -> list[str]:
+    async def text():
+        for chunk in chunks:
+            yield chunk
+
+    return [c async for c in agent.display_transcript(display, text())]
+
+
+def test_transcript_shows_the_result_as_written_not_the_speech_text() -> None:
+    spoken = ["הַבַּרְבַּר סַפַּר ", "כַּמָּה עַמּוּדִים."]
+    assert asyncio.run(_transcript("הספר ספר כמה עמודים.", spoken)) == ["הספר ספר כמה עמודים."]
+    assert asyncio.run(_transcript(None, spoken)) == spoken  # fixed messages: as spoken

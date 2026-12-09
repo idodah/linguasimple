@@ -130,6 +130,7 @@ class ValidationReport(BaseModel):
     issues: list[Issue] = Field(default_factory=list)
     judge: JudgeVerdict | None = None
     calls: list[LLMCall] = Field(default_factory=list)
+    hints: list[str] = Field(default_factory=list)  # for the revision only (not issues)
 
     def count(self, severity: Severity) -> int:
         return sum(1 for i in self.issues if i.severity is severity)

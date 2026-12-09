@@ -5,7 +5,8 @@
 
 The LiveKit agent handles audio transport, voice activity detection, turn-taking and
 interruptions. Each user turn goes through the same code as the web UI's Ask in your own words tab:
-- STT:   the app's ASR router (ivrit.ai locally for Hebrew, the OpenAI API for English)
+- STT:   the OpenAI API for both languages (asr.live_hebrew: api), or the app's ASR router
+         (ivrit.ai locally for Hebrew) with asr.live_hebrew: ivrit
 - "LLM": NLU -> CLTS strategy -> checks -> judge -> refinement (no free-form chat model)
 - TTS:   ElevenLabs (eleven_v3 with the configured voice) or OpenAI, streamed; Hebrew replies
          go to tts.hebrew_provider (Gemini, through the app's own client: voice/gemini_tts.py),
@@ -53,7 +54,7 @@ from linguasimple.core.langid import detect_language
 from linguasimple.core.settings import AppConfig, Secrets, load_secrets
 from linguasimple.core.types import Lang
 from linguasimple.orchestrator import Orchestrator, use_system_tls
-from linguasimple.providers.asr import ASRProvider
+from linguasimple.providers.asr import ASRProvider, RoutedASR, Transcript
 from linguasimple.providers.tts import GeminiTTS
 from linguasimple.voice.gemini_tts import GeminiLiveKitTTS
 from linguasimple.voice.replies import GREETING, voice_reply
@@ -65,9 +66,12 @@ CHAT_TOPIC = "lk.chat"
 class AppSTT(stt.STT):
     """The app's ASR router as a (non-streaming) LiveKit STT; VAD segments the turns."""
 
-    def __init__(self, asr: ASRProvider) -> None:
+    def __init__(
+        self, asr: ASRProvider, postprocess: Callable[[Transcript], Transcript] | None = None
+    ) -> None:
         super().__init__(capabilities=stt.STTCapabilities(streaming=False, interim_results=False))
         self._asr = asr
+        self._postprocess = postprocess  # Hebrew homophones and numbers (Orchestrator)
 
     @property
     def model(self) -> str:
@@ -86,6 +90,8 @@ class AppSTT(stt.STT):
     ) -> stt.SpeechEvent:
         wav = rtc.combine_audio_frames(buffer).to_wav_bytes()
         transcript = await asyncio.to_thread(self._asr.transcribe, wav, None)
+        if self._postprocess is not None:
+            transcript = await asyncio.to_thread(self._postprocess, transcript)
         text = transcript.text.strip()
         lang = transcript.language or detect_language(text) or Lang.EN
         return stt.SpeechEvent(
@@ -120,6 +126,7 @@ class LinguaAgent(Agent):
         self._state = Session()
         self._voice = voice
         self._language: Lang | None = None  # language of the reply being spoken
+        self._display: str | None = None  # its transcript, when it differs from the speech
 
     async def on_enter(self) -> None:
         self.session.say(GREETING)
@@ -140,9 +147,18 @@ class LinguaAgent(Agent):
             await _post_to_chat(reply.chat)
         self._voice.set_speed(self._state.speed)
         self._language = reply.language
+        self._display = reply.display
         if reply.language is not None:
             self._voice.set_language(reply.language)
         return reply.speak
+
+    async def transcription_node(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, text: AsyncIterable[Any], model_settings: ModelSettings
+    ) -> AsyncIterator[Any]:
+        """The transcript shows a result as written (display_text), not the nikud and
+        spelled-out numbers the voice reads; fixed messages are shown as spoken."""
+        async for chunk in display_transcript(self._display, text):
+            yield chunk
 
     async def tts_node(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, text: AsyncIterable[str], model_settings: ModelSettings
@@ -156,6 +172,17 @@ class LinguaAgent(Agent):
             frames = synthesize_with(plugin, text, self.session.conn_options.tts_conn_options)
         async for frame in frames:
             yield frame
+
+
+async def display_transcript(display: str | None, text: AsyncIterable[Any]) -> AsyncIterator[Any]:
+    """`text` (the spoken chunks) unchanged, or, with `display`, that text instead."""
+    if display is None:
+        async for chunk in text:
+            yield chunk
+        return
+    yield display
+    async for _ in text:  # consume the spoken chunks so the pipeline is not held up
+        pass
 
 
 def _last_user_text(chat_ctx: llm.ChatContext) -> str | None:
@@ -315,6 +342,18 @@ async def synthesize_with(
             await utils.aio.cancel_and_wait(task)
 
 
+def live_asr(orchestrator: Orchestrator) -> None:
+    """With asr.live_hebrew = api, the agent transcribes Hebrew with the API model too.
+
+    A turn must be transcribed in a few seconds. ivrit.ai on a laptop CPU took close to a
+    minute per short turn, and since its model runs one call at a time, turns queued up and
+    were answered minutes late. The API is as accurate on Hebrew (see configs/app.yaml)."""
+    asr = orchestrator.asr
+    if orchestrator.config.asr.live_hebrew == "api" and isinstance(asr, RoutedASR):
+        orchestrator.asr = asr.default
+        log.info("live voice: Hebrew speech goes to the API model (asr.live_hebrew: api)")
+
+
 _shared: Orchestrator | None = None
 _shared_lock = threading.Lock()
 
@@ -327,7 +366,8 @@ def shared_orchestrator() -> Orchestrator:
         if _shared is None:
             use_system_tls()
             orchestrator = Orchestrator.from_environment()
-            orchestrator.preload()  # DictaBERT and ivrit.ai: the slow part
+            live_asr(orchestrator)
+            orchestrator.preload()  # DictaBERT (and ivrit.ai, if used): the slow part
             _shared = orchestrator
         return _shared
 
@@ -349,7 +389,7 @@ async def entrypoint(ctx: JobContext) -> None:
         raise RuntimeError("no ASR provider configured")
     voice = build_tts(orchestrator.config)
     session = AgentSession(
-        stt=AppSTT(orchestrator.asr),
+        stt=AppSTT(orchestrator.asr, orchestrator.postprocess_transcript),
         vad=ctx.proc.userdata["vad"],
         llm=PipelineOnlyLLM(),
         tts=voice.default.tts,

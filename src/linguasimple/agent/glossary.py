@@ -1,8 +1,15 @@
 """Glossary retrieval for the explain-term tool.
 
-Deterministic lookup over a small curated glossary: exact term match first, then match after
-removing Hebrew one-letter prefixes (הנוגדי -> נוגדי), then substring match. A vector index
-is unnecessary at this size; every result carries its entry id and the glossary's source.
+Deterministic lookup over a small curated glossary, in order:
+1. the exact term, then the term without Hebrew one-letter prefixes (הנוגדי -> נוגדי)
+2. an inflected form (hebrew.inflection): prefixes, plural, feminine and construct endings and
+   ו/י spelling variants are undone word by word, so "לתופעות הלוואי" finds "תופעת לוואי" and
+   "ביופסיות" finds "ביופסיה"; English plurals likewise ("biopsies")
+3. whole-word containment: the query's words appear in a term in order, or the reverse
+   ("blood thinner medication"), or a run of the query's words is an inflected form of a term
+   ("הפניות לרופא"). Not raw substrings: "דלק" (fuel) is not "דלקת".
+A vector index is unnecessary at this size; every result carries its entry id and the
+glossary's source.
 """
 
 from __future__ import annotations
@@ -12,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from linguasimple.core.types import Lang
+from linguasimple.hebrew.inflection import phrase_matches
 
 _HE_PREFIXES = "ובכלמהש"
 
@@ -36,6 +44,16 @@ def _without_prefixes(term: str) -> list[str]:
     return variants
 
 
+def _contains_words(text: str, part: str) -> bool:
+    return f" {part} " in f" {text} "
+
+
+def _contains_term(query: str, term: str) -> bool:
+    """Some run of the query's words is an inflected form of the term ("הפניות לרופא")."""
+    words, n = query.split(), len(term.split())
+    return any(phrase_matches(" ".join(words[i : i + n]), term) for i in range(len(words) - n + 1))
+
+
 class Glossary:
     def __init__(self, path: Path) -> None:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -58,8 +76,14 @@ class Glossary:
                 return [self._index[variant]]
         hits: list[GlossaryEntry] = []
         for key, entry in self._index.items():
-            overlaps = (key in query or query in key) and len(min(key, query, key=len)) >= 3
-            if overlaps and entry not in hits:
+            if entry not in hits and phrase_matches(query, key):
+                hits.append(entry)
+        if hits:
+            return hits[:limit]
+        for key, entry in self._index.items():
+            shorter, longer = sorted((key, query), key=len)
+            overlaps = _contains_words(longer, shorter) and len(shorter) >= 3
+            if entry not in hits and (overlaps or _contains_term(query, key)):
                 hits.append(entry)
         return hits[:limit]
 
