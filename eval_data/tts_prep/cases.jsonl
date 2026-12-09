@@ -33,7 +33,7 @@
 {"id": "stress-suffering", "category": "stress", "source": "The medicine reduces the suffering.", "display": "התרופה מפחיתה את הסבל.", "targets": {"הסבל": "הַסֵּבֶל"}}
 {"id": "stress-capital", "category": "stress", "source": "Jerusalem is the capital of Israel.", "display": "ירושלים היא הבירה של ישראל.", "manual_only": "הבירה: stress on the last syllable (biRA, capital), not BIra (beer); nikud is the same for both"}
 {"id": "num-gender-mixed", "category": "number_gender", "source": "She has 3 daughters and 4 sons.", "display": "יש לה 3 בנות ו-4 בנים.", "speech_plain": "יש לה שלוש בנות וארבעה בנים."}
-{"id": "num-decimal-litre", "category": "measurement", "source": "Drink 1.5 litres of water a day.", "display": "שתו 1.5 ליטר מים ביום.", "speech_plain": "שתו ליטר וחצי מים ביום.", "known_gap": "decimals are read digit by digit (אחת נקודה חמש), not as וחצי"}
+{"id": "num-decimal-litre", "category": "measurement", "source": "Drink 1.5 litres of water a day.", "display": "שתו 1.5 ליטר מים ביום.", "speech_plain": "שתו ליטר וחצי מים ביום."}
 {"id": "num-shekel-sign", "category": "currency", "source": "Delivery costs 20 shekels.", "display": "המשלוח עולה 20 ₪.", "speech_plain": "המשלוח עולה עשרים שקלים."}
 {"id": "mix-zoom", "category": "mixed", "source": "Open Zoom on your iPhone.", "display": "פתחו את Zoom באייפון.", "speech_plain": "פתחו את Zoom באייפון."}
 {"id": "ent-foreign-name", "category": "named_entity", "source": "Professor Michael Jordan teaches at Berkeley.", "display": "פרופסור מייקל ג׳ורדן מלמד בברקלי.", "manual_only": "foreign names read as in English: Michael (MAI-kel), Jordan, Berkeley (BER-kli), not Hebrew-style readings"}

@@ -15,6 +15,8 @@ from linguasimple.clts.strategies import StrategyContext
 from linguasimple.core.gate import SpeakableText, SpeechGateError, ValidatedOutput
 from linguasimple.core.settings import AppConfig, Secrets, load_config, load_secrets
 from linguasimple.core.types import CLTSRequest, Lang
+from linguasimple.hebrew.homophones import Corrector, build_corrector, correct_transcript
+from linguasimple.hebrew.itn import itn_transcript
 from linguasimple.hebrew.morphology import DictaBertAnalyzer, MorphAnalyzer, load_analyzer
 from linguasimple.nlu.llm_nlu import LLMNLU
 from linguasimple.providers.asr import (
@@ -38,7 +40,7 @@ from linguasimple.speech_prep.g2p import RenikudG2P
 from linguasimple.speech_prep.nikud import Diacritizer, LLMDiacritizer, LocalDiacritizer
 from linguasimple.speech_prep.prepare import SpeechPreparer
 from linguasimple.speech_prep.pronunciation import DictaRenikudDiacritizer, RenikudDiacritizer
-from linguasimple.validation.judge import Judge
+from linguasimple.validation.judge import Judge, TransliterationCheck
 from linguasimple.validation.pipeline import CLTSPipeline, Outcome, Reviser, Validator
 
 log = logging.getLogger(__name__)
@@ -167,6 +169,13 @@ class PipelineResult:
     tts_error: str | None = None
 
 
+def build_homophones(config: AppConfig, morph: MorphAnalyzer | None) -> Corrector | None:
+    """Homophone respelling for Hebrew transcripts, when enabled and DictaBERT is available."""
+    if config.asr.hebrew_homophones == "off" or not isinstance(morph, DictaBertAnalyzer):
+        return None
+    return build_corrector(morph, config.asr.homophone_margin)
+
+
 class Orchestrator:
     def __init__(
         self,
@@ -183,7 +192,10 @@ class Orchestrator:
         self.tts = tts
         self.asr = asr
         self.morph = morph
-        self.nlu = LLMNLU(llm, self.prompts, config.llm.model(config.nlu.model_role))
+        self.homophones = build_homophones(config, morph)
+        self.nlu = LLMNLU(
+            llm, self.prompts, config.llm.model(config.nlu.model_role), config.nlu.prompt_version
+        )
         self.explainer = ExplainAgent(
             llm, Glossary(config.path(config.paths.glossary)), config.llm.model("generation")
         )
@@ -191,7 +203,13 @@ class Orchestrator:
         judge = Judge(llm, self.prompts, config.llm.model("judge")) if judge_enabled else None
         self.pipeline = CLTSPipeline(
             strategy_ctx=ctx,
-            validator=Validator(judge, morph),
+            validator=Validator(
+                judge,
+                morph,
+                TransliterationCheck(llm, self.prompts, config.llm.model("judge"))
+                if judge_enabled
+                else None,
+            ),
             reviser=Reviser(llm, self.prompts, config.llm.model("generation")),
             max_refinements=config.clts.max_refinements,
         )
@@ -245,7 +263,14 @@ class Orchestrator:
     def transcribe(self, audio: Path | bytes, language: Lang | None = None) -> Transcript:
         if self.asr is None:
             raise RuntimeError("no ASR provider configured")
-        return self.asr.transcribe(audio, language)
+        return self.postprocess_transcript(self.asr.transcribe(audio, language))
+
+    def postprocess_transcript(self, transcript: Transcript) -> Transcript:
+        """Hebrew transcripts: homophones respelled, then number words written as numbers."""
+        transcript = correct_transcript(transcript, self.homophones)
+        if self.config.asr.hebrew_itn:
+            transcript = itn_transcript(transcript)
+        return transcript
 
     def simplify(self, request: CLTSRequest) -> Outcome:
         return self.pipeline.run(request)

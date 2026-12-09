@@ -14,15 +14,15 @@
 | fleurs | en | clean | ivrit | 100 | 29.4% | 22.2%–37.7% | 23.7% | 80% (40) | 0.02 | 0% |
 | fleurs | en | clean | openai | 100 | 4.1% | 2.9%–5.6% | 1.7% | 98% (40) | 0.10 | — |
 | fleurs | en | clean | whisper | 100 | 5.1% | 3.8%–6.6% | 2.1% | 95% (40) | 0.02 | 100% |
-| fleurs | he | 10 | ivrit | 100 | 31.0% | 25.6%–36.7% | 15.6% | 71% (34) | 0.03 | — |
-| fleurs | he | 10 | openai | 100 | 30.4% | 25.0%–36.4% | 17.1% | 68% (34) | 0.11 | — |
-| fleurs | he | 10 | whisper | 100 | 44.4% | 38.6%–50.1% | 20.2% | 59% (34) | 0.02 | — |
-| fleurs | he | 5 | ivrit | 100 | 42.8% | 37.2%–48.6% | 21.5% | 62% (34) | 0.03 | — |
-| fleurs | he | 5 | openai | 100 | 40.0% | 34.0%–46.4% | 22.8% | 68% (34) | 0.12 | — |
-| fleurs | he | 5 | whisper | 100 | 56.6% | 51.1%–61.9% | 27.7% | 53% (34) | 0.02 | — |
-| fleurs | he | clean | ivrit | 100 | 21.2% | 16.2%–26.7% | 11.2% | 74% (34) | 0.03 | 100% |
-| fleurs | he | clean | openai | 100 | 20.7% | 15.8%–26.6% | 11.7% | 76% (34) | 0.11 | — |
-| fleurs | he | clean | whisper | 100 | 30.4% | 25.0%–36.2% | 14.1% | 65% (34) | 0.02 | 92% |
+| fleurs | he | 10 | ivrit | 100 | 30.9% | 25.4%–36.5% | 15.6% | 71% (34) | 0.03 | — |
+| fleurs | he | 10 | openai | 100 | 30.2% | 24.9%–36.2% | 17.1% | 68% (34) | 0.11 | — |
+| fleurs | he | 10 | whisper | 100 | 44.2% | 38.4%–50.1% | 20.2% | 59% (34) | 0.02 | — |
+| fleurs | he | 5 | ivrit | 100 | 42.7% | 37.0%–48.5% | 21.5% | 62% (34) | 0.03 | — |
+| fleurs | he | 5 | openai | 100 | 39.9% | 34.0%–46.4% | 22.8% | 68% (34) | 0.12 | — |
+| fleurs | he | 5 | whisper | 100 | 56.5% | 51.0%–61.8% | 27.7% | 53% (34) | 0.02 | — |
+| fleurs | he | clean | ivrit | 100 | 21.1% | 16.1%–26.6% | 11.2% | 74% (34) | 0.03 | 100% |
+| fleurs | he | clean | openai | 100 | 20.6% | 15.8%–26.5% | 11.7% | 76% (34) | 0.11 | — |
+| fleurs | he | clean | whisper | 100 | 30.2% | 25.0%–36.0% | 14.1% | 65% (34) | 0.02 | 92% |
 
 WER/CER after normalization (no punctuation or nikud; Hebrew digits read as words; number-word gender ignored). RTF = processing time / audio time (lower is faster); cached results are excluded from RTF. Language ID = how often the local model's own language detection names the spoken language (clean audio; transcription itself always gets the true language as a hint).
 
@@ -43,10 +43,10 @@ WER/CER after normalization (no punctuation or nikud; Hebrew digits read as word
 | fleurs | he | 10 | ivrit | whisper | -13.4% | -16.5% to -10.5% | <0.001 |
 | fleurs | he | 10 | openai | whisper | -14.0% | -17.5% to -10.9% | <0.001 |
 | fleurs | he | 5 | ivrit | openai | +2.8% | +0.2% to +5.5% | 0.044 |
-| fleurs | he | 5 | ivrit | whisper | -13.8% | -16.6% to -11.1% | <0.001 |
+| fleurs | he | 5 | ivrit | whisper | -13.8% | -16.6% to -11.2% | <0.001 |
 | fleurs | he | 5 | openai | whisper | -16.6% | -19.8% to -13.5% | <0.001 |
 | fleurs | he | clean | ivrit | openai | +0.5% | -1.4% to +2.6% | 0.647 |
-| fleurs | he | clean | ivrit | whisper | -9.1% | -11.8% to -6.8% | <0.001 |
+| fleurs | he | clean | ivrit | whisper | -9.2% | -11.8% to -6.8% | <0.001 |
 | fleurs | he | clean | openai | whisper | -9.7% | -12.6% to -7.0% | <0.001 |
 
 Negative = A has fewer errors. Paired bootstrap over utterances (2000 resamples); p is two-sided.

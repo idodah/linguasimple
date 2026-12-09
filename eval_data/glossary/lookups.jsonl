@@ -1,0 +1,81 @@
+{"query": "דלקות", "expected": "inflammation", "split": "dev"}
+{"query": "הדלקת", "expected": "inflammation", "split": "dev"}
+{"query": "בדלקות", "expected": "inflammation", "split": "dev"}
+{"query": "ביופסיות", "expected": "biopsy", "split": "dev"}
+{"query": "הביופסיות", "expected": "biopsy", "split": "dev"}
+{"query": "הפניות", "expected": "referral", "split": "dev"}
+{"query": "להפניות", "expected": "referral", "split": "dev"}
+{"query": "תופעות הלוואי", "expected": "side_effect", "split": "dev"}
+{"query": "לתופעות הלוואי", "expected": "side_effect", "split": "dev"}
+{"query": "תופעת הלוואי", "expected": "side_effect", "split": "dev"}
+{"query": "מדללי הדם", "expected": "anticoagulant", "split": "dev"}
+{"query": "נוגדת קרישה", "expected": "anticoagulant", "split": "dev"}
+{"query": "נוגדות קרישה", "expected": "anticoagulant", "split": "dev"}
+{"query": "בקופת החולים", "expected": "health_fund", "split": "dev"}
+{"query": "קופות החולים", "expected": "health_fund", "split": "dev"}
+{"query": "לקופות חולים", "expected": "health_fund", "split": "dev"}
+{"query": "המינונים", "expected": "dosage", "split": "dev"}
+{"query": "כרוניות", "expected": "chronic", "split": "dev"}
+{"query": "כרוניים", "expected": "chronic", "split": "dev"}
+{"query": "המחלות הכרוניות", "expected": "chronic", "split": "dev"}
+{"query": "חריפות", "expected": "acute", "split": "dev"}
+{"query": "חריפים", "expected": "acute", "split": "dev"}
+{"query": "התוויות הנגד", "expected": "contraindication", "split": "dev"}
+{"query": "בהתוויות נגד", "expected": "contraindication", "split": "dev"}
+{"query": "יתר לחץ הדם", "expected": "hypertension", "split": "dev"}
+{"query": "ללחץ דם גבוה", "expected": "hypertension", "split": "dev"}
+{"query": "ייפויי כוח", "expected": "power_of_attorney", "split": "dev"}
+{"query": "בייפוי הכוח", "expected": "power_of_attorney", "split": "dev"}
+{"query": "התקנות", "expected": "regulations", "split": "dev"}
+{"query": "בתקנות", "expected": "regulations", "split": "dev"}
+{"query": "האנטיביוטיקה", "expected": "antibiotic", "split": "dev"}
+{"query": "אנטיביוטיקות", "expected": "antibiotic", "split": "dev"}
+{"query": "הארנונה", "expected": "arnona", "split": "dev"}
+{"query": "הביטוח הלאומי", "expected": "national_insurance", "split": "dev"}
+{"query": "בביטוח הלאומי", "expected": "national_insurance", "split": "dev"}
+{"query": "דימומים בקיבה", "expected": "gi_bleeding", "split": "dev"}
+{"query": "הדימום בקיבה", "expected": "gi_bleeding", "split": "dev"}
+{"query": "השתתפויות עצמיות", "expected": "copayment", "split": "dev"}
+{"query": "מינון", "expected": "dosage", "split": "dev"}
+{"query": "biopsies", "expected": "biopsy", "split": "dev"}
+{"query": "side-effects", "expected": "side_effect", "split": "dev"}
+{"query": "דלתות", "expected": null, "split": "dev"}
+{"query": "דלק", "expected": null, "split": "dev"}
+{"query": "תקן", "expected": null, "split": "dev"}
+{"query": "תקווה", "expected": null, "split": "dev"}
+{"query": "מינוי", "expected": null, "split": "dev"}
+{"query": "ביטוי", "expected": null, "split": "dev"}
+{"query": "כרובית", "expected": null, "split": "dev"}
+{"query": "חריץ", "expected": null, "split": "dev"}
+{"query": "הפנים", "expected": null, "split": "dev"}
+{"query": "קופה", "expected": null, "split": "dev"}
+{"query": "מדליות", "expected": null, "split": "dev"}
+{"query": "תופעה", "expected": null, "split": "dev"}
+{"query": "קרישים", "expected": null, "split": "dev"}
+{"query": "ארנבות", "expected": null, "split": "dev"}
+{"query": "ביופיזיקה", "expected": null, "split": "dev"}
+{"query": "ההתוויות", "expected": "contraindication", "split": "test"}
+{"query": "לקופת החולים", "expected": "health_fund", "split": "test"}
+{"query": "ולתקנות", "expected": "regulations", "split": "test"}
+{"query": "שהמינונים", "expected": "dosage", "split": "test"}
+{"query": "והביופסיה", "expected": "biopsy", "split": "test"}
+{"query": "מדללות דם", "expected": "anticoagulant", "split": "test"}
+{"query": "נוגדי הקרישה", "expected": "anticoagulant", "split": "test"}
+{"query": "החריפה", "expected": "acute", "split": "test"}
+{"query": "דלקתיים", "expected": "inflammation", "split": "test"}
+{"query": "דלקתית", "expected": "inflammation", "split": "test"}
+{"query": "תופעות לוואי קשות", "expected": "side_effect", "split": "test"}
+{"query": "ייפוי הכוח המתמשך", "expected": "power_of_attorney", "split": "test"}
+{"query": "ארנונות", "expected": "arnona", "split": "test"}
+{"query": "ההפנייה", "expected": "referral", "split": "test"}
+{"query": "הפניות לרופא", "expected": "referral", "split": "test"}
+{"query": "antibiotics", "expected": "antibiotic", "split": "test"}
+{"query": "copayments", "expected": "copayment", "split": "test"}
+{"query": "תוצאות", "expected": null, "split": "test"}
+{"query": "קופסה", "expected": null, "split": "test"}
+{"query": "דלתיים", "expected": null, "split": "test"}
+{"query": "מינהל", "expected": null, "split": "test"}
+{"query": "הפנינה", "expected": null, "split": "test"}
+{"query": "כרוב", "expected": null, "split": "test"}
+{"query": "לחצים", "expected": null, "split": "test"}
+{"query": "ביטוחים", "expected": null, "split": "test"}

@@ -171,3 +171,32 @@ def test_unknown_intent_gets_help(setup) -> None:
     script.frames.append({"intent": "UNKNOWN"})
     turn = conv.handle(session, "שלום")
     assert turn.kind == "clarify" and turn.frame.intent is Intent.UNKNOWN
+
+
+def test_request_then_its_text_in_the_next_turn(setup) -> None:
+    """Voice: "translate the following text", a pause, then the text as its own turn."""
+    conv, script, _, _, session = setup
+    script.frames.append({"intent": "TRANSLATE_AND_SIMPLIFY", "source_text": None})
+    first = conv.handle(session, "I want to simplify and translate the following text.")
+    assert first.kind == "clarify" and session.pending is not None
+    script.frames.append({"intent": "UNKNOWN"})  # the text alone carries no request
+    turn = conv.handle(session, EN_TEXT)
+    assert turn.kind == "clts" and turn.pipeline is not None
+    request = turn.pipeline.outcome.result.request
+    assert (request.source_text, request.target_lang, request.task) == (
+        EN_TEXT,
+        Lang.HE,
+        "translate_simplify",
+    )
+    assert session.pending is None
+
+
+def test_pending_request_dropped_for_another_request(setup) -> None:
+    conv, script, _, _, session = setup
+    script.frames.append({"intent": "SIMPLIFY", "source_text": None})
+    conv.handle(session, "Simplify this")
+    script.frames.append({"intent": "EXPLAIN_TERM", "term": "נוגדי קרישה"})
+    assert conv.handle(session, "מה זה נוגדי קרישה?").kind == "explanation"
+    assert session.pending is None
+    script.frames.append({"intent": "UNKNOWN"})
+    assert conv.handle(session, EN_TEXT).kind == "clarify"  # no longer waiting for a text

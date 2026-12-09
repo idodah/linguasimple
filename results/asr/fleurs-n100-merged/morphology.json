@@ -1,0 +1,137 @@
+{
+  "fleurs/ivrit/10": {
+    "n": 100,
+    "wer": 0.3085,
+    "morpheme_er": 0.2697,
+    "spelling_tolerant_wer": 0.2859,
+    "word_errors": {
+      "deleted": 106,
+      "other": 317,
+      "prefix": 47,
+      "inserted": 30,
+      "spelling": 37,
+      "prefix+spelling": 3,
+      "inflection": 6
+    }
+  },
+  "fleurs/ivrit/5": {
+    "n": 100,
+    "wer": 0.4266,
+    "morpheme_er": 0.3791,
+    "spelling_tolerant_wer": 0.4023,
+    "word_errors": {
+      "deleted": 136,
+      "other": 483,
+      "prefix": 54,
+      "inserted": 33,
+      "spelling": 38,
+      "prefix+spelling": 6,
+      "inflection": 5
+    }
+  },
+  "fleurs/ivrit/clean": {
+    "n": 100,
+    "wer": 0.2107,
+    "morpheme_er": 0.1873,
+    "spelling_tolerant_wer": 0.1876,
+    "word_errors": {
+      "deleted": 105,
+      "other": 164,
+      "prefix": 33,
+      "spelling": 35,
+      "inserted": 29,
+      "inflection": 5,
+      "prefix+spelling": 2
+    }
+  },
+  "fleurs/openai/10": {
+    "n": 100,
+    "wer": 0.3023,
+    "morpheme_er": 0.2689,
+    "spelling_tolerant_wer": 0.2842,
+    "word_errors": {
+      "deleted": 154,
+      "other": 270,
+      "prefix": 39,
+      "inflection": 11,
+      "spelling": 29,
+      "prefix+spelling": 6,
+      "inserted": 26
+    }
+  },
+  "fleurs/openai/5": {
+    "n": 100,
+    "wer": 0.3989,
+    "morpheme_er": 0.352,
+    "spelling_tolerant_wer": 0.3785,
+    "word_errors": {
+      "deleted": 190,
+      "other": 398,
+      "prefix": 43,
+      "inserted": 26,
+      "spelling": 32,
+      "inflection": 13,
+      "prefix+spelling": 4
+    }
+  },
+  "fleurs/openai/clean": {
+    "n": 100,
+    "wer": 0.2056,
+    "morpheme_er": 0.1873,
+    "spelling_tolerant_wer": 0.1831,
+    "word_errors": {
+      "deleted": 118,
+      "other": 142,
+      "prefix": 34,
+      "spelling": 37,
+      "inserted": 26,
+      "inflection": 6,
+      "prefix+spelling": 1
+    }
+  },
+  "fleurs/whisper/10": {
+    "n": 100,
+    "wer": 0.4424,
+    "morpheme_er": 0.3898,
+    "spelling_tolerant_wer": 0.4147,
+    "word_errors": {
+      "other": 492,
+      "deleted": 134,
+      "prefix": 57,
+      "inserted": 38,
+      "spelling": 42,
+      "inflection": 17,
+      "prefix+spelling": 3
+    }
+  },
+  "fleurs/whisper/5": {
+    "n": 100,
+    "wer": 0.565,
+    "morpheme_er": 0.5004,
+    "spelling_tolerant_wer": 0.5373,
+    "word_errors": {
+      "deleted": 164,
+      "other": 666,
+      "prefix": 65,
+      "inserted": 40,
+      "inflection": 14,
+      "spelling": 45,
+      "prefix+spelling": 6
+    }
+  },
+  "fleurs/whisper/clean": {
+    "n": 100,
+    "wer": 0.3023,
+    "morpheme_er": 0.2672,
+    "spelling_tolerant_wer": 0.2661,
+    "word_errors": {
+      "other": 275,
+      "deleted": 117,
+      "prefix": 43,
+      "inserted": 36,
+      "inflection": 6,
+      "spelling": 56,
+      "prefix+spelling": 2
+    }
+  }
+}

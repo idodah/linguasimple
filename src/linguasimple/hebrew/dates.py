@@ -1,10 +1,11 @@
 """Hebrew dates and times for TTS.
 
-- 31/03/2027, 31.3.27      -> שלושים ואחד במרץ אלפיים עשרים ושבע
-- 31 במרץ (2027)           -> שלושים ואחד במרץ (the year is read by the number verbalizer)
-- 10:30, 14:15, 08:00      -> עשר וחצי, ארבע עשרה ורבע, שמונה
+- numeric dates (day/month/year with / or ., and ISO year-month-day) as day, month name, year
+- a day with a Hebrew month name (the year is read by the number verbalizer)
+- clock times and time ranges, with quarter and half past as words
+- weekdays written as letters with a geresh, alone or as a range
 
-Day of month is masculine ("אחד במאי"); years and clock hours use the feminine counting form.
+Day of month is masculine; years and clock hours use the feminine counting form.
 Runs before number verbalization, which leaves anything with "/" or ":" alone.
 """
 
@@ -24,6 +25,16 @@ _NUMERIC_DATE = re.compile(
 # Speech transcribers sometimes write dates with spaces ("12 01 2027"). Only accepted with a
 # 4-digit year, so ordinary number sequences are not mistaken for dates.
 _SPACED_DATE = re.compile(_PREFIX + r"(?P<d>\d{1,2}) (?P<m>\d{1,2}) (?P<y>(?:19|20)\d{2})(?!\d)")
+_ISO_DATE = re.compile(_PREFIX + r"(?P<y>(?:19|20)\d{2})-(?P<m>\d{2})-(?P<d>\d{2})(?!\d)")
+_TIME_RANGE = re.compile(
+    _PREFIX + r"(?P<h>\d{1,2}):(?P<min>\d{2})\s?[-–]\s?(?P<h2>\d{1,2}):(?P<min2>\d{2})(?![\d:])"
+)
+WEEKDAYS = {"א": "ראשון", "ב": "שני", "ג": "שלישי", "ד": "רביעי", "ה": "חמישי", "ו": "שישי"}
+# A weekday letter after יום/ימים (with prefixes), alone or as a range (geresh or apostrophe).
+_WEEKDAY = re.compile(
+    r"(?<![א-ת])(?P<lead>[ובלמה]{0,2}(?:יום|ימים|ימי))\s+(?P<a>[א-ו])['׳]"
+    r"(?:\s?(?P<sep>[-–]|עד)\s?(?P<b>[א-ו])['׳])?"
+)
 _WORD_DATE = re.compile(_PREFIX + r"(?P<d>\d{1,2})\s+(?P<month>ב(?:" + "|".join(MONTHS) + "))")
 _TIME = re.compile(_PREFIX + r"(?P<h>\d{1,2}):(?P<min>\d{2})(?![\d:])")
 
@@ -48,8 +59,8 @@ def time_words(hour: int, minute: int) -> str:
     if minute == 30:
         return f"{h} וחצי"
     if minute <= 20:
-        return f"{h} ו{cardinal(minute, 'f')}"  # עשר וחמש, עשר ועשרים
-    return f"{h} {cardinal(minute, 'f')}"  # תשע ארבעים, שבע ארבעים וחמש
+        return f"{h} ו{cardinal(minute, 'f')}"
+    return f"{h} {cardinal(minute, 'f')}"
 
 
 def _numeric_date(m: re.Match[str]) -> str:
@@ -67,6 +78,20 @@ def _word_date(m: re.Match[str]) -> str:
     return f"{m.group('prefix') or ''}{_day(d)} {m.group('month')}"
 
 
+def _time_range(m: re.Match[str]) -> str:
+    h, mi, h2, mi2 = (int(m.group(k)) for k in ("h", "min", "h2", "min2"))
+    if h > 23 or h2 > 23 or mi > 59 or mi2 > 59:
+        return m.group(0)
+    return f"{m.group('prefix') or ''}{time_words(h, mi)} עד {time_words(h2, mi2)}"
+
+
+def _weekday(m: re.Match[str]) -> str:
+    spoken = f"{m.group('lead')} {WEEKDAYS[m.group('a')]}"
+    if m.group("b"):
+        spoken += f" עד {WEEKDAYS[m.group('b')]}"
+    return spoken
+
+
 def _time(m: re.Match[str]) -> str:
     hour, minute = int(m.group("h")), int(m.group("min"))
     if hour > 23 or minute > 59:
@@ -75,7 +100,10 @@ def _time(m: re.Match[str]) -> str:
 
 
 def verbalize_dates_and_times(text: str) -> str:
+    text = _WEEKDAY.sub(_weekday, text)
+    text = _ISO_DATE.sub(_numeric_date, text)
     text = _NUMERIC_DATE.sub(_numeric_date, text)
     text = _SPACED_DATE.sub(_numeric_date, text)
     text = _WORD_DATE.sub(_word_date, text)
+    text = _TIME_RANGE.sub(_time_range, text)
     return _TIME.sub(_time, text)

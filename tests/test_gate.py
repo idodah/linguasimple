@@ -15,7 +15,7 @@ from linguasimple.core.gate import (
 from linguasimple.core.settings import OpenAITTSConfig
 from linguasimple.core.types import Lang, OutcomeStatus
 from linguasimple.providers.tts import OpenAITTS
-from linguasimple.speech_prep.prepare import normalize_for_speech, prepare_for_speech
+from linguasimple.speech_prep.prepare import SpeechPreparer, normalize_for_speech
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "linguasimple"
 
@@ -50,12 +50,12 @@ def test_tts_rejects_anything_but_speakable(value: object) -> None:
 
 def test_speech_prep_requires_validated_output() -> None:
     with pytest.raises(TypeError):
-        prepare_for_speech("raw text")  # type: ignore[arg-type]
+        SpeechPreparer().prepare("raw text")  # type: ignore[arg-type]
 
 
 def test_prepare_keeps_language_and_normalizes() -> None:
     validated = _mint_validated("**שלום**\n- פריט ראשון\n‏סוף.", Lang.HE, OutcomeStatus.VERIFIED)
-    speakable = prepare_for_speech(validated)
+    speakable = SpeechPreparer().prepare(validated)
     assert speakable.language is Lang.HE
     assert speakable.text == "שלום. פריט ראשון. סוף."
 

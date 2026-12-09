@@ -108,7 +108,8 @@ def test_conversation_and_voice_share_one_prepared_text() -> None:
     assert HE in turn.reply and "ַ" not in turn.reply  # chat shows the display text
 
     reply = voice_reply(turn, session, message, orchestrator.speech)
-    assert reply.speak == SPOKEN and reply.chat == HE and reply.language is Lang.HE
+    assert reply.speak == SPOKEN and reply.display == HE and reply.language is Lang.HE
+    assert reply.chat is None  # shown once, in the transcript
     assert [c["purpose"] for c in llm.calls].count("speech.diacritize.full") == 1
 
 

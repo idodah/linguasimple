@@ -3,7 +3,7 @@
 Two backends behind one protocol:
 - LLMDiacritizer: source-aware. The model sees the source text (usually English), the Hebrew
   display text and the speech text, and vocalizes the speech text. Homographs are resolved by
-  the source meaning and the Hebrew context: "The barber read a book" -> הַסַּפָּר קָרָא סֵפֶר.
+  the source meaning and the Hebrew context.
 - LocalDiacritizer: dicta-il/dictabert-large-char-menaked on this machine (no source text,
   full nikud only).
 
@@ -74,8 +74,8 @@ def _clusters(text: str) -> list[list[str]]:
 
 def restore_matres(plain: str, vocalized: str) -> str | None:
     """Put back vowel letters (ו, י) that a diacritizer dropped by switching to the defective
-    dictionary spelling (שולחן -> שֻׁלְחָן, חום -> חֹם), carrying the vowel onto the letter:
-    holam + ו -> וֹ, qubuts + ו -> וּ (שׁוּלְחָן, חוֹם). Also moves holam/qubuts onto a bare
+    dictionary spelling, carrying the vowel onto the letter: holam + ו -> וֹ, qubuts + ו -> וּ.
+    Also moves holam/qubuts onto a bare
     ו that follows it. Returns None if the texts differ in any other way."""
     want = [c for c, _ in _clusters(strip_nikud(plain))]
     have = _clusters(vocalized)
@@ -101,6 +101,9 @@ def restore_matres(plain: str, vocalized: str) -> str | None:
     return unicodedata.normalize("NFC", "".join(c + m for c, m in out))
 
 
+_SHEVA, _PATAH, _QAMATS, _HIRIQ, _TSERE = "ְ", "ַ", "ָ", "ִ", "ֵ"
+
+
 _IGNORED_MARKS = re.compile("[֑-ֽ֯]")  # cantillation, stress, meteg
 
 
@@ -109,7 +112,7 @@ def merge_given_nikud(given: str, predicted: str) -> tuple[str, int]:
     marks takes the prediction; a letter with given marks keeps them, unless the prediction
     contains every one of them (then the fuller prediction is used). So a fully vocalized word
     stays as written, a partly vocalized word is completed around its given marks, and a
-    prefix in front of a vocalized word (ה + רַמַטְכָּל) still gets nikud.
+    prefix in front of a vocalized word still gets nikud.
     Returns the merged text and the number of words where given marks overrode the model.
     Both texts must have the same letters; otherwise the prediction is returned unchanged."""
     g_clusters, p_clusters = _clusters(given), _clusters(predicted)

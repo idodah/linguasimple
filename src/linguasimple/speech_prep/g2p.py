@@ -2,8 +2,7 @@
 
 RenikudPlus reads unvocalized Hebrew and predicts, for every letter, a consonant (b or v, k or
 χ, ʃ or s, silent, ...), a vowel (a e i o u or none) and whether the syllable is stressed. Its
-own wrapper joins these into IPA ("hasapˈaʁ kaʁˈa sˈefeʁ"). It can condition on the speaker's
-and the listener's gender (אני רוצֶה / רוצָה, את / אתה).
+own wrapper joins these into IPA. It can condition on the speaker's and the listener's gender.
 
 No TTS engine used here accepts IPA (Gemini, OpenAI and ElevenLabs take plain text), so the IPA
 is never sent to TTS. The per-letter predictions are turned into what the engines do read:
@@ -11,7 +10,7 @@ nikud (dagesh for b/k/p, shin/sin dots, vowel points) and optionally a stress ma
 also compared with Dicta's nikud to find words the two models read differently.
 
 Input must be unvocalized: the model was trained on plain letters and turns nikud into noise
-(tested: "הַסַּפָּר" -> "haַsaַּpˈaָּʁ"). Callers strip nikud and merge explicit nikud back.
+(tested: the marks come back inside the IPA). Callers strip nikud and merge explicit nikud back.
 
 The model's wrapper (renikud_onnx.py) is code from the model repository. It is downloaded at a
 pinned, reviewed revision (it imports only numpy and onnxruntime; no network or file writes).
@@ -277,7 +276,7 @@ def word_to_nikud(word: str, phones: tuple[Phone, ...], stress_marks: str = "off
         elif silent_vav and p.vowel == "o":
             m += HOLAM  # holam male
         elif silent_vav and not p.vowel and prev is not None and prev.vowel in ("o", "u"):
-            # mater after o/u: the vowel moves onto the ו (בּוֹקֶר, שׁוּק)
+            # mater after o/u: the vowel moves onto the ו
             marks[prev.index] = marks.get(prev.index, "").replace(_VOWEL_TO_NIKUD[prev.vowel], "")
             m += HOLAM if prev.vowel == "o" else DAGESH
         elif p.vowel:
@@ -363,7 +362,7 @@ def nikud_readings(word: str) -> list[LetterReading]:
                 out[-1] = LetterReading(prev.letter, frozenset(vav_vowel), prev.hard, prev.shin)
                 reading = LetterReading(letter, frozenset({""}), None, None)
             elif vav_vowel:
-                reading = LetterReading(letter, frozenset(vav_vowel), None, None)  # וּ, אוֹ
+                reading = LetterReading(letter, frozenset(vav_vowel), None, None)
         out.append(reading)
     return out
 

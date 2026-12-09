@@ -77,14 +77,15 @@ class OpenAITTSConfig(BaseModel):
 class GeminiTTSConfig(BaseModel):
     """Gemini API speech generation (generateContent with an AUDIO response)."""
 
-    model: str = "gemini-3.1-flash-tts-preview"
+    model: str = "gemini-3.8-flash-tts"
     voice: str = "Kore"  # prebuilt voice name
     # Delivery style, sent only in the structured `speech_metadata` field, never in the text
     # (the docs warn that instructions in the text may be read aloud). None = not sent.
     style: str | None = None
     # Whether the model accepts `speech_metadata` on a part (documented for the 3.8 models,
-    # not for 3.1 preview). When false, `style` is ignored and a warning is logged.
-    style_supported: bool = False
+    # 3.1 preview rejects it). When false, `style` is ignored and a warning is logged, and
+    # there is no pace control.
+    style_supported: bool = True
     language_code: str | None = None  # speechConfig.languageCode; he-IL is not in the list
     base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     timeout_s: float = 60
@@ -126,14 +127,22 @@ class ASRConfig(BaseModel):
     model: str = "gpt-transcribe"
     hebrew: str = "api"  # ivrit | api
     hebrew_local: str = "ivrit"  # key in `local` used for Hebrew
+    live_hebrew: str = "api"  # ivrit | api: Hebrew in the real-time voice agent
     device: str = "auto"
     compute_type: str = "auto"
     beam_size: int = 1
     local: dict[str, LocalASRModel] = Field(default_factory=dict)
+    # Hebrew transcripts: respell homophones (letters that sound the same) from context with
+    # DictaBERT (hebrew.homophones); needs the `morph` extra, else off.
+    hebrew_homophones: Literal["off", "correct"] = "correct"
+    homophone_margin: float = 6.0  # log-probability gain needed to change a word
+    # Hebrew transcripts: number words written as numbers (hebrew.itn)
+    hebrew_itn: bool = True
 
 
 class NLUConfig(BaseModel):
     model_role: str = "mini"
+    prompt_version: str = "1"  # configs/prompts/nlu*.yaml
 
 
 class HebrewConfig(BaseModel):
@@ -153,16 +162,16 @@ class RenikudConfig(BaseModel):
     revision: str = "679c56ca449d41873fb8ff7711ddf7563d28198f"  # pinned: reviewed wrapper code
     model_file: str = "model_int8.onnx"  # or model.onnx (fp32, 1.2 GB; card: 86.2 vs 85.9)
     wrapper_file: str = "renikud_onnx.py"
-    # Gender conditioning: who speaks (first person: אני רוצה / רוצָה) and who is addressed
-    # (את / אתה). unknown lets the model decide from context.
+    # Gender conditioning: who speaks (first-person forms) and who is addressed (second-person
+    # forms). unknown lets the model decide from context.
     speaker_gender: Literal["unknown", "male", "female"] = "unknown"
     listener_gender: Literal["unknown", "male", "female"] = "unknown"
     # dicta_renikud: when Dicta's reading of a word differs from RenikudPlus's.
     #   dicta:   keep Dicta's nikud (the conflict is reported)
     #   renikud: use the nikud derived from RenikudPlus for that word
     conflict_policy: Literal["dicta", "renikud"] = "renikud"
-    # Stress mark (U+05AB, ole) from RenikudPlus: off | non_final (only words not stressed on
-    # the last syllable, Hebrew's default) | all. Whether a TTS engine follows it is untested.
+    # Stress mark (U+05AB, ole) in the speech text: off | non_final (every word RenikudPlus
+    # stresses before the last syllable, Hebrew's default) | all.
     stress_marks: Literal["off", "non_final", "all"] = "off"
 
 
@@ -173,7 +182,7 @@ class HebrewSpeechConfig(BaseModel):
     # llm = OpenAI model; local = Dicta; renikud = RenikudPlus (nikud derived from its
     # phonemes); dicta_renikud = Dicta nikud checked and stress-marked by RenikudPlus
     backend: Literal["llm", "local", "renikud", "dicta_renikud"] = "llm"
-    source_aware: bool = True  # llm backend: also send the source (e.g. English) text
+    source_aware: bool = True  # llm backend: also send the source text
     normalize: bool = True  # numbers, dates, units, acronyms as words (off = baseline)
     model_role: str = "mini"  # key under llm.models for the llm backend
     prompt_version: str = "v1"
@@ -182,23 +191,15 @@ class HebrewSpeechConfig(BaseModel):
         revision="4dfc20b94565d7868e1c8c00bf039d38c071a062",
     )
     renikud: RenikudConfig = Field(default_factory=RenikudConfig)
+    # The definite article hidden after ב/כ/ל, from grammar and the English source
+    # (speech_prep.articles); needs DictaBERT.
+    hidden_article: bool = True
     max_chars: int = 1500  # longer texts are spoken without nikud (latency)
     latin_acronyms: Literal["spell", "keep"] = "spell"
 
 
 class SpeechPrepConfig(BaseModel):
     hebrew: HebrewSpeechConfig = Field(default_factory=HebrewSpeechConfig)
-
-
-UITab = Literal["ask", "translate_simplify", "live_voice", "research"]
-
-
-class UIConfig(BaseModel):
-    # Which web app tabs to show (the order on screen is fixed). Hidden tabs keep their code.
-    tabs: list[UITab] = Field(
-        default_factory=lambda: ["ask", "translate_simplify", "live_voice", "research"],
-        min_length=1,
-    )
 
 
 class AppConfig(BaseModel):
@@ -210,7 +211,6 @@ class AppConfig(BaseModel):
     speech_prep: SpeechPrepConfig = Field(default_factory=SpeechPrepConfig)
     tts: TTSConfig
     paths: PathsConfig = Field(default_factory=PathsConfig)
-    ui: UIConfig = Field(default_factory=UIConfig)
     root: Path = Field(default_factory=Path.cwd, exclude=True)
 
     def path(self, relative: str) -> Path:

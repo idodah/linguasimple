@@ -58,3 +58,14 @@ def test_unknown_prompt(prompts: PromptRegistry, clts: PromptSet) -> None:
         prompts.get(PROMPT_FAMILY, "99")
     with pytest.raises(PromptNotFound):
         clts.render("nope")
+
+
+def test_configured_nlu_prompt_exists_and_keeps_v1(prompts: PromptRegistry) -> None:
+    """v2 narrows REGENERATE_RESPONSE (small talk after an answer is UNKNOWN); v1 stays for the
+    results it produced."""
+    from linguasimple.core.settings import load_config
+
+    version = load_config().nlu.prompt_version
+    assert "1" in prompts.versions("nlu") and version in prompts.versions("nlu")
+    system = prompts.get("nlu", version).render("system")
+    assert "explicitly asks" in system and "small talk" in system

@@ -164,7 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     notes = [
         f"- {len(requests)} requests ({args.data.as_posix()}), "
         f"{sum(r['lang'] == 'he' for r in requests)} in Hebrew",
-        f"- `llm`: route_request with `{model}` (prompt nlu@1), {fallbacks} fell back to rules; "
+        f"- `llm`: route_request with `{model}` (prompt {orchestrator.nlu.prompt_id}), "
+        f"{fallbacks} fell back to rules; "
         f"mean latency {latency}. `rules`: the keyword baseline",
         "- Only the fields in each gold frame are scored; strings compared after trimming "
         "whitespace, quotes and final punctuation",

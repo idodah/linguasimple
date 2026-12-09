@@ -1,0 +1,40 @@
+{"id": "house-the", "split": "dev", "source": "The book is in the house.", "display": "הספר בבית.", "targets": {"בבית": "definite"}}
+{"id": "house-a", "split": "dev", "source": "The book is in a house.", "display": "הספר בבית.", "targets": {"בבית": "indefinite"}}
+{"id": "doctor-the", "split": "dev", "source": "I went to the doctor yesterday.", "display": "הלכתי לרופא אתמול.", "targets": {"לרופא": "definite"}}
+{"id": "doctor-a", "split": "dev", "source": "I went to a doctor yesterday.", "display": "הלכתי לרופא אתמול.", "targets": {"לרופא": "indefinite"}}
+{"id": "notebook-a", "split": "dev", "source": "Write it in a notebook.", "display": "כתבו את זה במחברת.", "targets": {"במחברת": "indefinite"}}
+{"id": "notebook-the", "split": "dev", "source": "Write it in the notebook.", "display": "כתבו את זה במחברת.", "targets": {"במחברת": "definite"}}
+{"id": "fridge-the", "split": "dev", "source": "Keep the medicine in the fridge.", "display": "שמרו את התרופה במקרר.", "targets": {"במקרר": "definite"}}
+{"id": "fridge-a", "split": "dev", "source": "Keep it in a cold fridge.", "display": "שמרו אותה במקרר קר.", "targets": {"במקרר": "indefinite"}}
+{"id": "big-house", "split": "dev", "source": "He lives in a big house.", "display": "הוא גר בבית גדול.", "targets": {"בבית": "indefinite"}}
+{"id": "the-big-house", "split": "dev", "source": "He lives in the big house.", "display": "הוא גר בבית הגדול.", "targets": {"בבית": "definite"}}
+{"id": "my-room", "split": "dev", "source": "Wait in my room.", "display": "חכו בחדר שלי.", "targets": {"בחדר": "definite"}}
+{"id": "school", "split": "dev", "source": "She studies at a school.", "display": "היא לומדת בבית ספר.", "targets": {"בבית": "indefinite"}}
+{"id": "the-school", "split": "dev", "source": "She studies at the school near us.", "display": "היא לומדת בבית הספר הקרוב.", "targets": {"בבית": "indefinite"}}
+{"id": "nurse-the", "split": "dev", "source": "Talk to the nurse.", "display": "דברו עם האחות או פנו לאחות.", "targets": {"לאחות": "definite"}}
+{"id": "nurse-a", "split": "dev", "source": "Ask a nurse for help.", "display": "בקשו עזרה מאחות או פנו לאחות.", "targets": {"לאחות": "indefinite"}}
+{"id": "clinic-two", "split": "dev", "source": "Go to the clinic and wait in a queue.", "display": "לכו למרפאה וחכו בתור.", "targets": {"למרפאה": "definite", "בתור": "indefinite"}}
+{"id": "hospital", "split": "dev", "source": "He is in the hospital.", "display": "הוא בבית החולים.", "targets": {"בבית": "indefinite"}}
+{"id": "like-child", "split": "dev", "source": "He cried like a child.", "display": "הוא בכה כמו ילד, כילד קטן.", "targets": {"כילד": "indefinite"}}
+{"id": "cup-a", "split": "dev", "source": "Mix the powder in a glass of water.", "display": "ערבבו את האבקה בכוס מים.", "targets": {"בכוס": "indefinite"}}
+{"id": "cup-the", "split": "dev", "source": "Pour it into the glass.", "display": "מזגו את זה לכוס.", "targets": {"לכוס": "definite"}}
+{"id": "t-car-the", "split": "test", "source": "Leave the bag in the car.", "display": "השאירו את התיק ברכב.", "targets": {"ברכב": "definite"}}
+{"id": "t-car-a", "split": "test", "source": "They live in a car.", "display": "הם גרים ברכב.", "targets": {"ברכב": "indefinite"}}
+{"id": "t-pharmacy-the", "split": "test", "source": "Buy it at the pharmacy.", "display": "קנו את זה בבית המרקחת.", "targets": {"בבית": "indefinite"}}
+{"id": "t-office-a", "split": "test", "source": "She works in an office.", "display": "היא עובדת במשרד.", "targets": {"במשרד": "indefinite"}}
+{"id": "t-office-the", "split": "test", "source": "She is waiting in the office.", "display": "היא מחכה במשרד.", "targets": {"במשרד": "definite"}}
+{"id": "t-park", "split": "test", "source": "We met in a quiet park.", "display": "נפגשנו בפארק שקט.", "targets": {"בפארק": "indefinite"}}
+{"id": "t-the-park", "split": "test", "source": "We met in the new park.", "display": "נפגשנו בפארק החדש.", "targets": {"בפארק": "definite"}}
+{"id": "t-bank", "split": "test", "source": "Call the bank.", "display": "התקשרו לבנק.", "targets": {"לבנק": "definite"}}
+{"id": "t-envelope", "split": "test", "source": "Put the form in an envelope.", "display": "שימו את הטופס במעטפה.", "targets": {"במעטפה": "indefinite"}}
+{"id": "t-envelope-the", "split": "test", "source": "Put the form in the envelope.", "display": "שימו את הטופס במעטפה.", "targets": {"במעטפה": "definite"}}
+{"id": "t-my-phone", "split": "test", "source": "It is saved in my phone.", "display": "זה שמור בטלפון שלי.", "targets": {"בטלפון": "definite"}}
+{"id": "t-city-hall", "split": "test", "source": "Ask at the city hall.", "display": "שאלו בבית העירייה.", "targets": {"בבית": "indefinite"}}
+{"id": "t-teacher", "split": "test", "source": "Give it to the teacher.", "display": "תנו את זה למורה.", "targets": {"למורה": "definite"}}
+{"id": "t-teacher-a", "split": "test", "source": "Show it to a teacher.", "display": "הראו את זה למורה.", "targets": {"למורה": "indefinite"}}
+{"id": "t-box", "split": "test", "source": "The keys are in a small box.", "display": "המפתחות בקופסה קטנה.", "targets": {"בקופסה": "indefinite"}}
+{"id": "t-the-box", "split": "test", "source": "The keys are in the small box.", "display": "המפתחות בקופסה הקטנה.", "targets": {"בקופסה": "definite"}}
+{"id": "t-two", "split": "test", "source": "Sit in the waiting room and fill in a form.", "display": "שבו בחדר ההמתנה ומלאו טופס.", "targets": {"בחדר": "indefinite"}}
+{"id": "t-like", "split": "test", "source": "It works like a filter.", "display": "זה עובד כמו מסנן, כמסנן.", "targets": {"כמסנן": "indefinite"}}
+{"id": "t-and-in", "split": "test", "source": "In the morning and in the evening.", "display": "בבוקר ובערב.", "targets": {"בבוקר": "definite", "ובערב": "definite"}}
+{"id": "t-room-a", "split": "test", "source": "They gave him a bed in a room.", "display": "נתנו לו מיטה בחדר.", "targets": {"בחדר": "indefinite"}}

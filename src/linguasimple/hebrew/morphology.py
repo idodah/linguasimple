@@ -2,7 +2,8 @@
 
 One analysis per text gives, for every token: prefix segmentation, part of speech, gender /
 number / person features, lemma, dependency head and relation, plus named entities. It feeds:
-- number verbalization: "2" counts "טבליות" (feminine) -> שתי; "65" belongs to "גיל" -> label
+- number verbalization: the gender of the noun a number counts, or "label" when it counts
+  nothing
 - the agreement check: subject-verb and noun-adjective gender/number mismatches
 - Hebrew simplicity features for evaluation
 
@@ -142,6 +143,20 @@ def counted_genders(analysis: Analysis) -> dict[int, str]:
     return hints
 
 
+def preceding_genders(analysis: Analysis) -> dict[int, str]:
+    """For each number written in digits: the gender of the noun right before it in the same
+    sentence, for ordinals after a noun. Keyed like counted_genders."""
+    hints: dict[int, str] = {}
+    for i, token in enumerate(analysis.tokens):
+        digit = _DIGIT.search(token.text)
+        if digit is None or i == 0:
+            continue
+        before = analysis.tokens[i - 1]
+        if before.sentence == token.sentence and before.pos == "NOUN" and before.gender:
+            hints[token.start + digit.start()] = before.gender
+    return hints
+
+
 @dataclass
 class AgreementError:
     dependent: Token
@@ -182,7 +197,7 @@ def agreement_errors(analysis: Analysis) -> list[AgreementError]:
             continue
         head = analysis.tokens[token.head]
         if token.dep_func in ("nsubj", "nsubj:pass") and head.pos in ("VERB", "AUX", "ADJ"):
-            # Coordinated subjects ("דני ורותי הלכו") are plural as a whole: skip.
+            # Coordinated subjects are plural as a whole: skip.
             if any(analysis.tokens[c].dep_func == "conj" for c in analysis.children(i)):
                 continue
             if token.pos not in ("NOUN", "PROPN", "PRON"):
@@ -190,7 +205,7 @@ def agreement_errors(analysis: Analysis) -> list[AgreementError]:
             if differ := _mismatch(token, head):
                 errors.append(AgreementError(token, head, "subject-verb", differ))
         elif token.dep_func == "amod" and token.pos == "ADJ" and head.pos == "NOUN":
-            # Coordinated nouns share a plural adjective ("האופי והזהות הילידיים"): skip.
+            # Coordinated nouns share a plural adjective: skip.
             if any(analysis.tokens[c].dep_func == "conj" for c in analysis.children(token.head)):
                 continue
             if differ := _mismatch(token, head):
@@ -243,6 +258,59 @@ class DictaBertAnalyzer:
             )
             model.eval()
             self._model = model
+
+    # --- Masked-LM scoring (hebrew.homophones), with the joint model's lexeme head -----------
+
+    def known_word(self, word: str) -> bool:
+        """A whole word in DictaBERT's vocabulary (one token, not split into pieces)."""
+        self.load()
+        return self._known(word)
+
+    @lru_cache(maxsize=4096)  # noqa: B019  # one analyzer per process
+    def _known(self, word: str) -> bool:
+        pieces = self._tokenizer.tokenize(word)
+        return len(pieces) == 1 and pieces[0] != self._tokenizer.unk_token
+
+    def word_scores(self, left: str, words: Sequence[str], right: str) -> list[float]:
+        return self.word_scores_many([(left, words, right)])[0]
+
+    def word_scores_many(
+        self, items: Sequence[tuple[str, Sequence[str], str]], batch: int = 64
+    ) -> list[list[float]]:
+        """For each (left context, spellings, right context): per spelling, the sum over its
+        word pieces of log P(piece | sentence), each piece masked in turn with the rest of the
+        sentence visible (pseudo-log-likelihood). Context is cut to 40 words on each side; all
+        items run in batches of `batch` sequences."""
+        import torch  # pyright: ignore[reportMissingImports]
+
+        self.load()
+        tok = self._tokenizer
+        seqs: list[list[int]] = []
+        targets: list[tuple[int, int, int, int]] = []  # (item, spelling, position, piece id)
+        for i_item, (left, words, right) in enumerate(items):
+            lt = tok.tokenize(" ".join(left.split()[-40:]))
+            rt = tok.tokenize(" ".join(right.split()[:40]))
+            for i_word, word in enumerate(words):
+                pieces = tok.tokenize(word)
+                for i in range(len(pieces)):
+                    masked = [*pieces[:i], tok.mask_token, *pieces[i + 1 :]]
+                    ids = [tok.cls_token, *lt, *masked, *rt, tok.sep_token]
+                    seqs.append(tok.convert_tokens_to_ids(ids))
+                    piece = tok.convert_tokens_to_ids(pieces[i])
+                    targets.append((i_item, i_word, 1 + len(lt) + i, piece))
+        scores = [[0.0] * len(words) for _, words, _ in items]
+        for lo in range(0, len(seqs), batch):
+            chunk, tgt = seqs[lo : lo + batch], targets[lo : lo + batch]
+            width = max(len(x) for x in chunk)
+            ids = torch.tensor([x + [tok.pad_token_id] * (width - len(x)) for x in chunk])
+            mask = torch.tensor([[1] * len(x) + [0] * (width - len(x)) for x in chunk])
+            with self._lock, torch.no_grad():
+                hidden = self._model.bert(input_ids=ids, attention_mask=mask).last_hidden_state
+                picked = hidden[torch.arange(len(tgt)), torch.tensor([t[2] for t in tgt])]
+                logp = torch.log_softmax(self._model.cls(picked), dim=-1)
+            for row, (i_item, i_word, _, piece) in enumerate(tgt):
+                scores[i_item][i_word] += float(logp[row, piece])
+        return scores
 
     def _analyze(self, text: str) -> Analysis:
         self.load()

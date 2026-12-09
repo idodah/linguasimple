@@ -92,7 +92,7 @@ def load_cases(path: Path = DATA) -> list[dict[str, Any]]:
 
 
 def gold_alternatives(token: str) -> list[str]:
-    """A gold token may list accepted readings: וּשְׁתֵּי|וְשְׁתֵּי."""
+    """A gold token may list accepted readings, separated by |."""
     return token.split("|")
 
 

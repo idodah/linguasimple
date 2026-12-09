@@ -11,6 +11,8 @@ Hebrew, in order:
    would say. Checked by speech_prep.checks: no Hebrew word lost, no digit added.
 2. Diacritization (optional): nikud from the source-aware LLM or the local Dicta model,
    selective or full. Checked: only marks added, every character kept.
+3. Hidden article (optional): the article after ב/כ/ל, decided from DictaBERT's analysis and
+   the source text (speech_prep.articles). Same check.
 A failed step falls back (normalization -> the original text; nikud -> no nikud), is logged
 and recorded in the SpeechPrepReport. Speech preparation never raises on these failures.
 """
@@ -31,9 +33,10 @@ from linguasimple.core.settings import HebrewSpeechConfig
 from linguasimple.core.types import Lang, LLMCall
 from linguasimple.hebrew.acronyms import expand_acronyms
 from linguasimple.hebrew.dates import verbalize_dates_and_times
-from linguasimple.hebrew.morphology import MorphAnalyzer, counted_genders
+from linguasimple.hebrew.morphology import MorphAnalyzer, counted_genders, preceding_genders
 from linguasimple.hebrew.numbers import normalize_shekel, verbalize_numbers
 from linguasimple.hebrew.units import normalize_currency, normalize_units, spell_latin_acronyms
+from linguasimple.speech_prep.articles import resolve_articles
 from linguasimple.speech_prep.checks import normalization_issues
 from linguasimple.speech_prep.nikud import (
     DiacritizationRequest,
@@ -53,7 +56,7 @@ log = logging.getLogger(__name__)
 _BIDI_CONTROLS = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]")
 _MARKDOWN_HEADING = re.compile(r"^\s{0,3}#{1,6}\s*", re.MULTILINE)
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+", re.MULTILINE)
-_EMPHASIS = re.compile(r"(\*\*|__|\*|`)")
+_EMPHASIS = re.compile(r"(\*\*|__|\*(?!\d)|`)")  # not the star of a code: *2700
 _SPACES = re.compile(r"[ \t]+")
 
 
@@ -82,19 +85,20 @@ def speech_text(
 ) -> str:
     """The normalized text a TTS engine will read (before nikud). Order matters: dates/times
     before numbers (numbers skip anything with / or :), currencies and units before numbers
-    (the unit word sets the gender), numbers before acronyms (units like מ״ג set gender).
+    (the unit word sets the gender), numbers before acronyms (unit abbreviations set gender).
     With an analyzer, number gender comes from DictaBERT's parse of the text at that point."""
     text = normalize_for_speech(text)
     if language is Lang.HE:
         text = verbalize_dates_and_times(text)
         text = normalize_shekel(normalize_units(normalize_currency(text)))
-        counted = None
+        counted = preceding = None
         if analyzer is not None:
             try:
-                counted = counted_genders(analyzer.analyze(text))
+                analysis = analyzer.analyze(text)
+                counted, preceding = counted_genders(analysis), preceding_genders(analysis)
             except Exception:  # the rule-based fallback is always available
                 log.exception("morphological analysis failed; using rule-based number gender")
-        text = verbalize_numbers(text, counted)
+        text = verbalize_numbers(text, counted, preceding=preceding)
         text = expand_acronyms(text)
         if latin_acronyms == "spell":
             text = spell_latin_acronyms(text)
@@ -117,6 +121,7 @@ class SpeechPrepReport:
     given_nikud_words: int = 0  # words whose explicit nikud was kept over the model's
     ipa: str | None = None  # RenikudPlus backends (diagnostics only; never spoken)
     pronunciation_conflicts: list[dict[str, Any]] = field(default_factory=list)
+    articles: list[dict[str, Any]] = field(default_factory=list)  # hidden-article decisions
     speaker_gender: str = "unknown"
     listener_gender: str = "unknown"
 
@@ -216,6 +221,8 @@ class SpeechPreparer:
             if not self.config.source_aware:
                 source_text, source_lang = "", None
             text = self._diacritize(text, display, source_text, source_lang, report)
+            if self.config.hidden_article and self.analyzer is not None and has_nikud(text):
+                text = _articles_step(text, self.analyzer, source_text, source_lang, report)
 
         if report.validation_failures:
             log.warning("speech prep validation failed: %s", "; ".join(report.validation_failures))
@@ -302,8 +309,27 @@ class SpeechPreparer:
         return vocalized
 
 
-def prepare_for_speech(
-    validated: ValidatedOutput, analyzer: MorphAnalyzer | None = None
-) -> SpeakableText:
-    """Normalization only (no nikud). The app uses SpeechPreparer, built by the orchestrator."""
-    return SpeechPreparer(analyzer=analyzer).prepare(validated)
+def _articles_step(
+    text: str,
+    analyzer: MorphAnalyzer,
+    source_text: str,
+    source_lang: Lang | None,
+    report: SpeechPrepReport,
+) -> str:
+    start = time.perf_counter()
+    try:
+        resolved, decisions = resolve_articles(text, analyzer, source_text, source_lang)
+    except Exception as exc:
+        log.exception("hidden-article step failed; keeping the model's readings")
+        report.validation_failures.append(f"article error: {exc}")
+        return text
+    finally:
+        report.latency_s["articles"] = round(time.perf_counter() - start, 4)
+    if not preserves_letters(text, resolved):
+        report.validation_failures.append("article step changed the letters; ignored")
+        return text
+    report.articles = [d.as_dict() for d in decisions]
+    changed = [d for d in decisions if d.changed]
+    if changed:
+        log.info("articles: %s", ", ".join(f"{d.word}->{d.spoken} ({d.evidence})" for d in changed))
+    return resolved

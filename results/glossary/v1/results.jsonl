@@ -1,0 +1,81 @@
+{"query": "דלקות", "expected": "inflammation", "split": "dev", "hits": ["inflammation"], "correct": true}
+{"query": "הדלקת", "expected": "inflammation", "split": "dev", "hits": ["inflammation"], "correct": true}
+{"query": "בדלקות", "expected": "inflammation", "split": "dev", "hits": ["inflammation"], "correct": true}
+{"query": "ביופסיות", "expected": "biopsy", "split": "dev", "hits": ["biopsy"], "correct": true}
+{"query": "הביופסיות", "expected": "biopsy", "split": "dev", "hits": ["biopsy"], "correct": true}
+{"query": "הפניות", "expected": "referral", "split": "dev", "hits": ["referral"], "correct": true}
+{"query": "להפניות", "expected": "referral", "split": "dev", "hits": ["referral"], "correct": true}
+{"query": "תופעות הלוואי", "expected": "side_effect", "split": "dev", "hits": ["side_effect"], "correct": true}
+{"query": "לתופעות הלוואי", "expected": "side_effect", "split": "dev", "hits": ["side_effect"], "correct": true}
+{"query": "תופעת הלוואי", "expected": "side_effect", "split": "dev", "hits": ["side_effect"], "correct": true}
+{"query": "מדללי הדם", "expected": "anticoagulant", "split": "dev", "hits": ["anticoagulant"], "correct": true}
+{"query": "נוגדת קרישה", "expected": "anticoagulant", "split": "dev", "hits": ["anticoagulant"], "correct": true}
+{"query": "נוגדות קרישה", "expected": "anticoagulant", "split": "dev", "hits": ["anticoagulant"], "correct": true}
+{"query": "בקופת החולים", "expected": "health_fund", "split": "dev", "hits": ["health_fund"], "correct": true}
+{"query": "קופות החולים", "expected": "health_fund", "split": "dev", "hits": ["health_fund"], "correct": true}
+{"query": "לקופות חולים", "expected": "health_fund", "split": "dev", "hits": ["health_fund"], "correct": true}
+{"query": "המינונים", "expected": "dosage", "split": "dev", "hits": ["dosage"], "correct": true}
+{"query": "כרוניות", "expected": "chronic", "split": "dev", "hits": ["chronic"], "correct": true}
+{"query": "כרוניים", "expected": "chronic", "split": "dev", "hits": ["chronic"], "correct": true}
+{"query": "המחלות הכרוניות", "expected": "chronic", "split": "dev", "hits": ["chronic"], "correct": true}
+{"query": "חריפות", "expected": "acute", "split": "dev", "hits": ["acute"], "correct": true}
+{"query": "חריפים", "expected": "acute", "split": "dev", "hits": ["acute"], "correct": true}
+{"query": "התוויות הנגד", "expected": "contraindication", "split": "dev", "hits": ["contraindication"], "correct": true}
+{"query": "בהתוויות נגד", "expected": "contraindication", "split": "dev", "hits": ["contraindication"], "correct": true}
+{"query": "יתר לחץ הדם", "expected": "hypertension", "split": "dev", "hits": ["hypertension"], "correct": true}
+{"query": "ללחץ דם גבוה", "expected": "hypertension", "split": "dev", "hits": ["hypertension"], "correct": true}
+{"query": "ייפויי כוח", "expected": "power_of_attorney", "split": "dev", "hits": ["power_of_attorney"], "correct": true}
+{"query": "בייפוי הכוח", "expected": "power_of_attorney", "split": "dev", "hits": ["power_of_attorney"], "correct": true}
+{"query": "התקנות", "expected": "regulations", "split": "dev", "hits": ["regulations"], "correct": true}
+{"query": "בתקנות", "expected": "regulations", "split": "dev", "hits": ["regulations"], "correct": true}
+{"query": "האנטיביוטיקה", "expected": "antibiotic", "split": "dev", "hits": ["antibiotic"], "correct": true}
+{"query": "אנטיביוטיקות", "expected": "antibiotic", "split": "dev", "hits": ["antibiotic"], "correct": true}
+{"query": "הארנונה", "expected": "arnona", "split": "dev", "hits": ["arnona"], "correct": true}
+{"query": "הביטוח הלאומי", "expected": "national_insurance", "split": "dev", "hits": ["national_insurance"], "correct": true}
+{"query": "בביטוח הלאומי", "expected": "national_insurance", "split": "dev", "hits": ["national_insurance"], "correct": true}
+{"query": "דימומים בקיבה", "expected": "gi_bleeding", "split": "dev", "hits": ["gi_bleeding"], "correct": true}
+{"query": "הדימום בקיבה", "expected": "gi_bleeding", "split": "dev", "hits": ["gi_bleeding"], "correct": true}
+{"query": "השתתפויות עצמיות", "expected": "copayment", "split": "dev", "hits": ["copayment"], "correct": true}
+{"query": "מינון", "expected": "dosage", "split": "dev", "hits": ["dosage"], "correct": true}
+{"query": "biopsies", "expected": "biopsy", "split": "dev", "hits": ["biopsy"], "correct": true}
+{"query": "side-effects", "expected": "side_effect", "split": "dev", "hits": ["side_effect"], "correct": true}
+{"query": "דלתות", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "דלק", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "תקן", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "תקווה", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "מינוי", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "ביטוי", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "כרובית", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "חריץ", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "הפנים", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "קופה", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "מדליות", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "תופעה", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "קרישים", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "ארנבות", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "ביופיזיקה", "expected": null, "split": "dev", "hits": [], "correct": true}
+{"query": "ההתוויות", "expected": "contraindication", "split": "test", "hits": [], "correct": false}
+{"query": "לקופת החולים", "expected": "health_fund", "split": "test", "hits": ["health_fund"], "correct": true}
+{"query": "ולתקנות", "expected": "regulations", "split": "test", "hits": ["regulations"], "correct": true}
+{"query": "שהמינונים", "expected": "dosage", "split": "test", "hits": ["dosage"], "correct": true}
+{"query": "והביופסיה", "expected": "biopsy", "split": "test", "hits": ["biopsy"], "correct": true}
+{"query": "מדללות דם", "expected": "anticoagulant", "split": "test", "hits": ["anticoagulant"], "correct": true}
+{"query": "נוגדי הקרישה", "expected": "anticoagulant", "split": "test", "hits": ["anticoagulant"], "correct": true}
+{"query": "החריפה", "expected": "acute", "split": "test", "hits": ["acute"], "correct": true}
+{"query": "דלקתיים", "expected": "inflammation", "split": "test", "hits": ["inflammation"], "correct": true}
+{"query": "דלקתית", "expected": "inflammation", "split": "test", "hits": ["inflammation"], "correct": true}
+{"query": "תופעות לוואי קשות", "expected": "side_effect", "split": "test", "hits": ["side_effect"], "correct": true}
+{"query": "ייפוי הכוח המתמשך", "expected": "power_of_attorney", "split": "test", "hits": ["power_of_attorney"], "correct": true}
+{"query": "ארנונות", "expected": "arnona", "split": "test", "hits": ["arnona"], "correct": true}
+{"query": "ההפנייה", "expected": "referral", "split": "test", "hits": ["referral"], "correct": true}
+{"query": "הפניות לרופא", "expected": "referral", "split": "test", "hits": ["referral"], "correct": true}
+{"query": "antibiotics", "expected": "antibiotic", "split": "test", "hits": ["antibiotic"], "correct": true}
+{"query": "copayments", "expected": "copayment", "split": "test", "hits": ["copayment"], "correct": true}
+{"query": "תוצאות", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "קופסה", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "דלתיים", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "מינהל", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "הפנינה", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "כרוב", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "לחצים", "expected": null, "split": "test", "hits": [], "correct": true}
+{"query": "ביטוחים", "expected": null, "split": "test", "hits": [], "correct": true}

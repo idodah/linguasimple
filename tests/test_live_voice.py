@@ -26,7 +26,7 @@ def test_browser_call_through_gradio_reaches_create_session(monkeypatch):
         lambda: {"LIVEKIT_URL": "", "LIVEKIT_API_KEY": "", "LIVEKIT_API_SECRET": ""},
     )
     with gr.Blocks(analytics_enabled=False) as blocks:
-        live.live_voice_tab()
+        live.live_voice_panel()
     component = next(b for b in blocks.blocks.values() if getattr(b, "server_fns", None))
     client = TestClient(gr.routes.App.create_app(blocks))
     response = client.post(

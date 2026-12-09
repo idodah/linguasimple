@@ -4,11 +4,13 @@
     uv run linguasimple voice dev       # join rooms on a LiveKit server (Cloud or self-hosted)
 
 The LiveKit agent handles audio transport, voice activity detection, turn-taking and
-interruptions. Each user turn goes through the same code as the web UI's Ask in your own words tab:
-- STT:   the app's ASR router (ivrit.ai locally for Hebrew, the OpenAI API for English)
+interruptions. Each user turn goes through conversation.Conversation:
+- STT:   the OpenAI API for both languages (asr.live_hebrew: api), or the app's ASR router
+         (ivrit.ai locally for Hebrew) with asr.live_hebrew: ivrit
 - "LLM": NLU -> CLTS strategy -> checks -> judge -> refinement (no free-form chat model)
 - TTS:   ElevenLabs (eleven_v3 with the configured voice) or OpenAI, streamed; Hebrew replies
-         go to tts.hebrew_provider (OpenAI by default: it follows nikud)
+         go to tts.hebrew_provider (Gemini, through the app's own client: voice/gemini_tts.py),
+         falling back to tts.hebrew_fallback
 Only gate-approved SpeakableText or fixed app messages are spoken (see voice/replies.py).
 """
 
@@ -52,7 +54,9 @@ from linguasimple.core.langid import detect_language
 from linguasimple.core.settings import AppConfig, Secrets, load_secrets
 from linguasimple.core.types import Lang
 from linguasimple.orchestrator import Orchestrator, use_system_tls
-from linguasimple.providers.asr import ASRProvider
+from linguasimple.providers.asr import ASRProvider, RoutedASR, Transcript
+from linguasimple.providers.tts import GeminiTTS
+from linguasimple.voice.gemini_tts import GeminiLiveKitTTS
 from linguasimple.voice.replies import GREETING, voice_reply
 
 log = logging.getLogger(__name__)
@@ -62,9 +66,12 @@ CHAT_TOPIC = "lk.chat"
 class AppSTT(stt.STT):
     """The app's ASR router as a (non-streaming) LiveKit STT; VAD segments the turns."""
 
-    def __init__(self, asr: ASRProvider) -> None:
+    def __init__(
+        self, asr: ASRProvider, postprocess: Callable[[Transcript], Transcript] | None = None
+    ) -> None:
         super().__init__(capabilities=stt.STTCapabilities(streaming=False, interim_results=False))
         self._asr = asr
+        self._postprocess = postprocess  # Hebrew homophones and numbers (Orchestrator)
 
     @property
     def model(self) -> str:
@@ -83,6 +90,8 @@ class AppSTT(stt.STT):
     ) -> stt.SpeechEvent:
         wav = rtc.combine_audio_frames(buffer).to_wav_bytes()
         transcript = await asyncio.to_thread(self._asr.transcribe, wav, None)
+        if self._postprocess is not None:
+            transcript = await asyncio.to_thread(self._postprocess, transcript)
         text = transcript.text.strip()
         lang = transcript.language or detect_language(text) or Lang.EN
         return stt.SpeechEvent(
@@ -117,6 +126,7 @@ class LinguaAgent(Agent):
         self._state = Session()
         self._voice = voice
         self._language: Lang | None = None  # language of the reply being spoken
+        self._display: str | None = None  # its transcript, when it differs from the speech
 
     async def on_enter(self) -> None:
         self.session.say(GREETING)
@@ -137,15 +147,24 @@ class LinguaAgent(Agent):
             await _post_to_chat(reply.chat)
         self._voice.set_speed(self._state.speed)
         self._language = reply.language
+        self._display = reply.display
         if reply.language is not None:
             self._voice.set_language(reply.language)
         return reply.speak
 
+    async def transcription_node(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, text: AsyncIterable[Any], model_settings: ModelSettings
+    ) -> AsyncIterator[Any]:
+        """The transcript shows a result as written (display_text), not the nikud and
+        spelled-out numbers the voice reads; fixed messages are shown as spoken."""
+        async for chunk in display_transcript(self._display, text):
+            yield chunk
+
     async def tts_node(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, text: AsyncIterable[str], model_settings: ModelSettings
     ) -> AsyncIterator[rtc.AudioFrame]:
-        """Hebrew replies go to tts.hebrew_provider (OpenAI follows nikud); the rest, and fixed
-        messages such as the greeting, to the session TTS."""
+        """Hebrew replies go to tts.hebrew_provider (Gemini, with an OpenAI fallback); the rest,
+        and fixed messages such as the greeting, to the session TTS."""
         plugin = self._voice.routed(self._language)
         if plugin is None:
             frames = Agent.default.tts_node(self, text, model_settings)
@@ -153,6 +172,17 @@ class LinguaAgent(Agent):
             frames = synthesize_with(plugin, text, self.session.conn_options.tts_conn_options)
         async for frame in frames:
             yield frame
+
+
+async def display_transcript(display: str | None, text: AsyncIterable[Any]) -> AsyncIterator[Any]:
+    """`text` (the spoken chunks) unchanged, or, with `display`, that text instead."""
+    if display is None:
+        async for chunk in text:
+            yield chunk
+        return
+    yield display
+    async for _ in text:  # consume the spoken chunks so the pipeline is not held up
+        pass
 
 
 def _last_user_text(chat_ctx: llm.ChatContext) -> str | None:
@@ -238,15 +268,51 @@ class VoiceTTS:
             voice.set_language(language)
 
 
+def _gemini_voice(config: AppConfig, secrets: Secrets) -> _Voice | None:
+    """Gemini TTS for LiveKit, on the app's own client (voice/gemini_tts.py), or None without
+    GEMINI_API_KEY. Same model, voice, style and pace as the orchestrator's TTS."""
+    if secrets.gemini_api_key is None:
+        return None
+    settings = config.tts.gemini
+    client = GeminiTTS(secrets.gemini_api_key.get_secret_value(), settings)
+    tts = GeminiLiveKitTTS(client, settings.model, settings.sample_rate)
+
+    def set_speed(speed: float) -> None:
+        tts.speed = speed  # becomes the pace hint in speech_metadata (see gemini_style)
+
+    return _Voice(tts, set_speed, lambda language: None)
+
+
+def _with_fallback(primary: _Voice, fallback: _Voice) -> _Voice:
+    """`primary`, switching to `fallback` when it fails (LiveKit's FallbackAdapter)."""
+
+    def set_speed(speed: float) -> None:
+        primary.set_speed(speed)
+        fallback.set_speed(speed)
+
+    def set_language(language: Lang) -> None:
+        primary.set_language(language)
+        fallback.set_language(language)
+
+    adapter = lk_tts.FallbackAdapter([primary.tts, fallback.tts], max_retry_per_tts=1)
+    return _Voice(adapter, set_speed, set_language)
+
+
 def build_tts(config: AppConfig) -> VoiceTTS:
+    """As in the app (orchestrator.build_tts): Hebrew on tts.hebrew_provider, backed by
+    tts.hebrew_fallback; everything else on the preferred provider."""
     secrets = load_secrets()
     default = _voice(config.tts.preferred_provider, config, secrets)
     hebrew = config.tts.hebrew_provider
+    fallback = config.tts.hebrew_fallback
     if hebrew == "gemini":
-        # The live agent streams through LiveKit TTS plugins; there is none for Gemini here.
-        # Hebrew replies use the configured fallback (the app and the CLI do use Gemini).
-        hebrew = config.tts.hebrew_fallback or "openai"
-        log.warning("live voice: Gemini TTS is not streamed; Hebrew replies use %s", hebrew)
+        gemini = _gemini_voice(config, secrets)
+        if gemini is not None:
+            backup = _voice(fallback, config, secrets) if fallback else None
+            voice = _with_fallback(gemini, backup) if backup is not None else gemini
+            return VoiceTTS(default, {Lang.HE: voice})
+        hebrew = fallback or "openai"
+        log.warning("live voice: GEMINI_API_KEY is not set; Hebrew replies use %s", hebrew)
     if hebrew is None or hebrew == config.tts.preferred_provider:
         return VoiceTTS(default, {})
     return VoiceTTS(default, {Lang.HE: _voice(hebrew, config, secrets)})
@@ -276,6 +342,18 @@ async def synthesize_with(
             await utils.aio.cancel_and_wait(task)
 
 
+def live_asr(orchestrator: Orchestrator) -> None:
+    """With asr.live_hebrew = api, the agent transcribes Hebrew with the API model too.
+
+    A turn must be transcribed in a few seconds. ivrit.ai on a laptop CPU took close to a
+    minute per short turn, and since its model runs one call at a time, turns queued up and
+    were answered minutes late. The API is as accurate on Hebrew (see configs/app.yaml)."""
+    asr = orchestrator.asr
+    if orchestrator.config.asr.live_hebrew == "api" and isinstance(asr, RoutedASR):
+        orchestrator.asr = asr.default
+        log.info("live voice: Hebrew speech goes to the API model (asr.live_hebrew: api)")
+
+
 _shared: Orchestrator | None = None
 _shared_lock = threading.Lock()
 
@@ -288,7 +366,8 @@ def shared_orchestrator() -> Orchestrator:
         if _shared is None:
             use_system_tls()
             orchestrator = Orchestrator.from_environment()
-            orchestrator.preload()  # DictaBERT and ivrit.ai: the slow part
+            live_asr(orchestrator)
+            orchestrator.preload()  # DictaBERT (and ivrit.ai, if used): the slow part
             _shared = orchestrator
         return _shared
 
@@ -310,7 +389,7 @@ async def entrypoint(ctx: JobContext) -> None:
         raise RuntimeError("no ASR provider configured")
     voice = build_tts(orchestrator.config)
     session = AgentSession(
-        stt=AppSTT(orchestrator.asr),
+        stt=AppSTT(orchestrator.asr, orchestrator.postprocess_transcript),
         vad=ctx.proc.userdata["vad"],
         llm=PipelineOnlyLLM(),
         tts=voice.default.tts,
@@ -323,7 +402,7 @@ def windows_trust_bundle(folder: Path) -> Path:
 
     LiveKit's room connection runs in its Rust SDK, which reads SSL_CERT_FILE. On Windows the
     trust store is not a file, so LiveKit decides there is none and points SSL_CERT_FILE at
-    certifi, which drops certificates only Windows trusts (e.g. a TLS-inspecting proxy or
+    certifi, which drops certificates only Windows trusts (such as a TLS-inspecting proxy or
     antivirus) and fails with "invalid peer certificate: UnknownIssuer"."""
     import ssl
 

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($env:UV_NATIVE_TLS = \"1\"; uv lock 2>&1 | Select-Object -Last 2; uv sync --all-extras 2>&1 | Select-Object -Last 4)"
+    ]
+  }
+}

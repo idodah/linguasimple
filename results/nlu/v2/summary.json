@@ -1,0 +1,157 @@
+{
+ "systems": {
+  "llm": {
+   "intent_accuracy": 0.969,
+   "frame_accuracy": 0.969,
+   "slots": {
+    "level": [
+     2,
+     2
+    ],
+    "level_change": [
+     5,
+     5
+    ],
+    "source_text": [
+     32,
+     32
+    ],
+    "speed_change": [
+     5,
+     5
+    ],
+    "target_language": [
+     28,
+     28
+    ],
+    "term": [
+     8,
+     8
+    ],
+    "uses_previous_output": [
+     16,
+     16
+    ]
+   }
+  },
+  "rules": {
+   "intent_accuracy": 0.828,
+   "frame_accuracy": 0.75,
+   "slots": {
+    "level": [
+     0,
+     2
+    ],
+    "level_change": [
+     3,
+     5
+    ],
+    "source_text": [
+     28,
+     32
+    ],
+    "speed_change": [
+     5,
+     5
+    ],
+    "target_language": [
+     28,
+     28
+    ],
+    "term": [
+     6,
+     8
+    ],
+    "uses_previous_output": [
+     15,
+     16
+    ]
+   }
+  }
+ },
+ "by_category": {
+  "llm": {
+   "adversarial": [
+    8,
+    8
+   ],
+   "explain_term": [
+    8,
+    8
+   ],
+   "follow_up": [
+    15,
+    16
+   ],
+   "lang:en": [
+    33,
+    34
+   ],
+   "lang:he": [
+    29,
+    30
+   ],
+   "simplify": [
+    5,
+    6
+   ],
+   "translate": [
+    6,
+    6
+   ],
+   "translate_simplify": [
+    12,
+    12
+   ],
+   "unknown": [
+    8,
+    8
+   ]
+  },
+  "rules": {
+   "adversarial": [
+    7,
+    8
+   ],
+   "explain_term": [
+    6,
+    8
+   ],
+   "follow_up": [
+    12,
+    16
+   ],
+   "lang:en": [
+    26,
+    34
+   ],
+   "lang:he": [
+    22,
+    30
+   ],
+   "simplify": [
+    1,
+    6
+   ],
+   "translate": [
+    5,
+    6
+   ],
+   "translate_simplify": [
+    9,
+    12
+   ],
+   "unknown": [
+    8,
+    8
+   ]
+  }
+ },
+ "mcnemar": {
+  "a": "llm",
+  "b": "rules",
+  "a_only": 14,
+  "b_only": 0,
+  "p": 0.0001
+ }
+}

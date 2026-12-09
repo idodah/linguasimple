@@ -1,4 +1,4 @@
-"""Live voice tab: join a LiveKit room from the browser and talk to the voice agent.
+"""Live voice page: join a LiveKit room from the browser and talk to the voice agent.
 
 The server only mints a short-lived join token for a fresh room. The browser connects with
 livekit-client, and LiveKit dispatches the running agent (`linguasimple voice dev`) into the
@@ -255,8 +255,8 @@ typeForm.addEventListener('submit', async (event) => {
 """
 
 
-def live_voice_tab() -> None:
-    """Render the Live voice tab contents inside the current gr.Tab."""
+def live_voice_panel() -> None:
+    """Render the live voice panel in the current Gradio layout."""
     gr.Markdown(
         "Talk to the real-time voice agent in Hebrew or English. Start it first in another "
         "terminal with `uv run linguasimple voice dev`; the first answer takes about a minute "

@@ -22,9 +22,9 @@ Text metrics (results/tts_prep/<run>/summary.md):
 Audio (--audio; audio.md): each case's Hebrew first passes the app's validation (the speech
 gate: only validated text is spoken), then every audio condition x TTS provider is synthesized,
 transcribed with the app's Hebrew ASR and scored: WER/CER against the expected spoken words,
-target words heard, TTS latency, audio length and estimated TTS cost. ASR cannot tell סֵפֶר from
-סַפָּר (same letters), so WER measures normalization and intelligibility, not homograph
-readings. Those need a listener:
+target words heard, TTS latency, audio length and estimated TTS cost. ASR cannot tell two
+readings of the same letters apart, so WER measures normalization and intelligibility, not
+homograph readings. Those need a listener:
 
 Manual rating (manual/): ratings.csv lists the clips in a shuffled, blinded order (file names do
 not reveal the condition or provider); listen.html plays them with what to listen for. Fill in

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 
 from linguasimple.clts.prompts import PromptRegistry
@@ -19,15 +20,24 @@ from linguasimple.core.types import (
     ValidationReport,
 )
 from linguasimple.hebrew.morphology import MorphAnalyzer
+from linguasimple.hebrew.transliteration import transliterated_words
 from linguasimple.providers.llm import LLMClient, string_fields
 from linguasimple.validation.checks import hebrew_agreement_issues, run_deterministic_checks
-from linguasimple.validation.judge import Judge, verdict_to_issues
+from linguasimple.validation.judge import Judge, TransliterationCheck, verdict_to_issues
+
+log = logging.getLogger(__name__)
 
 
 class Validator:
-    def __init__(self, judge: Judge | None, analyzer: MorphAnalyzer | None = None) -> None:
+    def __init__(
+        self,
+        judge: Judge | None,
+        analyzer: MorphAnalyzer | None = None,
+        transliteration: TransliterationCheck | None = None,
+    ) -> None:
         self._judge = judge
         self._analyzer = analyzer
+        self._transliteration = transliteration
 
     def validate(self, request: CLTSRequest, output: str) -> ValidationReport:
         issues = run_deterministic_checks(request.source_text, output, request.target_lang)
@@ -37,6 +47,17 @@ class Validator:
         # Skip the (paid) judge when a cheap check already failed critically.
         if self._judge is None or report.count(Severity.CRITICAL):
             return report
+        calls = []
+        if (
+            self._transliteration is not None
+            and request.source_lang is Lang.EN
+            and request.target_lang is Lang.HE
+            and (words := transliterated_words(request.source_text, output))
+        ):
+            found, calls = self._transliteration.check(
+                request.source_text, output, words, request.target_lang
+            )
+            issues = [*issues, *found]
         verdict, call = self._judge.evaluate(
             request.source_text, output, request.source_lang, request.target_lang
         )
@@ -46,7 +67,7 @@ class Validator:
                 *verdict_to_issues(verdict, expect_simpler=request.task != "translate"),
             ],
             judge=verdict,
-            calls=[call],
+            calls=[*calls, call],
         )
 
 

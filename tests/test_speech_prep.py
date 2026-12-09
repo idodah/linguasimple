@@ -246,7 +246,9 @@ def test_failed_normalization_check_speaks_the_original(
 ) -> None:
     import linguasimple.speech_prep.prepare as prepare
 
-    monkeypatch.setattr(prepare, "verbalize_numbers", lambda text, counted=None: "שבור")
+    monkeypatch.setattr(
+        prepare, "verbalize_numbers", lambda text, counted=None, preceding=None: "שבור"
+    )
     speech, _ = preparer(lambda call: "קְחוּ 2 טַבְלִיּוֹת.", prompts=prompts)
     speakable = speech.prepare(validated("קחו 2 טבליות.", "Take 2 tablets.", Lang.EN))
     assert speakable.report.normalized is False

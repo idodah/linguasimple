@@ -1,8 +1,8 @@
 """Expand common Hebrew acronyms and abbreviations into the words a speaker would say.
 
 TTS engines often spell out acronyms letter by letter or stumble on gershayim (״) and
-geresh (׳). Acronyms that are pronounced as words (צה״ל, מנכ״ל) lose the gershayim so they
-are read as one word. Attached prefixes are kept: בת״א -> בתל אביב.
+geresh (׳). Acronyms that are pronounced as words lose the gershayim so they are read as one
+word. Attached prefixes are kept.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import re
 # Keys use ASCII " and ' ; the text is normalized to these before matching.
 ACRONYMS: dict[str, str] = {
     # read as words, with the nikud of their usual pronunciation: without it a diacritizer
-    # reads the letters as an ordinary word (מנכל -> "menakel" instead of "mankal").
+    # reads the letters as an ordinary word.
     # Speech preparation keeps explicit nikud, so these readings reach TTS unchanged.
     'צה"ל': "צַהַל",
     'מנכ"ל': "מַנְכָּל",
@@ -51,12 +51,24 @@ ACRONYMS: dict[str, str] = {
     'ס"מ': "סנטימטר",
     'ק"מ': "קילומטר",
     'קמ"ש': "קילומטר לשעה",
+    'מ"ר': "מטר רבוע",
+    'סה"כ': "סך הכל",
+    'אחה"צ': "אחר הצהריים",
+    'לפנה"צ': "לפני הצהריים",
+    'ז"א': "זאת אומרת",
+    'ת"ד': "תיבת דואר",
     "מס'": "מספר",
     "וכו'": "וכולי",
     "פרופ'": "פרופסור",
     "גב'": "גברת",
     "רח'": "רחוב",
     "טל'": "טלפון",
+    "עמ'": "עמוד",
+    "סע'": "סעיף",
+    "שד'": "שדרות",
+    "חב'": "חברת",
+    "וכד'": "וכדומה",
+    "יח'": "יחידות",
 }
 
 _HEB = "א-ת"
@@ -88,7 +100,7 @@ def _split_after_letters(token: str, letters: int) -> tuple[str, str]:
 
 
 def _vocalized_acronym(match: re.Match[str]) -> str:
-    """An acronym written with nikud (מַנְכָּ"ל): one read as a word loses only its gershayim,
+    """An acronym written with nikud: one read as a word loses only its gershayim,
     keeping the writer's nikud; an abbreviation is expanded (the prefix keeps its nikud)."""
     token = match.group()
     if not _NIKUD.search(token):
