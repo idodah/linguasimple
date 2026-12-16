@@ -4,48 +4,16 @@ from typing import Any
 
 import pytest
 
-from linguasimple.agent.glossary import Glossary
 from linguasimple.core.langid import detect_language
 from linguasimple.core.settings import ModelSpec
 from linguasimple.core.types import Lang
 from linguasimple.providers.asr import OpenAIASR
-from linguasimple.providers.llm import LLMError, OpenAILLM, ToolSpec, strict_object_schema
+from linguasimple.providers.llm import LLMError, OpenAILLM, strict_object_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(scope="module")
-def glossary() -> Glossary:
-    return Glossary(ROOT / "configs" / "glossary.json")
-
-
-@pytest.mark.parametrize(
-    ("term", "entry"),
-    [
-        ("anticoagulants", "anticoagulant"),
-        ("Blood Thinner", "anticoagulant"),
-        ("נוגדי קרישה", "anticoagulant"),
-        ("הנוגדי קרישה", "anticoagulant"),
-        ("קופ״ח", "health_fund"),
-        ("ארנונה", "arnona"),
-        ("high blood pressure", "hypertension"),
-    ],
-)
-def test_glossary_lookup(glossary: Glossary, term: str, entry: str) -> None:
-    assert glossary.lookup(term)[0].id == entry
-
-
-def test_glossary_miss_is_explicit(glossary: Glossary) -> None:
-    assert glossary.lookup("quantum chromodynamics") == []
-    assert glossary.lookup_text("quantum chromodynamics", Lang.EN).startswith("No glossary entry")
-
-
-def test_glossary_text_in_requested_language(glossary: Glossary) -> None:
-    assert glossary.lookup_text("ארנונה", Lang.HE).startswith("[arnona]")
-    assert "local tax" in glossary.lookup_text("ארנונה", Lang.EN)
-
-
-# --- OpenAILLM function calling and the tool loop, with a scripted fake client ----------------
+# --- OpenAILLM function calling, with a scripted fake client --------------------------------
 
 
 def _message(
@@ -97,44 +65,6 @@ def test_call_function_without_tool_call_raises() -> None:
         llm.call_function(
             model=MODEL, user="u", system="s", name="f", description="d", parameters={}
         )
-
-
-def test_run_tools_executes_tools_and_feeds_results_back() -> None:
-    seen: list[dict[str, Any]] = []
-    tool = ToolSpec("lookup", "d", strict_object_schema({"term": {"type": "string"}}),
-                    lambda args: seen.append(args) or "definition")  # fmt: skip
-    llm, completions = _llm(
-        [
-            _message(tool_calls=[("c1", "lookup", '{"term": "x"}')]),
-            _message(content="Final answer."),
-        ]
-    )
-    result = llm.run_tools(model=MODEL, user="u", system="s", tools=[tool])
-    assert result.text == "Final answer." and seen == [{"term": "x"}]
-    assert [s.result for s in result.steps] == ["definition"]
-    second = completions.requests[1]["messages"]
-    assert second[-1] == {"role": "tool", "tool_call_id": "c1", "content": "definition"}
-    assert len(result.calls) == 2
-
-
-def test_run_tools_is_bounded() -> None:
-    tool = ToolSpec("lookup", "d", {}, lambda args: "again")
-    loop = [_message(tool_calls=[(f"c{i}", "lookup", "{}")]) for i in range(2)]
-    llm, completions = _llm([*loop, _message(content="Done.")])
-    result = llm.run_tools(model=MODEL, user="u", system="s", tools=[tool], max_steps=2)
-    assert result.text == "Done."
-    assert completions.requests[-1]["tool_choice"] == "none"  # final round: tools switched off
-
-
-def test_failing_tool_is_reported_not_raised() -> None:
-    def broken(args: dict[str, Any]) -> str:
-        raise ValueError("bad term")
-
-    llm, _ = _llm([_message(tool_calls=[("c1", "lookup", "{}")]), _message(content="Sorry.")])
-    result = llm.run_tools(
-        model=MODEL, user="u", system="s", tools=[ToolSpec("lookup", "d", {}, broken)]
-    )
-    assert result.steps[0].result == "error: bad term" and result.text == "Sorry."
 
 
 # --- ASR ---------------------------------------------------------------------------------------

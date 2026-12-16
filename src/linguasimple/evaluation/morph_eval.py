@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             "",
         ]
         for item, messages in flagged:
-            lines.append(f"- `{item['sentence']}` `{item['strategy']}`: {item['raw_text']}")
+            lines.append(f"- `{item['sentence']}`: {item['raw_text']}")
             lines += [f"  - {m}" for m in messages]
 
     out = args.out / args.run

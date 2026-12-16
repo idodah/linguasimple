@@ -7,8 +7,8 @@ it next to the speech text.
 All languages: markup removal, bidi-control removal, Unicode NFC, whitespace normalization.
 Hebrew, in order:
 1. Normalization: dates, times, currencies, units, numbers (with gender agreement),
-   percentages, Hebrew acronyms and (optionally) Latin acronyms become the words a speaker
-   would say. Checked by speech_prep.checks: no Hebrew word lost, no digit added.
+   percentages and (optionally) Latin acronyms become the words a speaker would say.
+   Checked by speech_prep.checks: no Hebrew word lost, no digit added.
 2. Diacritization (optional): nikud from the source-aware LLM or the local Dicta model,
    selective or full. Checked: only marks added, every character kept.
 3. Hidden article (optional): the article after ב/כ/ל, decided from DictaBERT's analysis and
@@ -31,7 +31,6 @@ from typing import Any
 from linguasimple.core.gate import SpeakableText, ValidatedOutput, _mint_speakable
 from linguasimple.core.settings import HebrewSpeechConfig
 from linguasimple.core.types import Lang, LLMCall
-from linguasimple.hebrew.acronyms import expand_acronyms
 from linguasimple.hebrew.dates import verbalize_dates_and_times
 from linguasimple.hebrew.morphology import MorphAnalyzer, counted_genders, preceding_genders
 from linguasimple.hebrew.numbers import normalize_shekel, verbalize_numbers
@@ -85,7 +84,7 @@ def speech_text(
 ) -> str:
     """The normalized text a TTS engine will read (before nikud). Order matters: dates/times
     before numbers (numbers skip anything with / or :), currencies and units before numbers
-    (the unit word sets the gender), numbers before acronyms (unit abbreviations set gender).
+    (the unit word sets the gender).
     With an analyzer, number gender comes from DictaBERT's parse of the text at that point."""
     text = normalize_for_speech(text)
     if language is Lang.HE:
@@ -99,7 +98,6 @@ def speech_text(
             except Exception:  # the rule-based fallback is always available
                 log.exception("morphological analysis failed; using rule-based number gender")
         text = verbalize_numbers(text, counted, preceding=preceding)
-        text = expand_acronyms(text)
         if latin_acronyms == "spell":
             text = spell_latin_acronyms(text)
     return text

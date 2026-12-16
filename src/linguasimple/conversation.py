@@ -13,7 +13,7 @@ from typing import Literal
 from linguasimple.agent.explain import Explanation
 from linguasimple.core.gate import ValidatedOutput
 from linguasimple.core.langid import detect_language, other_language
-from linguasimple.core.types import CLTSRequest, Intent, IntentFrame, Lang, LLMCall, StrategyName
+from linguasimple.core.types import CLTSRequest, Intent, IntentFrame, Lang, LLMCall
 from linguasimple.orchestrator import Orchestrator, PipelineResult
 from linguasimple.providers.tts import AudioResult
 from linguasimple.reporting import STATUS_LABELS
@@ -24,7 +24,6 @@ MIN_SPEED, MAX_SPEED = 0.7, 1.2
 
 @dataclass
 class Session:
-    strategy: StrategyName = StrategyName.DIRECT
     speed: float = 1.0
     last_request: CLTSRequest | None = None
     last_validated: ValidatedOutput | None = None
@@ -160,7 +159,6 @@ class Conversation:
             source_lang=source,
             target_lang=target,
             task=task,
-            strategy=session.strategy,
             level=frame.level,
         )
         return self._run(session, frame, request, speak)

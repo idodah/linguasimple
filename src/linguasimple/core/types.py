@@ -1,4 +1,4 @@
-"""Shared data types: languages, strategies, requests, results and validation reports."""
+"""Shared data types: languages, requests, results and validation reports."""
 
 from __future__ import annotations
 
@@ -23,21 +23,10 @@ DIRECTIONS: dict[str, tuple[Lang, Lang]] = {
 }
 
 
-class StrategyName(StrEnum):
-    """The five CLTS strategies. Composition = one call, Decomposition = two calls."""
-
-    DIRECT = "direct"
-    COMPOSITION_TS = "composition_ts"
-    COMPOSITION_ST = "composition_st"
-    DECOMPOSITION_TS = "decomposition_ts"
-    DECOMPOSITION_ST = "decomposition_st"
-
-
 Address = Literal["masculine", "feminine", "plural"]
 
-# What to do with the source text. The five CLTS strategies apply to translate_simplify;
-# translate and simplify (monolingual) are single-call helper tasks reachable from the
-# "Ask in your own words" tab.
+# What to do with the source text: translate and simplify (the default), only translate,
+# or only simplify in the same language.
 Task = Literal["translate_simplify", "translate", "simplify"]
 
 
@@ -46,7 +35,6 @@ class CLTSRequest(BaseModel):
     source_lang: Lang
     target_lang: Lang
     task: Task = "translate_simplify"
-    strategy: StrategyName = StrategyName.DIRECT
     level: Literal[1, 2, 3] | None = None
     address: Address | None = None
     regeneration: int = 0  # > 0 bypasses the response cache to get a fresh answer

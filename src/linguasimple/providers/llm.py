@@ -1,9 +1,8 @@
 """LLM access behind a small protocol, with an OpenAI implementation and a disk cache.
 
-Three ways to call a model:
-- complete():      text or strict-JSON output (CLTS strategies, judge, reviser)
+Two ways to call a model:
+- complete():      text or strict-JSON output (simplification, judge, reviser, explanations)
 - call_function(): one forced function call whose arguments are the result (NLU)
-- run_tools():     a bounded loop where the model chooses tools itself (explain-term agent)
 """
 
 from __future__ import annotations
@@ -11,8 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 from linguasimple.core.settings import ModelPrice, ModelSpec
@@ -30,28 +28,6 @@ class LLMResponse:
     text: str
     data: dict[str, Any] | None
     call: LLMCall
-
-
-@dataclass
-class ToolSpec:
-    name: str
-    description: str
-    parameters: dict[str, Any]
-    handler: Callable[[dict[str, Any]], str]
-
-
-@dataclass
-class ToolStep:
-    name: str
-    arguments: dict[str, Any]
-    result: str
-
-
-@dataclass
-class ToolRunResult:
-    text: str
-    steps: list[ToolStep] = field(default_factory=list)
-    calls: list[LLMCall] = field(default_factory=list)
 
 
 class LLMClient(Protocol):
@@ -77,17 +53,6 @@ class LLMClient(Protocol):
         parameters: dict[str, Any],
         purpose: str = "",
     ) -> LLMResponse: ...
-
-    def run_tools(
-        self,
-        *,
-        model: ModelSpec,
-        user: str,
-        system: str,
-        tools: list[ToolSpec],
-        max_steps: int = 4,
-        purpose: str = "",
-    ) -> ToolRunResult: ...
 
 
 def strict_object_schema(fields: dict[str, Any]) -> dict[str, Any]:
@@ -185,55 +150,6 @@ class OpenAILLM:
         return LLMResponse(
             text=arguments, data=self._parse_json(arguments, model.id, purpose), call=call
         )
-
-    def run_tools(
-        self,
-        *,
-        model: ModelSpec,
-        user: str,
-        system: str,
-        tools: list[ToolSpec],
-        max_steps: int = 4,
-        purpose: str = "",
-    ) -> ToolRunResult:
-        by_name = {t.name: t for t in tools}
-        schemas = [_function_tool(t.name, t.description, t.parameters) for t in tools]
-        messages: list[dict[str, Any]] = self._messages(system, user)
-        result = ToolRunResult(text="")
-        for step in range(max_steps + 1):
-            # On the last round tools are switched off so the model must answer.
-            choice = "auto" if step < max_steps else "none"
-            record, call = self._chat(
-                model, messages, {"tools": schemas, "tool_choice": choice}, purpose, ""
-            )
-            result.calls.append(call)
-            if not record["tool_calls"]:
-                result.text = (record["content"] or "").strip()
-                return result
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": record["content"],
-                    "tool_calls": [
-                        {
-                            "id": tc["id"],
-                            "type": "function",
-                            "function": {"name": tc["name"], "arguments": tc["arguments"]},
-                        }
-                        for tc in record["tool_calls"]
-                    ],
-                }
-            )
-            for tc in record["tool_calls"]:
-                tool = by_name.get(tc["name"])
-                try:
-                    args = json.loads(tc["arguments"])
-                    output = tool.handler(args) if tool else f"error: unknown tool {tc['name']}"
-                except Exception as exc:  # a failing tool is reported to the model, not raised
-                    args, output = {}, f"error: {exc}"
-                result.steps.append(ToolStep(name=tc["name"], arguments=args, result=output))
-                messages.append({"role": "tool", "tool_call_id": tc["id"], "content": output})
-        raise LLMError(f"{purpose}: no final answer after {max_steps} tool rounds")
 
     # --- internals ----------------------------------------------------------------------------
 

@@ -3,10 +3,9 @@
 Runs before number verbalization, so the Hebrew unit word that replaces a symbol also sets the
 number's gender.
 
-Latin acronyms are spelled with Hebrew names of the English letters, the way
-Israelis say them, so a Hebrew voice does not switch accent mid-sentence. Acronyms read as
-words (NASA, COVID) are left to the TTS engine. Other English words are also left as written:
-the configured voices are multilingual and read them in English.
+Latin acronyms (all-capital words) are spelled with Hebrew names of the English letters, the
+way Israelis say them, so a Hebrew voice does not switch accent mid-sentence. Other English
+words are left as written: the configured voices are multilingual and read them in English.
 """
 
 from __future__ import annotations
@@ -49,11 +48,6 @@ LETTER_NAMES = {
     "O": "אוֹ", "P": "פִּי", "Q": "קְיוּ", "R": "אָר", "S": "אֶס", "T": "טִי", "U": "יוּ",
     "V": "וִי", "W": "דַּאבֶּל יוּ", "X": "אֶקְס", "Y": "וַוי", "Z": "זֶד",
 }  # fmt: skip
-# Pronounced as words, not letter by letter.
-READ_AS_WORDS = {
-    "NASA", "NATO", "COVID", "UNESCO", "UNICEF", "AIDS", "LASER", "RADAR", "SCUBA", "OPEC",
-    "FIFA", "UEFA", "GIF", "PIN", "SIM", "WIFI",
-}  # fmt: skip
 # An optional Hebrew prefix written with a hyphen is joined to the spelled letters.
 _LATIN_ACRONYM = re.compile(
     r"(?:(?<![א-ת])(?P<prefix>[ובכלמהש]{1,3})[-־])?(?<![A-Za-z])(?P<acr>[A-Z]{2,6})(?![A-Za-z])"
@@ -74,9 +68,6 @@ def spell_latin_acronyms(text: str) -> str:
     Hebrew-voiced sentence)."""
 
     def spell(m: re.Match[str]) -> str:
-        acr = m.group("acr")
-        if acr in READ_AS_WORDS:
-            return m.group(0)
-        return (m.group("prefix") or "") + " ".join(LETTER_NAMES[c] for c in acr)
+        return (m.group("prefix") or "") + " ".join(LETTER_NAMES[c] for c in m.group("acr"))
 
     return _LATIN_ACRONYM.sub(spell, text)

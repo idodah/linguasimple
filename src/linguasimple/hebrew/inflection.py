@@ -10,8 +10,6 @@ forms a dictionary lists, without a model:
 - spelling_key:   final letters as regular letters, יי -> י and וו -> ו
 - base_forms:     stems with plural, feminine and construct suffixes undone (one direction only:
                   inflected -> listed form, never the reverse)
-- phrase_matches: a query matches a dictionary phrase word by word; the first word may carry any
-                  prefixes, later ones the article or a preposition
 
 DictaBERT (hebrew.morphology) does the same from context with a model; these rules are the
 always-available fallback and are deterministic.
@@ -81,17 +79,3 @@ def base_forms(word: str, prefixes: bool = True, suffixes: bool = True) -> set[s
         # Endings are undone on the letters as written (final letters, doubled יי), then keyed.
         out |= {spelling_key(f) for f in (_unsuffix(stem) if suffixes else {stem})}
     return {f for f in out if len(f) >= 2}
-
-
-def phrase_matches(query: str, phrase: str) -> bool:
-    """Does `query` (as written) name the dictionary `phrase`? Same number of words; each query
-    word must reduce (prefixes, then suffixes) to the phrase word, or to the phrase word without
-    its own prefixes."""
-    q, p = query.split(), phrase.split()
-    if len(q) != len(p) or not q:
-        return False
-    for qw, pw in zip(q, p, strict=True):
-        listed = base_forms(pw, prefixes=True, suffixes=False)
-        if not base_forms(qw) & listed:
-            return False
-    return True

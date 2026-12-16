@@ -54,7 +54,6 @@ class LLMConfig(BaseModel):
 
 
 class CLTSConfig(BaseModel):
-    default_strategy: str = "direct"
     max_refinements: int = 2
 
 
@@ -115,7 +114,6 @@ class TTSConfig(BaseModel):
 class PathsConfig(BaseModel):
     cache_dir: str = ".cache"
     prompts_dir: str = "configs/prompts"
-    glossary: str = "configs/glossary.json"
 
 
 class LocalASRModel(BaseModel):
@@ -183,7 +181,7 @@ class HebrewSpeechConfig(BaseModel):
     # phonemes); dicta_renikud = Dicta nikud checked and stress-marked by RenikudPlus
     backend: Literal["llm", "local", "renikud", "dicta_renikud"] = "llm"
     source_aware: bool = True  # llm backend: also send the source text
-    normalize: bool = True  # numbers, dates, units, acronyms as words (off = baseline)
+    normalize: bool = True  # numbers, dates, units, Latin acronyms as words (off = baseline)
     model_role: str = "mini"  # key under llm.models for the llm backend
     prompt_version: str = "v1"
     local_model: PinnedModel = PinnedModel(

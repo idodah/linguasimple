@@ -50,9 +50,9 @@ def test_validated_output_is_spoken_as_prepared_text_and_shown_as_written() -> N
 class EnglishOnly(Script):
     """Every CLTS attempt comes back in English: a critical failure for a Hebrew target."""
 
-    def __call__(self, call: dict[str, Any]) -> dict[str, Any]:
+    def __call__(self, call: dict[str, Any]) -> str | dict[str, Any]:
         answer = super().__call__(call)
-        if "final_text" in answer:
+        if isinstance(answer, dict) and "final_text" in answer:
             return {"final_text": "Patients over 65 should take at most 2 tablets a day."}
         return answer
 

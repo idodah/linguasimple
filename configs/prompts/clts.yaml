@@ -1,4 +1,5 @@
-# The five CLTS strategy instructions (original wording kept; final ":" became ".") plus:
+# The direct, translate and simplify instructions (original wording kept; final ":" became ".")
+# plus:
 # (a) source text delimited and marked as data, (b) JSON output exposing intermediate task
 # results, (c) optional simplification level and Hebrew form of address.
 # `version` is a revision number: bump it whenever the wording changes. Runs log the file hash.
@@ -20,20 +21,11 @@ templates:
   direct: |
     Please simplify the following text in {{ lang }}.
     Return JSON with field "final_text".
-  composition_ts: |
-    Please first translate the following text to {{ lang }} and then simplify the translated text in {{ lang }}.
-    Return JSON with fields "translation" (the full translation) and "final_text" (the simplified translation).
-  composition_st: |
-    Please first simplify the following text and then translate the simplification to {{ lang }}.
-    Return JSON with fields "simplification" (the simplified text in the source language) and "final_text" (its translation).
   translate: |
     Please translate the following text to {{ lang }}.
     Return JSON with field "output".
   simplify_in_lang: |
     Please simplify the following text in {{ lang }}.
-    Return JSON with field "output".
-  simplify: |
-    Please simplify the following text.
     Return JSON with field "output".
 levels:
   1: "light: keep most of the structure; replace rare words and split very long sentences."

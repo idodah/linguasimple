@@ -4,7 +4,7 @@ from linguasimple.clts.prompts import PromptRegistry
 from linguasimple.clts.strategies import StrategyContext
 from linguasimple.core.gate import ValidatedOutput
 from linguasimple.core.settings import ModelSpec
-from linguasimple.core.types import CLTSRequest, Lang, OutcomeStatus, StrategyName
+from linguasimple.core.types import CLTSRequest, Lang, OutcomeStatus
 from linguasimple.validation.judge import Judge
 from linguasimple.validation.pipeline import CLTSPipeline, Reviser, Validator
 from tests.conftest import GOOD_VERDICT, FakeLLM
@@ -24,9 +24,7 @@ def make_pipeline(
 
 
 def req() -> CLTSRequest:
-    return CLTSRequest(
-        source_text=SOURCE, source_lang=Lang.EN, target_lang=Lang.HE, strategy=StrategyName.DIRECT
-    )
+    return CLTSRequest(source_text=SOURCE, source_lang=Lang.EN, target_lang=Lang.HE)
 
 
 def scripted(generation: str, revisions: list[str], verdicts: list[dict[str, Any]]):

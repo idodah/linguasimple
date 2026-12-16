@@ -1,4 +1,4 @@
-"""Wires providers, strategies, validation and TTS. Code, not a model, decides each step."""
+"""Wires providers, simplification, validation and TTS. Code, not a model, decides each step."""
 
 from __future__ import annotations
 
@@ -8,8 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from linguasimple.agent.explain import ExplainAgent
-from linguasimple.agent.glossary import Glossary
+from linguasimple.agent.explain import Explainer
 from linguasimple.clts.prompts import PromptRegistry
 from linguasimple.clts.strategies import StrategyContext
 from linguasimple.core.gate import SpeakableText, SpeechGateError, ValidatedOutput
@@ -48,7 +47,6 @@ log = logging.getLogger(__name__)
 
 def use_system_tls() -> None:
     """Use the OS certificate store (needed behind TLS-inspecting proxies or antivirus)."""
-    # Windows without Developer Mode cannot symlink; the HF cache copies instead. Not an error.
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     if os.environ.get("LINGUASIMPLE_SYSTEM_TLS", "1") == "1":
         import truststore
@@ -196,9 +194,7 @@ class Orchestrator:
         self.nlu = LLMNLU(
             llm, self.prompts, config.llm.model(config.nlu.model_role), config.nlu.prompt_version
         )
-        self.explainer = ExplainAgent(
-            llm, Glossary(config.path(config.paths.glossary)), config.llm.model("generation")
-        )
+        self.explainer = Explainer(llm, config.llm.model("generation"))
         ctx = StrategyContext(llm=llm, prompts=self.prompts, model=config.llm.model("generation"))
         judge = Judge(llm, self.prompts, config.llm.model("judge")) if judge_enabled else None
         self.pipeline = CLTSPipeline(

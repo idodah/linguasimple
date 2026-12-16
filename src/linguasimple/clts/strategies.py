@@ -1,13 +1,10 @@
-"""The five CLTS strategies as interchangeable components.
+"""Cross-lingual simplification: the direct strategy plus two single-task helpers.
 
-- direct            1 call   simplify in the target language
-- composition_ts    1 call   translate, then simplify (decomposed inside one prompt)
-- composition_st    1 call   simplify, then translate (decomposed inside one prompt)
-- decomposition_ts  2 calls  translate -> simplify
-- decomposition_st  2 calls  simplify -> translate
+- Direct               simplify the source straight into the target language (one call)
+- TranslateOnly        translate without simplifying
+- MonolingualSimplify  simplify without translating
 
-The source is delimited as data and outputs are JSON with explicit intermediate task results
-(never model reasoning).
+The source is delimited as data and outputs are JSON fields (never model reasoning).
 """
 
 from __future__ import annotations
@@ -18,7 +15,7 @@ from typing import ClassVar
 
 from linguasimple.clts.prompts import PromptRegistry, PromptSet
 from linguasimple.core.settings import ModelSpec
-from linguasimple.core.types import CLTSRequest, CLTSResult, Lang, LLMCall, StrategyName
+from linguasimple.core.types import CLTSRequest, CLTSResult, Lang, LLMCall
 from linguasimple.providers.llm import LLMClient, LLMError, string_fields
 
 PROMPT_FAMILY = "clts"
@@ -74,7 +71,6 @@ class _Run:
 
 class Strategy(ABC):
     label: ClassVar[str]
-    calls_per_run: ClassVar[int]
     cross_lingual: ClassVar[bool] = True
 
     def run(self, request: CLTSRequest, ctx: StrategyContext) -> CLTSResult:
@@ -98,17 +94,10 @@ class Strategy(ABC):
     def _execute(self, run: _Run) -> tuple[str, dict[str, str]]: ...
 
 
-class CLTSStrategy(Strategy):
-    name: ClassVar[StrategyName]
+class Direct(Strategy):
+    """Simplify straight into the target language in one call."""
 
-    def __init_subclass__(cls, **kwargs: object) -> None:
-        super().__init_subclass__(**kwargs)
-        cls.label = cls.name.value
-
-
-class Direct(CLTSStrategy):
-    name = StrategyName.DIRECT
-    calls_per_run = 1
+    label = "direct"
 
     def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
         req = run.request
@@ -116,58 +105,11 @@ class Direct(CLTSStrategy):
         return out["final_text"], {}
 
 
-class CompositionTS(CLTSStrategy):
-    name = StrategyName.COMPOSITION_TS
-    calls_per_run = 1
-
-    def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
-        req = run.request
-        out = run.step(
-            "composition_ts", req.source_text, req.target_lang, ("translation", "final_text")
-        )
-        return out["final_text"], {k: v for k, v in out.items() if k == "translation"}
-
-
-class CompositionST(CLTSStrategy):
-    name = StrategyName.COMPOSITION_ST
-    calls_per_run = 1
-
-    def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
-        req = run.request
-        out = run.step(
-            "composition_st", req.source_text, req.target_lang, ("simplification", "final_text")
-        )
-        return out["final_text"], {k: v for k, v in out.items() if k == "simplification"}
-
-
-class DecompositionTS(CLTSStrategy):
-    name = StrategyName.DECOMPOSITION_TS
-    calls_per_run = 2
-
-    def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
-        req = run.request
-        translation = run.step("translate", req.source_text, req.target_lang, ("output",))["output"]
-        final = run.step("simplify_in_lang", translation, req.target_lang, ("output",))["output"]
-        return final, {"translation": translation}
-
-
-class DecompositionST(CLTSStrategy):
-    name = StrategyName.DECOMPOSITION_ST
-    calls_per_run = 2
-
-    def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
-        req = run.request
-        simplification = run.step("simplify", req.source_text, None, ("output",))["output"]
-        final = run.step("translate", simplification, req.target_lang, ("output",))["output"]
-        return final, {"simplification": simplification}
-
-
 class TranslateOnly(Strategy):
     """Helper for "Ask in your own words": plain translation, no simplification
     (the 'translate' instruction)."""
 
     label = "translate_only"
-    calls_per_run = 1
 
     def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
         req = run.request
@@ -179,7 +121,6 @@ class MonolingualSimplify(Strategy):
     (the 'simplify in {lang}' instruction)."""
 
     label = "simplify_only"
-    calls_per_run = 1
     cross_lingual = False
 
     def _execute(self, run: _Run) -> tuple[str, dict[str, str]]:
@@ -188,16 +129,9 @@ class MonolingualSimplify(Strategy):
         return out["output"], {}
 
 
-STRATEGIES: dict[StrategyName, CLTSStrategy] = {
-    s.name: s
-    for s in (Direct(), CompositionTS(), CompositionST(), DecompositionTS(), DecompositionST())
-}
+_DIRECT = Direct()
 _TRANSLATE_ONLY = TranslateOnly()
 _SIMPLIFY_ONLY = MonolingualSimplify()
-
-
-def get_strategy(name: StrategyName | str) -> CLTSStrategy:
-    return STRATEGIES[StrategyName(name)]
 
 
 def strategy_for(request: CLTSRequest) -> Strategy:
@@ -205,4 +139,4 @@ def strategy_for(request: CLTSRequest) -> Strategy:
         return _TRANSLATE_ONLY
     if request.task == "simplify":
         return _SIMPLIFY_ONLY
-    return get_strategy(request.strategy)
+    return _DIRECT

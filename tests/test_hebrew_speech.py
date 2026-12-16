@@ -1,7 +1,6 @@
 import pytest
 
 from linguasimple.core.types import Lang
-from linguasimple.hebrew.acronyms import expand_acronyms
 from linguasimple.hebrew.dates import time_words, verbalize_dates_and_times
 from linguasimple.speech_prep.prepare import speech_text
 
@@ -40,27 +39,10 @@ def test_time_words() -> None:
 @pytest.mark.parametrize(
     ("text", "spoken"),
     [
-        ("שירת בצה״ל", "שירת בצַהַל"),
-        ('מנכ"ל החברה והרמטכ"ל', "מַנְכָּל החברה והרַמַטְכָּל"),
-        ('גר בת"א', "גר בתל אביב"),
-        ("פנה לד״ר כהן", "פנה לדוקטור כהן"),
-        ("לפי חוות דעת עו״ד", "לפי חוות דעת עורך דין"),
-        ("רח׳ הרצל", "רחוב הרצל"),
-        ("ספרים, מחברות וכו׳", "ספרים, מחברות וכולי"),
-        ("דוח רגיל", "דוח רגיל"),
-    ],
-)
-def test_acronyms(text: str, spoken: str) -> None:
-    assert expand_acronyms(text) == spoken
-
-
-@pytest.mark.parametrize(
-    ("text", "spoken"),
-    [
-        ("קחו 2 טבליות של 500 מ״ג.", "קחו שתי טבליות של חמש מאות מיליגרם."),
+        ("קחו 2 טבליות של 500 מ״ג.", "קחו שתי טבליות של חמש מאות מ״ג."),
         (
             "התור נקבע ל-12/01/2027 בשעה 9:30 בקופ״ח.",
-            "התור נקבע לשנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי בקופת חולים.",
+            "התור נקבע לשנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי בקופ״ח.",
         ),
         ("העלות היא 40 ש״ח.", "העלות היא ארבעים שקלים."),
     ],

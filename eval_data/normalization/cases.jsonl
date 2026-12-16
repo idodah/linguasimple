@@ -90,15 +90,3 @@
 {"id": "big-million", "split": "dev", "category": "large", "display": "תקציב של 2,000,000 שקלים.", "spoken": "תקציב של שני מיליון שקלים"}
 {"id": "big-days", "split": "test", "category": "large", "display": "אחרי 1,003 ימים.", "spoken": "אחרי אלף ושלושה ימים"}
 {"id": "big-thousand", "split": "test", "category": "large", "display": "קנס של 10,000 ₪.", "spoken": "קנס של עשרת אלפים שקלים"}
-{"id": "abbr-total", "split": "dev", "category": "abbreviation", "display": "סה\"כ 3 ביקורים.", "spoken": "סך הכל שלושה ביקורים"}
-{"id": "abbr-afternoon", "split": "dev", "category": "abbreviation", "display": "פתוח גם אחה\"צ.", "spoken": "פתוח גם אחר הצהריים"}
-{"id": "abbr-etc", "split": "dev", "category": "abbreviation", "display": "תרופות, ויטמינים וכד'.", "spoken": "תרופות ויטמינים וכדומה"}
-{"id": "abbr-boulevard", "split": "dev", "category": "abbreviation", "display": "המשרד בשד' רוטשילד 22, ת\"א.", "spoken": "המשרד בשדרות רוטשילד עשרים ושתיים תל אביב"}
-{"id": "abbr-company", "split": "dev", "category": "abbreviation", "display": "התקשרו לחב' החשמל.", "spoken": "התקשרו לחברת החשמל"}
-{"id": "abbr-area", "split": "dev", "category": "abbreviation", "display": "דירה של 80 מ\"ר.", "spoken": "דירה של שמונים מטר רבוע"}
-{"id": "abbr-meaning", "split": "test", "category": "abbreviation", "display": "ז\"א שצריך הפניה.", "spoken": "זאת אומרת שצריך הפניה"}
-{"id": "abbr-morning", "split": "test", "category": "abbreviation", "display": "בשעות לפנה\"צ.", "spoken": "בשעות לפני הצהריים"}
-{"id": "abbr-doctor", "split": "test", "category": "abbreviation", "display": "ד\"ר כהן ועו\"ד לוי.", "spoken": "דוקטור כהן ועורך דין לוי"}
-{"id": "abbr-section", "split": "test", "category": "abbreviation", "display": "לפי סע' 4 בחוק.", "spoken": "לפי סעיף ארבע בחוק"}
-{"id": "abbr-units", "split": "test", "category": "abbreviation", "display": "קיבלתם 3 יח' דם.", "spoken": "קיבלתם שלוש יחידות דם"}
-{"id": "abbr-total2", "split": "test", "category": "abbreviation", "display": "בסה\"כ 2 בקשות.", "spoken": "בסך הכל שתי בקשות"}

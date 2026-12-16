@@ -4,14 +4,11 @@ from jinja2 import UndefinedError
 from linguasimple.clts.prompts import PromptNotFound, PromptRegistry, PromptSet
 from linguasimple.clts.strategies import PROMPT_FAMILY, PROMPT_VERSION
 
-# The original strategy instructions word for word, with "French" replaced by {lang}.
+# The original instructions word for word, with "French" replaced by {lang}.
 INSTRUCTIONS = {
     "direct": "Please simplify the following text in {lang}:",
-    "composition_ts": "Please first translate the following text to {lang} and then simplify the translated text in {lang}:",  # noqa: E501
-    "composition_st": "Please first simplify the following text and then translate the simplification to {lang}:",  # noqa: E501
     "translate": "Please translate the following text to {lang}:",
     "simplify_in_lang": "Please simplify the following text in {lang}:",
-    "simplify": "Please simplify the following text:",
 }
 
 

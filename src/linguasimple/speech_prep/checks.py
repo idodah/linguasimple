@@ -1,6 +1,7 @@
 """Checks that speech preparation kept the meaning of the display text.
 
-Normalization only rewrites numbers, dates, times, currencies, units and acronyms into words.
+Normalization only rewrites numbers, dates, times, currencies, units and Latin acronyms into
+words.
 So every other Hebrew word of the display text (negations included) must still be in the speech
 text, and the speech text must not contain digits the display text did not have. A failed check
 makes speech preparation fall back to the original text.
@@ -11,7 +12,6 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from linguasimple.hebrew.acronyms import normalize_marks
 from linguasimple.speech_prep.nikud import strip_nikud
 
 _HEBREW_WORD = re.compile("[א-ת]+")
@@ -20,6 +20,11 @@ _ABBREVIATION = re.compile("[א-ת]['׳][.,;:!?)]*$")
 _PREFIX_LETTERS = re.compile("[ובכלמהש]{1,3}")
 _DIGITS = re.compile(r"\d+")
 _EDGE_PUNCT = "\"'.,;:!?()[]{}*_#…–—-•״׳“”‘’`"
+
+
+def normalize_marks(text: str) -> str:
+    """Hebrew gershayim/geresh and typographic quotes -> ASCII " and '."""
+    return text.translate(str.maketrans({"״": '"', "׳": "'", "”": '"', "“": '"', "’": "'"}))
 
 
 def _display_words(text: str) -> Counter[str]:

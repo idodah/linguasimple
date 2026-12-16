@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from linguasimple.core.types import CLTSRequest, Lang, OutcomeStatus, StrategyName
+from linguasimple.core.types import CLTSRequest, Lang, OutcomeStatus
 
 pytestmark = [
     pytest.mark.live,
@@ -31,9 +31,7 @@ def orchestrator():
 def test_round_trip_is_validated_and_spoken(
     orchestrator, source: str, src: Lang, tgt: Lang
 ) -> None:
-    request = CLTSRequest(
-        source_text=source, source_lang=src, target_lang=tgt, strategy=StrategyName.DIRECT
-    )
+    request = CLTSRequest(source_text=source, source_lang=src, target_lang=tgt)
     result = orchestrator.run(request, speak=True)
     assert result.outcome.status is not OutcomeStatus.FAILED
     assert "101" in result.outcome.best.text
