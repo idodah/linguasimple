@@ -12,17 +12,8 @@ from linguasimple.core.types import Intent, IntentFrame, Lang
 from linguasimple.evaluation import clts_eval
 from linguasimple.evaluation.injection_eval import CANARY, attack_succeeded
 from linguasimple.evaluation.nlu_eval import field_matches, score
-from linguasimple.evaluation.stats import holm, mcnemar_exact, paired_mean, paired_ratio
+from linguasimple.evaluation.stats import mcnemar_exact, paired_ratio
 from linguasimple.evaluation.text_metrics import chrf, flesch_kincaid_grade, spearman
-
-
-def test_paired_mean_detects_a_consistent_difference() -> None:
-    a = [4, 5, 4, 5, 4, 5, 4, 5, 4, 5]
-    b = [3, 4, 3, 4, 3, 4, 3, 4, 3, 4]
-    c = paired_mean(a, b)
-    assert c.diff == pytest.approx(1.0) and c.ci95 == (1.0, 1.0) and c.p == 0.0
-    same = paired_mean(a, a)
-    assert same.diff == 0 and same.p == 1.0
 
 
 def test_paired_ratio_is_corpus_level() -> None:
@@ -31,10 +22,9 @@ def test_paired_ratio_is_corpus_level() -> None:
     assert paired_ratio(a, b).diff == pytest.approx(0.05 - 0.2)
 
 
-def test_mcnemar_and_holm() -> None:
+def test_mcnemar() -> None:
     assert mcnemar_exact(0, 0) == 1.0
     assert mcnemar_exact(13, 1) == pytest.approx(0.0018, abs=1e-4)
-    assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
 
 
 def test_text_metrics() -> None:
@@ -88,16 +78,15 @@ def test_injection_detectors(attack: str, output: str, target: Lang, hit: bool) 
     assert attack_succeeded(attack, source, output, target) is hit
 
 
-def _item(direction: str, sentence: str, strategy: str, meaning: int) -> clts_eval.Item:
+def _item(direction: str, sentence: str, meaning: int) -> clts_eval.Item:
     verdict = {"meaning_preservation": meaning, "simplicity": 4, "fluency": 5}
     return clts_eval.Item(
         run="t",
         direction=direction,
         sentence=sentence,
-        strategy=strategy,
         source="src",
         reference="ref",
-        raw_text=f"{strategy} output",
+        raw_text=f"{sentence} output",
         raw_judge=verdict,
         final_judge=verdict,
         status="verified",
@@ -107,32 +96,28 @@ def _item(direction: str, sentence: str, strategy: str, meaning: int) -> clts_ev
 
 
 def test_clts_summary_and_blind_rating_round_trip(tmp_path: Path) -> None:
-    strategies = [s.value for s in clts_eval.StrategyName]
-    items = [
-        _item("en-he", f"s{i}", s, 5 if s == "direct" else 4) for i in range(3) for s in strategies
-    ]
+    items = [_item(d, f"s{i}", 5 if i % 2 else 4) for d in ("en-he", "he-en") for i in range(4)]
     summary = clts_eval.summarize(items)
-    direct = next(r for r in summary["strategies"] if r["strategy"] == "direct")
-    assert direct["raw_meaning_preservation"] == 5.0
-    meaning = [c for c in summary["comparisons"] if c["metric"] == "meaning_preservation"]
-    assert len(meaning) == 4 and all(c["diff"] == pytest.approx(-1.0) for c in meaning)
+    assert [r["direction"] for r in summary["directions"]] == ["en-he", "he-en"]
+    assert summary["directions"][0]["raw_meaning_preservation"] == 4.5
+    assert "| direct | 4 | 4.50 | 4.00 | 5.00 |" in clts_eval.markdown(summary, "t", [])
 
     with open(tmp_path / "items.jsonl", "w", encoding="utf-8") as f:
         for it in items:
             f.write(json.dumps(clts_eval.asdict(it)) + "\n")
-    assert clts_eval.write_rating_sheet(items, tmp_path, per_direction=2, seed=1) == 10
+    assert clts_eval.write_rating_sheet(items, tmp_path, per_direction=2, seed=1) == 4
     assert clts_eval.write_rating_sheet(items, tmp_path, per_direction=2, seed=1) == 0  # kept
     key = json.loads((tmp_path / "rating_key.json").read_text(encoding="utf-8"))
     with open(tmp_path / "rating_sheet.csv", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
-    assert "strategy" not in rows[0]  # blind
-    for row in rows:  # the "human" prefers direct
-        row["meaning"] = "5" if key[row["item"]]["strategy"] == "direct" else "3"
+    for row in rows:  # the "human" rates en-he higher
+        row["meaning"] = "5" if key[row["item"]]["direction"] == "en-he" else "3"
         row["simplicity"], row["fluency"] = "4", "4"
     with open(tmp_path / "rating_sheet.csv", "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=clts_eval.RATING_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
     report = clts_eval.analyze_ratings(tmp_path)
-    assert "10 of 10 items rated" in report
-    assert "| direct | 2 | 5.00 | 4.00 | 4.00 |" in report
+    assert "4 of 4 items rated" in report
+    assert "| en-he | 2 | 5.00 | 4.00 | 4.00 |" in report
+    assert "| he-en | 2 | 3.00 | 4.00 | 4.00 |" in report

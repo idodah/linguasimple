@@ -13,7 +13,9 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import random
+import statistics
 import time
 import wave
 import zlib
@@ -72,7 +74,19 @@ def wav_bytes(samples: Any) -> bytes:
     return buffer.getvalue()
 
 
-def build_systems(config: AppConfig, names: list[str]) -> dict[str, Any]:
+class NoHintASR:
+    """An ASR system called without the language hint, as the live voice agent calls it."""
+
+    def __init__(self, inner: OpenAIASR) -> None:
+        self._inner = inner
+        self.name = f"{inner.name} (no language hint)"
+
+    def transcribe(self, audio: Any, language: Lang | None = None) -> Any:
+        return self._inner.transcribe(audio, None)
+
+
+def build_systems(config: AppConfig, names: list[str], fresh: bool = False) -> dict[str, Any]:
+    """`fresh`: API systems skip the cache (neither read nor write), so every row is timed."""
     import diskcache
 
     cache = diskcache.Cache(str(config.path(config.paths.cache_dir)))
@@ -83,16 +97,18 @@ def build_systems(config: AppConfig, names: list[str]) -> dict[str, Any]:
             systems[name] = FasterWhisperASR(
                 spec.repo, spec.revision, config.asr.device, config.asr.compute_type, cache=cache
             )
-        elif name == "openai":
+        elif name in ("openai", "openai-nohint"):
             import openai
 
             key = load_secrets().openai_api_key
             if key is None:
-                raise SystemExit("OPENAI_API_KEY is not set; drop 'openai' from --systems")
+                raise SystemExit(f"OPENAI_API_KEY is not set; drop {name!r} from --systems")
             client = openai.OpenAI(api_key=key.get_secret_value(), max_retries=5, timeout=120)
-            systems[name] = OpenAIASR(client, config.asr.model, cache)
+            api = OpenAIASR(client, config.asr.model, None if fresh else cache)
+            systems[name] = api if name == "openai" else NoHintASR(api)
         else:
-            raise SystemExit(f"unknown system {name!r}; known: {[*config.asr.local, 'openai']}")
+            known = [*config.asr.local, "openai", "openai-nohint"]
+            raise SystemExit(f"unknown system {name!r}; known: {known}")
     return systems
 
 
@@ -107,7 +123,12 @@ def evaluate(
         for snr in snrs:
             seed = zlib.crc32(f"{utt.id}|{snr}".encode())  # stable across runs
             samples = clean if snr == "clean" else add_noise(clean, float(snr), seed=seed)
-            for name, system in systems.items():
+            # Alternate the order of the systems so that neither is always called first
+            # (network warm-up and drift then affect both alike in latency comparisons).
+            order = list(systems.items())
+            if i % 2 == 0:
+                order.reverse()
+            for name, system in order:
                 detected = None
                 if isinstance(system, FasterWhisperASR):
                     transcript = system.transcribe(samples, utt.language)
@@ -115,6 +136,10 @@ def evaluate(
                         detected = system.detect(samples)[0]
                 else:
                     transcript = system.transcribe(wav_bytes(samples), utt.language)
+                    if isinstance(system, NoHintASR):
+                        # The script of the text (no hint given): wrong = transcribed or
+                        # translated into the other language.
+                        detected = transcript.language.value if transcript.language else "none"
                 latency = transcript.latency_s
                 w = word_errors(utt.reference, transcript.text)
                 c = char_errors(utt.reference, transcript.text)
@@ -175,6 +200,7 @@ def summarize(rows: list[Row]) -> list[dict[str, Any]]:
         lo, hi = _bootstrap_ci(rs, "word_errors", "words")
         lid = [r for r in rs if r.detected_language]
         lid_acc = sum(r.detected_language == r.language for r in lid) / len(lid) if lid else None
+        latencies = sorted(r.latency_s for r in timed)
         out.append(
             {
                 "dataset": dataset,
@@ -189,6 +215,12 @@ def summarize(rows: list[Row]) -> list[dict[str, Any]]:
                 "numbers": nums.total,
                 "real_time_factor": round(rtf, 3) if rtf is not None else None,
                 "language_id_accuracy": round(lid_acc, 3) if lid_acc is not None else None,
+                "timed": len(latencies),
+                "median_latency_s": round(statistics.median(latencies), 3) if latencies else None,
+                "p90_latency_s": (
+                    # nearest rank
+                    round(latencies[math.ceil(0.9 * len(latencies)) - 1], 3) if latencies else None
+                ),
             }
         )
     return out
@@ -309,8 +341,21 @@ def markdown(summary: list[dict[str, Any]], run: str, notes: list[str]) -> str:
         "number-word gender ignored). RTF = processing time / audio time (lower is faster); "
         "cached results are excluded from RTF. Language ID = how often the local model's own "
         "language detection names the spoken language (clean audio; transcription itself "
-        "always gets the true language as a hint).",
+        "gets the true language as a hint). For a system without the hint (no language hint), "
+        "Language ID = how often its transcript is written in the spoken language's script.",
     ]
+    timed = [s for s in summary if s.get("median_latency_s") is not None]
+    if timed:
+        lines += [
+            "",
+            "| Dataset | Lang | Noise | System | timed calls | median latency | p90 latency |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+        for s in timed:
+            lines.append(
+                f"| {s['dataset']} | {s['language']} | {s['snr']} | {s['system']} | "
+                f"{s['timed']} | {s['median_latency_s']:.2f} s | {s['p90_latency_s']:.2f} s |"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -331,6 +376,11 @@ def main(argv: list[str] | None = None) -> int:
         "--prefetch-only",
         action="store_true",
         help="download the audio and local models, then exit (run on a node with internet)",
+    )
+    p.add_argument(
+        "--fresh",
+        action="store_true",
+        help="API systems skip the response cache, so every call is timed (latency comparisons)",
     )
     p.add_argument(
         "--merge",
@@ -365,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("model ready:", snapshot_download(spec.repo, revision=spec.revision))
         print(f"audio ready: {len(utterances)} utterances in {cache_dir}")
         return 0
-    systems = build_systems(config, args.systems.split(","))
+    systems = build_systems(config, args.systems.split(","), fresh=args.fresh)
     snrs = args.snr.split(",")
     print(f"{len(utterances)} utterances x {len(systems)} systems x {len(snrs)} noise levels")
 
@@ -375,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
         f"`{FLEURS_REVISION[:7]}`), own recordings: {'yes' if args.own_dir else 'no'}",
         f"- Systems: {', '.join(getattr(s, 'name', k) for k, s in systems.items())}",
         "- Noise: white noise mixed at the given SNR, fixed seed per utterance",
+        f"- Cache: {'off for API systems (every call timed)' if args.fresh else 'on'}",
     ]
     print(write_report(args.out / args.run, rows, args.run, notes))
     return 0

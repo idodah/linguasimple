@@ -7,7 +7,7 @@ The LiveKit agent handles audio transport, voice activity detection, turn-taking
 interruptions. Each user turn goes through conversation.Conversation:
 - STT:   the OpenAI API for both languages (asr.live_hebrew: api), or the app's ASR router
          (ivrit.ai locally for Hebrew) with asr.live_hebrew: ivrit
-- "LLM": NLU -> CLTS strategy -> checks -> judge -> refinement (no free-form chat model)
+- "LLM": NLU -> simplification -> checks -> judge -> refinement (no free-form chat model)
 - TTS:   ElevenLabs (eleven_v3 with the configured voice) or OpenAI, streamed; Hebrew replies
          go to tts.hebrew_provider (Gemini, through the app's own client: voice/gemini_tts.py),
          falling back to tts.hebrew_fallback

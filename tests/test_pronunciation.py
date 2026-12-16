@@ -241,14 +241,10 @@ def test_speaker_gender_from_config_or_override() -> None:
     ]
 
 
-def test_vocalized_numbers_and_acronyms_normalize() -> None:
+def test_vocalized_numbers_normalize() -> None:
     preparer = _preparer(None, diacritization="off")
     text, _ = preparer.prepare_text("יֵשׁ לִי 2 יְלָדִים וּ-2 יְלָדוֹת.", Lang.HE)
     assert strip_nikud(text) == "יש לי שני ילדים ושתי ילדות."
-    text, _ = preparer.prepare_text("מַנְכָּ״ל הַחֶבְרָה וְהָרַמַטְכָּ״ל.", Lang.HE)
-    assert text == "מַנְכָּל הַחֶבְרָה וְהָרַמַטְכָּל."
-    text, _ = preparer.prepare_text('מנכ"ל החברה.', Lang.HE)
-    assert text == "מַנְכָּל החברה."  # read "mankal", not "menakel"
 
 
 def test_phones_to_nikud_keeps_non_hebrew() -> None:

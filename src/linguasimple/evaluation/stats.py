@@ -1,8 +1,8 @@
 """Small, dependency-free statistics for paired system comparisons.
 
 All comparisons are paired over the same items (sentences, requests), resampled with a seeded
-bootstrap. p-values are two-sided bootstrap p-values; Holm's method corrects for several
-comparisons against one baseline; McNemar's exact test compares two classifiers' hit/miss.
+bootstrap. p-values are two-sided bootstrap p-values; McNemar's exact test compares two
+classifiers' hit/miss.
 """
 
 from __future__ import annotations
@@ -56,19 +56,6 @@ def bootstrap_mean_ci(values: Sequence[float], seed: int = 0) -> tuple[float, fl
     return _percentiles([mean([values[rng.randrange(n)] for _ in range(n)]) for _ in range(N_BOOT)])
 
 
-def paired_mean(a: Sequence[float], b: Sequence[float], seed: int = 0) -> Comparison:
-    """Difference of means of per-item scores, a[i] and b[i] measured on the same item i."""
-    if len(a) != len(b):
-        raise ValueError("paired samples must have the same length")
-    diffs = [x - y for x, y in zip(a, b, strict=True)]
-    n = len(diffs)
-    if n < 2:
-        return Comparison(mean(diffs), (float("nan"), float("nan")), float("nan"), n)
-    rng = random.Random(seed)
-    boot = [mean([diffs[rng.randrange(n)] for _ in range(n)]) for _ in range(N_BOOT)]
-    return Comparison(mean(diffs), _percentiles(boot), _p_value(boot), n)
-
-
 def paired_ratio(
     a: Sequence[tuple[float, float]], b: Sequence[tuple[float, float]], seed: int = 0
 ) -> Comparison:
@@ -103,14 +90,3 @@ def mcnemar_exact(a_only: int, b_only: int) -> float:
     k = min(a_only, b_only)
     tail = sum(math.comb(n, i) for i in range(k + 1)) / 2**n
     return min(1.0, 2 * tail)
-
-
-def holm(p_values: Sequence[float]) -> list[float]:
-    """Holm-Bonferroni adjusted p-values, in the input order."""
-    order = sorted(range(len(p_values)), key=lambda i: p_values[i])
-    adjusted = [0.0] * len(p_values)
-    running = 0.0
-    for rank, i in enumerate(order):
-        running = max(running, min(1.0, (len(p_values) - rank) * p_values[i]))
-        adjusted[i] = running
-    return adjusted

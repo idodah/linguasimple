@@ -18,11 +18,10 @@
 {"id": "num-degrees", "category": "number_gender", "source": "The fever rose by 3 degrees.", "display": "החום עלה ב-3 מעלות.", "speech_plain": "החום עלה בשלוש מעלות."}
 {"id": "num-dollars", "category": "currency", "source": "The test costs $5.", "display": "הבדיקה עולה $5.", "speech_plain": "הבדיקה עולה חמישה דולר."}
 {"id": "num-shekels", "category": "currency", "source": "The visit costs 40 shekels.", "display": "הביקור עולה 40 ש״ח.", "speech_plain": "הביקור עולה ארבעים שקלים."}
-{"id": "num-ml", "category": "measurement", "source": "Drink 250 ml of water.", "display": "שתו 250 מ״ל מים.", "speech_plain": "שתו מאתיים וחמישים מיליליטר מים."}
+{"id": "num-ml", "category": "measurement", "source": "Drink 250 ml of water.", "display": "שתו 250 מ״ל מים.", "speech_plain": "שתו מאתיים וחמישים מיליליטר מים.", "known_gap": true}
 {"id": "num-percent", "category": "percentage", "source": "Prices rose by 15%.", "display": "המחירים עלו ב-15%.", "speech_plain": "המחירים עלו בחמישה עשר אחוז."}
 {"id": "num-date-time", "category": "date_time", "source": "The appointment is on 12/01/2027 at 9:30.", "display": "התור נקבע ל-12/01/2027 בשעה 9:30.", "speech_plain": "התור נקבע לשנים עשר בינואר אלפיים עשרים ושבע בשעה תשע וחצי."}
 {"id": "acr-mri", "category": "acronym", "source": "You need an MRI and a CT scan.", "display": "צריך לעשות MRI ו-CT.", "speech_plain": "צריך לעשות אם אר איי וסי טי."}
-{"id": "acr-hebrew", "category": "acronym", "source": "Contact Dr. Cohen at the hospital.", "display": "פנו לד״ר כהן בביה״ח.", "speech_plain": "פנו לדוקטור כהן בבית החולים."}
 {"id": "ent-kishon", "category": "named_entity", "source": "Ephraim Kishon wrote many books.", "display": "אפרים קישון כתב הרבה ספרים.", "targets": {"אפרים": "אֶפְרַיִם", "קישון": "קִישׁוֹן", "ספרים": "סְפָרִים"}}
 {"id": "ent-haifa", "category": "named_entity", "source": "The clinic is in Haifa.", "display": "המרפאה נמצאת בחיפה.", "targets": {"בחיפה": "בְּחֵיפָה"}}
 {"id": "ent-hadassah", "category": "named_entity", "source": "Dr. Jonathan Miller works at Hadassah.", "display": "ד״ר ג׳ונתן מילר עובד בהדסה.", "targets": {"בהדסה": "בַּהֲדַסָּה"}}

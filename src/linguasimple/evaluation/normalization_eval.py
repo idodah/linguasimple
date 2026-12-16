@@ -1,11 +1,11 @@
-"""Hebrew text normalization for speech: numbers, dates, times and abbreviations to words.
+"""Hebrew text normalization for speech: numbers, dates, times and units to words.
 
     uv run python -m linguasimple.evaluation.normalization_eval --run v1
 
 Data: eval_data/normalization/cases.jsonl: answer sentences with the words a Hebrew speaker
 would say (`spoken`), by category: number gender, 1 after its noun, definite counted nouns,
 ranges, decimals and fractions, money, ordinals, dates and times, phone numbers, labels,
-negatives, large numbers, abbreviations. split=dev cases guided the rules; split=test cases
+negatives, large numbers. split=dev cases guided the rules; split=test cases
 were written at the same time, before any rule change, and were not used to change them.
 
 A sentence is correct when speech_prep.speech_text gives exactly the gold words (nikud,

@@ -315,9 +315,8 @@ def write_report(
         "Notes: pronunciation counts only words aligned with the gold; gemini_raw is not "
         "normalized, so sentences 6-8 (digits, acronyms) do not align and are not counted, and "
         "a word without nikud counts as wrong (the TTS engine must guess it; only listening "
-        "shows what it does). Sentence 7's acronyms get their reading from the acronym table "
-        "(hebrew/acronyms.py), not from a model. IPA exact compares RenikudPlus's own reading, "
-        "before explicit or acronym nikud is merged back, so it can differ from the speech text. "
+        "shows what it does). IPA exact compares RenikudPlus's own reading, before explicit "
+        "nikud is merged back, so it can differ from the speech text. "
         "Gold vocalizations and IPA were written for this suite and should be checked by a "
         "native speaker; 10 sentences are too few for significance.",
     ]

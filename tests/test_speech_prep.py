@@ -129,12 +129,9 @@ def test_normalization(text: str, spoken: str) -> None:
     [
         ("יש לעשות MRI.", "יש לעשות אֶם אָר אַיי."),
         ("בדיקת MRI ו-CT.", "בדיקת אֶם אָר אַיי וסִי טִי."),
-        ("NASA שלחה לוויין.", "NASA שלחה לוויין."),  # read as a word
-        ('שירת בצה"ל.', "שירת בצַהַל."),
-        ("פנה לד״ר כהן.", "פנה לדוקטור כהן."),
     ],
 )
-def test_acronyms(text: str, spoken: str) -> None:
+def test_latin_acronyms(text: str, spoken: str) -> None:
     assert speech_text(text, Lang.HE, latin_acronyms="spell") == spoken
     assert normalization_issues(text, spoken) == []
 

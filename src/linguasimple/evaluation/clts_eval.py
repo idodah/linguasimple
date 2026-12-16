@@ -1,12 +1,12 @@
-"""CLTS evaluation: the five CLTS strategies, en->he and he->en, on FLEURS sentences.
+"""CLTS evaluation: direct cross-lingual simplification, en->he and he->en, on FLEURS sentences.
 
-Every source runs through the full app pipeline (strategy -> checks -> judge -> refinement), so
-one run measures both the raw strategy output (attempt 0) and what the app finally delivers.
+Every source runs through the full app pipeline (simplification -> checks -> judge -> refinement),
+so one run measures both the raw output (attempt 0) and what the app finally delivers.
 
     uv run python -m linguasimple.evaluation.clts_eval --n 50 --rate-n 20
     uv run python -m linguasimple.evaluation.clts_eval --analyze-ratings results/clts/<run>
 
-Writes results/clts/<run>/: items.jsonl (one row per sentence x direction x strategy),
+Writes results/clts/<run>/: items.jsonl (one row per sentence x direction),
 summary.md / summary.json, and a blind rating sheet (rating_sheet.csv + rating_key.json).
 All LLM responses are cached, so a rerun or an interrupted run costs nothing extra.
 """
@@ -24,9 +24,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from linguasimple.core.types import DIRECTIONS, CLTSRequest, Lang, Severity, StrategyName
+from linguasimple.core.types import DIRECTIONS, CLTSRequest, Lang, Severity
 from linguasimple.evaluation.datasets import FLEURS_REVISION, ParallelSentence, fleurs_parallel
-from linguasimple.evaluation.stats import bootstrap_mean_ci, holm, mean, paired_mean
+from linguasimple.evaluation.stats import bootstrap_mean_ci, mean
 from linguasimple.evaluation.text_metrics import (
     chrf,
     flesch_kincaid_grade,
@@ -36,7 +36,6 @@ from linguasimple.evaluation.text_metrics import (
 )
 from linguasimple.hebrew.morphology import MorphAnalyzer, simplicity_features
 
-BASELINE = StrategyName.DIRECT.value
 JUDGE_DIMENSIONS = ("meaning_preservation", "simplicity", "fluency")
 
 
@@ -45,7 +44,6 @@ class Item:
     run: str
     direction: str
     sentence: str
-    strategy: str
     source: str
     reference: str  # the human translation of the source (not simplified)
     raw_text: str = ""
@@ -101,7 +99,6 @@ def run_item(orchestrator: Any, item: Item, level: int | None = None) -> Item:
         source_text=item.source,
         source_lang=source_lang,
         target_lang=target_lang,
-        strategy=StrategyName(item.strategy),
         level=level,  # type: ignore[arg-type]
     )
     try:
@@ -140,15 +137,14 @@ def _has_issue(item: Item, check: str, severity: Severity | None = None) -> bool
 
 
 def summarize(items: list[Item]) -> dict[str, Any]:
-    by_group: dict[tuple[str, str], list[Item]] = defaultdict(list)
+    by_direction: dict[str, list[Item]] = defaultdict(list)
     for it in items:
-        by_group[(it.direction, it.strategy)].append(it)
+        by_direction[it.direction].append(it)
     rows = []
-    for (direction, strategy), group in sorted(by_group.items()):
+    for direction, group in sorted(by_direction.items()):
         ok = [it for it in group if it.error is None]
         row: dict[str, Any] = {
             "direction": direction,
-            "strategy": strategy,
             "n": len(group),
             "errors": len(group) - len(ok),
         }
@@ -180,58 +176,7 @@ def summarize(items: list[Item]) -> dict[str, Any]:
         row["tokens_per_item"] = round(mean([it.input_tokens + it.output_tokens for it in ok]))
         row["latency_s_per_item"] = round(mean([it.latency_s for it in ok]), 2)
         rows.append(row)
-    return {"strategies": rows, "comparisons": compare(items)}
-
-
-def _paired(
-    items: list[Item], direction: str, strategy: str, value: Any
-) -> tuple[list[float], list[float]]:
-    by_key: dict[tuple[str, str], Item] = {
-        (it.strategy, it.sentence): it
-        for it in items
-        if it.direction == direction and it.error is None
-    }
-    a, b = [], []
-    for (s, sentence), it in sorted(by_key.items()):
-        base = by_key.get((BASELINE, sentence))
-        if s != strategy or base is None:
-            continue
-        x, y = value(it), value(base)
-        if x is not None and y is not None:
-            a.append(x)
-            b.append(y)
-    return a, b
-
-
-def compare(items: list[Item]) -> list[dict[str, Any]]:
-    """Each strategy vs direct, paired by sentence; Holm-corrected over the 4 strategies."""
-    metrics: dict[str, Any] = {
-        **{dim: (lambda d: lambda it: _judge(it, d))(dim) for dim in JUDGE_DIMENSIONS},
-        "chrf": lambda it: it.raw_metrics.get("chrf"),
-        "words_per_sentence": lambda it: it.raw_metrics.get("words_per_sentence"),
-    }
-    out = []
-    directions = sorted({it.direction for it in items})
-    others = [s.value for s in StrategyName if s.value != BASELINE]
-    for direction in directions:
-        for metric, value in metrics.items():
-            rows = []
-            for strategy in others:
-                a, b = _paired(items, direction, strategy, value)
-                if a:
-                    comparison = paired_mean(a, b)
-                    rows.append(
-                        {
-                            "direction": direction,
-                            "metric": metric,
-                            "strategy": strategy,
-                            **comparison.as_dict(),
-                        }
-                    )
-            for row, p_holm in zip(rows, holm([r["p"] for r in rows]), strict=True):
-                row["p_holm"] = round(p_holm, 4)
-            out += rows
-    return out
+    return {"directions": rows}
 
 
 def _fmt(value: Any, spec: str = ".2f") -> str:
@@ -240,63 +185,44 @@ def _fmt(value: Any, spec: str = ".2f") -> str:
 
 def markdown(summary: dict[str, Any], run: str, notes: list[str]) -> str:
     lines = [f"# CLTS evaluation `{run}`", "", *notes, ""]
-    for direction in sorted({r["direction"] for r in summary["strategies"]}):
+    for r in summary["directions"]:
+        direction = r["direction"]
         target = DIRECTIONS[direction][1]
         complexity = "FK grade" if target is Lang.EN else "Dep. depth"
         key = "fk_grade" if target is Lang.EN else "dependency_depth"
         lines += [
             f"## {direction}",
             "",
-            "Raw strategy output (before refinement):",
+            "Raw output (before refinement):",
             "",
-            f"| Strategy | n | Meaning | Simplicity | Fluency | chrF | Length ratio | "
+            f"| Output | n | Meaning | Simplicity | Fluency | chrF | Length ratio | "
             f"Words/sent. | {complexity} | Number issues | Wrong lang. | Calls | Tokens |",
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
-        rows = [r for r in summary["strategies"] if r["direction"] == direction]
         if ref := summary.get("reference", {}).get(direction):
             lines.append(
                 f"| *human translation (not simplified)* | — | — | — | — | — | "
                 f"{_fmt(ref['length_ratio'])} | {_fmt(ref['words_per_sentence'], '.1f')} | "
                 f"{_fmt(ref.get(key))} | — | — | — | — |"
             )
-        for r in rows:
-            judge = " | ".join(_fmt(r[f"raw_{d}"]) for d in JUDGE_DIMENSIONS)
-            lines.append(
-                f"| {r['strategy']} | {r['n'] - r['errors']} | {judge} | "
-                f"{_fmt(r['chrf'], '.1f')} | "
-                f"{_fmt(r['length_ratio'])} | {_fmt(r['words_per_sentence'], '.1f')} | "
-                f"{_fmt(r[key])} | {r['number_issue_rate']:.0%} | {r['wrong_language_rate']:.0%} | "
-                f"{r['calls_per_item']:.1f} | {r['tokens_per_item']} |"
-            )
+        judge = " | ".join(_fmt(r[f"raw_{d}"]) for d in JUDGE_DIMENSIONS)
+        lines.append(
+            f"| direct | {r['n'] - r['errors']} | {judge} | "
+            f"{_fmt(r['chrf'], '.1f')} | "
+            f"{_fmt(r['length_ratio'])} | {_fmt(r['words_per_sentence'], '.1f')} | "
+            f"{_fmt(r[key])} | {r['number_issue_rate']:.0%} | {r['wrong_language_rate']:.0%} | "
+            f"{r['calls_per_item']:.1f} | {r['tokens_per_item']} |"
+        )
         lines += [
             "",
             "After validation and refinement (what the app delivers):",
             "",
-            "| Strategy | Revised | Meaning after | Speech blocked | Agreement warnings |",
-            "| --- | --- | --- | --- | --- |",
+            "| Revised | Meaning after | Speech blocked | Agreement warnings |",
+            "| --- | --- | --- | --- |",
+            f"| {r['revised_rate']:.0%} | {_fmt(r['final_meaning_preservation'])} | "
+            f"{r['final_failed_rate']:.0%} | {r['agreement_issue_rate']:.0%} |",
+            "",
         ]
-        for r in rows:
-            lines.append(
-                f"| {r['strategy']} | {r['revised_rate']:.0%} | "
-                f"{_fmt(r['final_meaning_preservation'])} | {r['final_failed_rate']:.0%} | "
-                f"{r['agreement_issue_rate']:.0%} |"
-            )
-        comparisons = [c for c in summary["comparisons"] if c["direction"] == direction]
-        if comparisons:
-            lines += [
-                "",
-                "Paired difference vs `direct` (same sentences):",
-                "",
-                "| Metric | Strategy | Diff | 95% CI | p (Holm) |",
-                "| --- | --- | --- | --- | --- |",
-            ]
-            for c in comparisons:
-                lines.append(
-                    f"| {c['metric']} | {c['strategy']} | {c['diff']:+.2f} | "
-                    f"{c['ci95'][0]:+.2f} to {c['ci95'][1]:+.2f} | {c['p_holm']:.3f} |"
-                )
-        lines.append("")
     lines += [
         "Meaning / Simplicity / Fluency: LLM judge, 1–5 (same model family as the generator, so "
         "read with the human ratings). chrF: character F-score against the human translation "
@@ -322,8 +248,8 @@ RATING_COLUMNS = [
 
 
 def write_rating_sheet(items: list[Item], folder: Path, per_direction: int, seed: int) -> int:
-    """All five strategies' raw outputs for `per_direction` sentences per direction, shuffled,
-    strategy hidden. The key is kept in a separate file. Never overwrites a started sheet."""
+    """Raw outputs for `per_direction` sentences per direction, shuffled. The key is kept in a
+    separate file. Never overwrites a started sheet."""
     sheet = folder / "rating_sheet.csv"
     if per_direction <= 0:
         return 0
@@ -347,11 +273,7 @@ def write_rating_sheet(items: list[Item], folder: Path, per_direction: int, seed
         writer.writerow(RATING_COLUMNS)
         for n, it in enumerate(chosen, 1):
             item_id = f"R{n:03d}"
-            key[item_id] = {
-                "direction": it.direction,
-                "sentence": it.sentence,
-                "strategy": it.strategy,
-            }
+            key[item_id] = {"direction": it.direction, "sentence": it.sentence}
             writer.writerow([item_id, it.direction, it.source, it.raw_text, "", "", "", ""])
     (folder / "rating_key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
     return len(chosen)
@@ -359,7 +281,7 @@ def write_rating_sheet(items: list[Item], folder: Path, per_direction: int, seed
 
 def analyze_ratings(folder: Path) -> str:
     key = json.loads((folder / "rating_key.json").read_text(encoding="utf-8"))
-    items = {(it.direction, it.sentence, it.strategy): it for it in load_items(folder)}
+    items = {(it.direction, it.sentence): it for it in load_items(folder)}
     ratings: list[dict[str, Any]] = []
     with open(folder / "rating_sheet.csv", encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
@@ -371,7 +293,7 @@ def analyze_ratings(folder: Path) -> str:
                 {
                     **k,
                     **{d: int(s) for d, s in scores.items()},
-                    "item": items.get((k["direction"], k["sentence"], k["strategy"])),
+                    "item": items.get((k["direction"], k["sentence"])),
                 }
             )
     lines = [
@@ -387,42 +309,15 @@ def analyze_ratings(folder: Path) -> str:
         "simplicity": "simplicity",
         "fluency": "fluency",
     }
+    lines += [
+        "| Direction | n | Meaning | Simplicity | Fluency |",
+        "| --- | --- | --- | --- | --- |",
+    ]
     for direction in sorted({r["direction"] for r in ratings}):
-        rs = [r for r in ratings if r["direction"] == direction]
-        lines += [
-            f"## {direction}",
-            "",
-            "| Strategy | n | Meaning | Simplicity | Fluency |",
-            "| --- | --- | --- | --- | --- |",
-        ]
-        for strategy in [s.value for s in StrategyName]:
-            group = [r for r in rs if r["strategy"] == strategy]
-            if group:
-                cells = " | ".join(f"{mean([r[d] for r in group]):.2f}" for d in human_dims)
-                lines.append(f"| {strategy} | {len(group)} | {cells} |")
-        lines += [
-            "",
-            "| Metric | Strategy | Diff vs direct | 95% CI | p (Holm) |",
-            "| --- | --- | --- | --- | --- |",
-        ]
-        by = {(r["strategy"], r["sentence"]): r for r in rs}
-        for dim in human_dims:
-            rows = []
-            for strategy in [s.value for s in StrategyName if s.value != BASELINE]:
-                pairs = [
-                    (r[dim], by[(BASELINE, sentence)][dim])
-                    for (s, sentence), r in by.items()
-                    if s == strategy and (BASELINE, sentence) in by
-                ]
-                if len(pairs) >= 2:
-                    c = paired_mean([a for a, _ in pairs], [b for _, b in pairs])
-                    rows.append((strategy, c))
-            for (strategy, c), p in zip(rows, holm([c.p for _, c in rows]), strict=True):
-                lines.append(
-                    f"| {dim} | {strategy} | {c.diff:+.2f} | {c.ci95[0]:+.2f} to "
-                    f"{c.ci95[1]:+.2f} | {p:.3f} |"
-                )
-        lines.append("")
+        group = [r for r in ratings if r["direction"] == direction]
+        cells = " | ".join(f"{mean([r[d] for r in group]):.2f}" for d in human_dims)
+        lines.append(f"| {direction} | {len(group)} | {cells} |")
+    lines.append("")
     lines += [
         "## Does the LLM judge agree with the human?",
         "",
@@ -448,17 +343,12 @@ def load_items(folder: Path) -> list[Item]:
         return [Item(**json.loads(line)) for line in f if line.strip()]
 
 
-def build_items(
-    sentences: list[ParallelSentence], directions: list[str], strategies: list[str], run: str
-) -> list[Item]:
+def build_items(sentences: list[ParallelSentence], directions: list[str], run: str) -> list[Item]:
     items = []
     for direction in directions:
         source_lang, target_lang = DIRECTIONS[direction]
         for s in sentences:
-            for strategy in strategies:
-                items.append(
-                    Item(run, direction, s.id, strategy, s.text(source_lang), s.text(target_lang))
-                )
+            items.append(Item(run, direction, s.id, s.text(source_lang), s.text(target_lang)))
     return items
 
 
@@ -466,7 +356,6 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--n", type=int, default=50, help="FLEURS sentences (used in both directions)")
     p.add_argument("--directions", default="en-he,he-en")
-    p.add_argument("--strategies", default=",".join(s.value for s in StrategyName))
     p.add_argument("--level", type=int, choices=[1, 2, 3], help="simplification level")
     p.add_argument("--rate-n", type=int, default=20, help="sentences per direction to rate")
     p.add_argument("--workers", type=int, default=8)
@@ -487,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
 
     orchestrator = Orchestrator.from_environment()
     sentences = fleurs_parallel(args.n, args.seed)
-    items = build_items(sentences, args.directions.split(","), args.strategies.split(","), args.run)
+    items = build_items(sentences, args.directions.split(","), args.run)
     print(f"{len(sentences)} sentences -> {len(items)} pipeline runs", flush=True)
     done = 0
     with ThreadPoolExecutor(max_workers=args.workers) as pool:

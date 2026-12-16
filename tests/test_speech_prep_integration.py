@@ -11,7 +11,7 @@ import pytest
 
 from linguasimple.conversation import Conversation, Session
 from linguasimple.core.settings import load_config
-from linguasimple.core.types import CLTSRequest, Lang, StrategyName
+from linguasimple.core.types import CLTSRequest, Lang
 from linguasimple.orchestrator import Orchestrator
 from linguasimple.speech_prep.nikud import (
     LLMDiacritizer,
@@ -56,12 +56,9 @@ def _app(mode: str = "full") -> tuple[Orchestrator, FakeLLM, FakeTTS, Script]:
     return Orchestrator(config, llm, tts), llm, tts, script  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("strategy", list(StrategyName))
-def test_nikud_runs_once_after_validation_for_every_strategy(strategy: StrategyName) -> None:
+def test_nikud_runs_once_after_validation() -> None:
     orchestrator, llm, tts, script = _app()
-    request = CLTSRequest(
-        source_text=EN, source_lang=Lang.EN, target_lang=Lang.HE, strategy=strategy
-    )
+    request = CLTSRequest(source_text=EN, source_lang=Lang.EN, target_lang=Lang.HE)
     result = orchestrator.run(request)
     purposes = [c["purpose"] for c in llm.calls]
     assert purposes[-1] == "speech.diacritize.full"  # last call, right before TTS

@@ -52,7 +52,6 @@ def outcome_summary(outcome: Outcome) -> dict[str, Any]:
     best = outcome.best
     return {
         "status": outcome.status.value,
-        "strategy": outcome.result.request.strategy.value,
         "prompt_hash": outcome.result.prompt_hash,
         "final_text": best.text,
         "intermediates": outcome.result.intermediates,

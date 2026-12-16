@@ -32,17 +32,14 @@ class Script:
     def __init__(self) -> None:
         self.frames: list[dict[str, Any]] = []
 
-    def __call__(self, call: dict[str, Any]) -> dict[str, Any]:
+    def __call__(self, call: dict[str, Any]) -> str | dict[str, Any]:
         purpose = call["purpose"]
         if purpose == "nlu.route_request":
             return self.frames.pop(0)
         if purpose == "validation.judge":
             return GOOD_VERDICT
         if purpose == "agent.explain_term":
-            return {
-                "text": "תרופה שמאטה קרישת דם.",
-                "tool_calls": [("lookup_glossary", {"term": "נוגדי קרישה"})],
-            }
+            return "תרופה שמאטה קרישת דם."
         if call.get("schema", {}).get("required") == ["output"]:
             return {"output": HE_OUT if "Hebrew" in call["user"] else "Simple English text."}
         return {"final_text": HE_OUT}
@@ -156,12 +153,13 @@ def test_follow_ups_without_history_ask_for_text(setup) -> None:
     assert tts.spoken == []
 
 
-def test_explain_term_uses_glossary_and_is_not_spoken(setup) -> None:
-    conv, script, _, tts, session = setup
+def test_explain_term_is_not_spoken(setup) -> None:
+    conv, script, llm, tts, session = setup
     script.frames.append({"intent": "EXPLAIN_TERM", "term": "נוגדי קרישה"})
     turn = conv.handle(session, "מה זה נוגדי קרישה?")
     assert turn.kind == "explanation" and turn.explanation is not None
-    assert turn.explanation.from_glossary and turn.explanation.sources == ["anticoagulant"]
+    assert turn.explanation.text == "תרופה שמאטה קרישת דם."
+    assert llm.calls[-1]["user"] == "Term: נוגדי קרישה"
     assert turn.explanation.language is Lang.HE
     assert tts.spoken == []  # explanations never pass the speech gate
 

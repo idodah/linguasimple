@@ -22,7 +22,6 @@ llm:
   pricing: {}
 
 clts:
-  default_strategy: direct
   max_refinements: 2
 
 asr:

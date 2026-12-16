@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from linguasimple.core.types import DIRECTIONS, CLTSRequest, StrategyName
+from linguasimple.core.types import DIRECTIONS, CLTSRequest
 from linguasimple.providers.tts import extension_for
 
 
@@ -29,7 +29,6 @@ def cmd_translate(args: argparse.Namespace) -> int:
         source_text=_read_text(args).strip(),
         source_lang=source,
         target_lang=target,
-        strategy=StrategyName(args.strategy),
         level=args.level,
     )
     orchestrator = Orchestrator.from_environment()
@@ -81,7 +80,6 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("text", nargs="?", help="source text, or '-' / omit to read stdin")
     t.add_argument("-f", "--file", help="read the source text from a UTF-8 file")
     t.add_argument("-d", "--direction", choices=sorted(DIRECTIONS), default="en-he")
-    t.add_argument("-s", "--strategy", choices=[s.value for s in StrategyName], default="direct")
     t.add_argument("-l", "--level", type=int, choices=[1, 2, 3])
     t.add_argument("--speak", metavar="OUT.mp3", help="synthesize validated output to this file")
     t.add_argument("--speed", type=float, default=1.0)
