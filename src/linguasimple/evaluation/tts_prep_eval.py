@@ -232,7 +232,10 @@ def write_report(out: Path, rows: list[dict[str, Any]], table: list[dict[str, An
 # --- Audio -----------------------------------------------------------------------------------
 
 
-def build_tts_providers(config: AppConfig, names: list[str]) -> dict[str, TTSProvider]:
+def build_tts_providers(
+    config: AppConfig, names: list[str], use_cache: bool = True
+) -> dict[str, TTSProvider]:
+    """use_cache=False synthesizes every clip again (a new sample of the voice)."""
     import diskcache
     import openai
 
@@ -240,7 +243,7 @@ def build_tts_providers(config: AppConfig, names: list[str]) -> dict[str, TTSPro
     from linguasimple.providers.tts import ElevenLabsTTS, GeminiTTS, OpenAITTS
 
     secrets = load_secrets()
-    cache = diskcache.Cache(str(config.path(config.paths.cache_dir)))
+    cache = diskcache.Cache(str(config.path(config.paths.cache_dir))) if use_cache else None
     providers: dict[str, TTSProvider] = {}
     if "gemini" in names:
         if secrets.gemini_api_key is None:

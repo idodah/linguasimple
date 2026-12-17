@@ -103,6 +103,41 @@ def test_livekit_stream_sends_only_the_text_and_returns_its_audio() -> None:
     assert part["speech_metadata"] == {"style": "slowly and clearly"}
 
 
+STRESSED = "הַסַפַּר קָרָא סֵ֫פֶר."  # RenikudPlus stress mark (U+05AB) on "sefer"
+
+
+def test_only_the_gemini_voice_is_sent_stress_marks(monkeypatch: pytest.MonkeyPatch) -> None:
+    from linguasimple.speech_prep.g2p import strip_stress_marks
+
+    voice = _build(monkeypatch, "gemini", gemini_key="g")
+    assert voice.stress_marks(Lang.HE) and not voice.stress_marks(Lang.EN)
+    _, backup = _hebrew_voices(voice)
+
+    async def fallback_input() -> str:
+        stream = backup.synthesize(STRESSED)  # the fallback adapter's call, one sentence
+        text = stream.input_text
+        await stream.aclose()
+        return text
+
+    assert asyncio.run(fallback_input()) == strip_stress_marks(STRESSED)
+    assert not _build(monkeypatch, "openai").stress_marks(Lang.HE)
+
+    async def stripped() -> list[str]:
+        async def text():
+            yield STRESSED
+
+        return [c async for c in agent.without_stress_marks(text())]
+
+    assert asyncio.run(stripped()) == [strip_stress_marks(STRESSED)]
+
+
+def test_livekit_gemini_keeps_stress_marks() -> None:
+    pcm = b"\x01\x00" * 2400
+    plugin, requests = _mock_gemini(httpx.Response(200, json=_audio_json(pcm)))
+    asyncio.run(_speak(plugin, STRESSED))
+    assert json.loads(requests[0].content)["contents"][0]["parts"][0]["text"] == STRESSED
+
+
 def test_livekit_stream_failure_is_final_so_the_fallback_takes_over() -> None:
     from livekit.agents import APIConnectionError  # pyright: ignore[reportMissingImports]
 

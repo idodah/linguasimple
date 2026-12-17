@@ -115,9 +115,11 @@ speech_prep:
       listener_gender: unknown
       # dicta_renikud: which reading wins when the two models disagree on a word.
       conflict_policy: renikud
-      # Stress mark (U+05AB) in the speech text: off | non_final | all. non_final doubled the
-      # OpenAI voice's WER; see README.
-      stress_marks: "off"       # quoted: YAML reads a bare off as false
+      # Stress mark (U+05AB) in the speech text: off | non_final | all. Only Gemini is sent
+      # them (tts.gemini.stress_marks): non_final lowered Gemini's WER (11.5% -> 7.3%) but
+      # raised the OpenAI voice's (17.7% -> 33.3%), so OpenAI and ElevenLabs get the text
+      # without them. See docs/evaluation.md.
+      stress_marks: non_final
     max_chars: 1500           # longer texts are spoken without nikud (latency)
     latin_acronyms: spell     # spell: Latin acronyms as Hebrew letter names | keep
 
@@ -166,6 +168,9 @@ tts:
     style: null
     style_supported: true
     language_code: null         # he-IL is not in the documented speechConfig.languageCode list
+    # Send the stress marks of speech preparation (speech_prep.hebrew.renikud.stress_marks).
+    # The live agent's fallback removes them only when it is OpenAI (keep hebrew_fallback: openai).
+    stress_marks: true
     timeout_s: 60
     max_retries: 3              # 429 / 5xx / timeouts, exponential backoff, Retry-After honored
     backoff_s: 1.0

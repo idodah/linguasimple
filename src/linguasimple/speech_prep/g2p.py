@@ -292,6 +292,11 @@ def word_to_nikud(word: str, phones: tuple[Phone, ...], stress_marks: str = "off
     return unicodedata.normalize("NFC", out)
 
 
+def strip_stress_marks(text: str) -> str:
+    """`text` without stress marks (U+05AB); every other mark is kept."""
+    return text.replace(STRESS_NIKUD, "")
+
+
 def phones_to_nikud(result: G2PResult, stress_marks: str = "off") -> str:
     """The analyzed text with nikud derived from RenikudPlus (letters unchanged)."""
     pieces: list[str] = []
