@@ -15,6 +15,8 @@ uv run python -m linguasimple.evaluation.nlu_eval
 uv run python -m linguasimple.evaluation.injection_eval
 uv run python -m linguasimple.evaluation.morph_eval --clts-run results/clts/fleurs-n50
 uv run python -m linguasimple.evaluation.hebrew_speech_eval --run v2 --audio --providers openai
+uv run python -m linguasimple.evaluation.hebrew_speech_eval --run v2-gemini-audio --audio --providers gemini
+uv run python -m linguasimple.evaluation.hebrew_speech_eval --run v2-gemini-fresh --audio --providers gemini --fresh --audio-conditions gemini_raw,dicta_renikud,dicta_renikud_stress
 uv run python -m linguasimple.evaluation.normalization_eval --run v2
 uv run python -m linguasimple.evaluation.article_eval --run v1
 uv run python -m linguasimple.evaluation.homophone_eval --run v2 --margin 6
@@ -25,14 +27,14 @@ uv run python -m linguasimple.evaluation.itn_eval --run v2-openai-voice --audio 
 
 ## Speech recognition
 
-[Report](../results/asr/fleurs-n100-merged/summary.md). FLEURS test, 100 sentences per language, clean and with white noise. Hebrew text is normalized (nikud, punctuation, prefixes, number words), so formatting does not count as an error.
+[Report](../results/asr/fleurs-n100-merged/summary.md). FLEURS test, 100 sentences per language, clean and with white noise. Hebrew text is normalized (vowel marks, punctuation, attached prefixes, number words), so formatting does not count as an error.
 
 | WER | ivrit.ai (local) | Whisper large-v3-turbo | OpenAI `gpt-transcribe` |
 | --- | --- | --- | --- |
 | Hebrew, clean / 10 dB / 5 dB | **21.1%** / **30.9%** / 42.7% | 30.2% / 44.2% / 56.5% | **20.6%** / **30.2%** / **39.9%** |
 | English, clean / 10 dB / 5 dB | 29.4% / 39.0% / 54.4% | 5.1% / 8.4% / 12.3% | **4.1%** / **4.9%** / **8.8%** |
 
-On Hebrew, ivrit.ai had similar clean WER to the API (+0.5 points, CI −1.4 to +2.6) and beats Whisper by 9–14 points. On clean English audio, the API had the lowest WER. About a fifth of the Hebrew word errors are a prefix or a ו/י spelling, not a wrong word ([morphology report](../results/asr/fleurs-n100-merged/morphology.md)).
+On Hebrew, ivrit.ai had similar clean WER to the API (+0.5 points, CI −1.4 to +2.6) and beats Whisper by 9–14 points. On clean English audio, the API had the lowest WER. About a fifth of the Hebrew word errors are a one-letter prefix or an optional vowel letter (ו/י), not a wrong word ([morphology report](../results/asr/fleurs-n100-merged/morphology.md)).
 
 ## Request understanding
 
@@ -62,9 +64,9 @@ On complete requests, the model alone was correct in 15 cases and the rules alon
 
 ## Hebrew speech
 
-[Text](../results/hebrew_speech/v2/summary.md), [audio](../results/hebrew_speech/v2/audio.md). 10 sentences (homographs, speaker gender, a name, numbers, a date, acronyms), each plain and vocalized.
+[Text](../results/hebrew_speech/v2/summary.md), [audio](../results/hebrew_speech/v2/audio.md). 10 sentences (words spelled alike but read differently, speaker gender, a name, numbers, a date, acronyms), each written without vowel marks (plain) and with them (vocalized).
 
-The text scores pool plain and already vocalized inputs. Word vocalization measures only words aligned with the reference (48 without preparation and 82 with preparation). Target vocalization uses the same 38 occurrences across all conditions. Audio word error rate (WER) measures transcription errors on 20 OpenAI clips per condition.
+The text scores pool plain and already vocalized inputs. Word vocalization is the share of words that got the expected vowel marks, counting only words aligned with the reference (48 without preparation and 82 with preparation). Target vocalization counts 38 hard words, such as *barber*/*book*, using the same occurrences in every condition. Audio word error rate (WER) measures transcription errors on 20 OpenAI clips per condition.
 
 | Condition | Word vocalization | Target vocalization | Audio WER (OpenAI voice) |
 | --- | --- | --- | --- |
@@ -73,9 +75,21 @@ The text scores pool plain and already vocalized inputs. Word vocalization measu
 | RenikudPlus | **100%** | **89%** | 20.8% |
 | Dicta + RenikudPlus (app) | **100%** | **89%** | **17.7%** |
 
-On the 10 plain inputs, RenikudPlus and the combined pipeline each matched 17 of 19 targets. With models already loaded, CPU preparation averaged 250 ms for RenikudPlus, 438 ms for Dicta and 823 ms for both together. These timings exclude synthesis and playback.
+The README compares the 10 plain inputs, where the models must supply the vowels. Dicta alone matched 12 of 19 targets (63%). RenikudPlus alone and the combined pipeline each matched 17 of 19 (89%). With models already loaded, CPU preparation averaged 250 ms for RenikudPlus, 438 ms for Dicta, 823 ms for both together and 935 ms for both with stress marks. These timings exclude synthesis and playback. Adding Dicta to RenikudPlus costs 573 ms; it lowered the OpenAI voice's WER by 3.1 points (20.8% to 17.7%) and left Gemini's first-run WER unchanged (11.5%).
 
-The app's 4 target misses are the two acronyms of one sentence (plain and vocalized), which reach the voice with their gershayim and do not match the reference words. Adding explicit stress marks raised audio WER to 33.3%, so they are off by default.
+The app's 4 target misses are the two acronyms of one sentence (plain and vocalized), which reach the voice with their acronym mark (*gershayim*, ״) and do not match the reference words.
+
+### Stress marks: Gemini vs OpenAI
+
+RenikudPlus also predicts which syllable is stressed, and the app can mark it (U+05AB) on words not stressed on the last syllable. The two voices react in opposite ways. Gemini runs are on [cached clips](../results/hebrew_speech/v2-gemini-audio/audio.md) and on [newly synthesized clips](../results/hebrew_speech/v2-gemini-fresh/audio.md) (`--fresh`); 20 clips per condition each.
+
+| Audio WER | No preparation | App, no stress marks | App + stress marks |
+| --- | ---: | ---: | ---: |
+| OpenAI voice | 21.9% | 17.7% | 33.3% |
+| Gemini voice, run 1 | 13.5% | 11.5% | **7.3%** |
+| Gemini voice, run 2 (new clips) | 11.5% | 12.5% | **9.4%** |
+
+Stress marks gave Gemini's lowest WER in both runs, so the app sends them to Gemini only; OpenAI and ElevenLabs get the same text without them (`tts.gemini.stress_marks`). Between the two Gemini runs, the same condition moved by up to 2 points, so on Gemini the difference between no preparation and vowel marks alone is within that noise. WER cannot hear which reading of a homograph was spoken; that needs a listener.
 
 ## Hebrew challenge sets
 
@@ -87,7 +101,9 @@ The app's 4 target misses are the two acronyms of one sentence (plain and vocali
 | [Spoken numbers](../results/itn/v2-openai-voice/summary.md), text | 31 / 30 | 0 / 0 | **31 / 28** |
 | Spoken numbers after speech and recognition (`gpt-transcribe`) | 31 / 30 | 3 / 3 | **29 / 24** |
 
-Normalization compares rules alone with rules plus DictaBERT. The hidden article baseline uses the vocalization backend alone. Transcript tasks start from uncorrected input. The homophone corrector left all 26 test controls unchanged. All 10 test cases where numbers should stay as words passed after the audio round trip. The homophone misses are pairs where both spellings fit the sentence: the language model has no audio.
+Normalization turns numbers, dates and units into the words to speak. Hidden article means choosing *in a house* or *in the house* when Hebrew writes them alike. Homophones are speech-recognition errors where a sound-alike letter changes the spelling. Spoken numbers means writing numbers heard as words as digits. See [Hebrew speech](hebrew-speech.md) for background.
+
+Normalization compares rules alone with rules plus DictaBERT. The hidden article baseline uses the vocalization backend alone. Transcript tasks start from uncorrected input. The homophone corrector left all 26 test controls (sentences that were already correct) unchanged. All 10 test cases where numbers should stay as words passed after the audio round trip. The homophone misses are pairs where both spellings fit the sentence: the language model has no audio.
 
 ## Limitations
 

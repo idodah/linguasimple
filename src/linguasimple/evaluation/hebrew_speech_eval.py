@@ -16,7 +16,9 @@ Configurations (speech_prep.hebrew overrides; all but gemini_raw normalize first
 - renikud:                 nikud derived from RenikudPlus's phonemes
 - dicta_renikud:           Dicta nikud, words RenikudPlus reads differently take its reading
 - dicta_renikud_keep_dicta (extra): the same, but conflicts keep Dicta's reading
-- dicta_renikud_stress     (extra): dicta_renikud + stress marks (U+05AB) on non-final stress
+- dicta_renikud_stress     (extra): dicta_renikud + stress marks (U+05AB) on non-final stress;
+  the app's default. Only Gemini is sent the marks: the OpenAI voice gets the text without
+  them, so for OpenAI this condition sounds like dicta_renikud
 
 Text metrics (summary.md), computed only from the prepared speech text, so they say what the
 text tells the TTS engine, not what the engine does with it:
@@ -367,6 +369,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--audio", action="store_true", help="also synthesize and transcribe")
     parser.add_argument("--audio-conditions", default=",".join(AUDIO_CONDITIONS))
     parser.add_argument("--providers", default="gemini", help="e.g. gemini,openai")
+    parser.add_argument("--fresh", action="store_true", help="synthesize again, no TTS cache")
     parser.add_argument("--score-manual", action="store_true", help="score manual/ratings.csv")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING)
@@ -404,7 +407,9 @@ def main(argv: list[str] | None = None) -> int:
         # Batch run: waiting out a per-minute rate limit is fine here (the app fails faster).
         config.tts.gemini.max_backoff_s = 120
         orchestrator = Orchestrator.from_environment(config)
-        providers = tts_eval.build_tts_providers(config, args.providers.split(","))
+        providers = tts_eval.build_tts_providers(
+            config, args.providers.split(","), use_cache=not args.fresh
+        )
         if not providers:
             print("no TTS provider available (set GEMINI_API_KEY in .env)")
             return 1

@@ -19,7 +19,7 @@ Say or type a request in English or Hebrew, with the text in the same turn or in
 
 - "Translate this into simple Hebrew: …"
 - "What does anticoagulant mean?"
-- "תקריא שוב לאט יותר"
+- "תקריא שוב לאט יותר" (“Read it again more slowly.”)
 
 Follow-ups reuse the last answer: "make it simpler", "read it slower", "say it again", "translate the previous answer into English". Re-reading never calls the LLM.
 
@@ -58,7 +58,7 @@ Prompts are in [configs/prompts/clts.yaml](../configs/prompts/clts.yaml). The so
 ## Development
 
 ```bash
-uv run pytest                                      # 461 unit tests, no API calls
+uv run pytest                                      # 465 unit tests, no API calls
 LINGUASIMPLE_LIVE_TESTS=1 uv run pytest -m live    # real OpenAI and TTS calls
 uv run ruff check src tests && uv run pyright
 ```

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -24,6 +25,8 @@ from linguasimple.providers.tts import (
     gemini_style,
     pcm16_to_wav,
 )
+from linguasimple.speech_prep.g2p import STRESS_NIKUD, strip_stress_marks
+from linguasimple.speech_prep.nikud import has_nikud
 from linguasimple.speech_prep.prepare import SpeechPreparer
 
 PCM = b"\x01\x00\x02\x00" * 50
@@ -258,3 +261,39 @@ def test_without_gemini_key_hebrew_uses_the_fallback() -> None:
 
 def test_extension_for() -> None:
     assert extension_for("audio/wav") == ".wav" and extension_for("audio/mpeg") == ".mp3"
+
+
+STRESSED = "הַסַפַּר קָרָא סֵ֫פֶר."  # RenikudPlus stress mark (U+05AB) on "sefer"
+
+
+class FakeOpenAI:
+    """The OpenAI client's audio.speech.create, recording the text it is sent."""
+
+    def __init__(self) -> None:
+        self.inputs: list[str] = []
+        self.audio = SimpleNamespace(speech=SimpleNamespace(create=self.create))
+
+    def create(self, **kwargs: Any) -> Any:
+        self.inputs.append(kwargs["input"])
+        return SimpleNamespace(read=lambda: b"mp3")
+
+
+def test_only_gemini_is_sent_stress_marks() -> None:
+    text = speakable(STRESSED)
+    assert STRESS_NIKUD in text.speech_text
+    server = Server(httpx.Response(200, json=audio_response()))
+    tts, _ = gemini(server)
+    tts.synthesize(text)
+    assert server.body()["contents"][0]["parts"][0]["text"] == text.speech_text
+    client = FakeOpenAI()
+    OpenAITTS(client, load_config().tts.openai).synthesize(text)
+    # The same text and vowels, without the stress marks that raised the OpenAI voice's WER.
+    assert client.inputs == [strip_stress_marks(text.speech_text)]
+    assert STRESS_NIKUD not in client.inputs[0] and has_nikud(client.inputs[0])
+
+
+def test_gemini_stress_marks_can_be_turned_off() -> None:
+    server = Server(httpx.Response(200, json=audio_response()))
+    tts, _ = gemini(server, stress_marks=False)
+    tts.synthesize(speakable(STRESSED))
+    assert server.body()["contents"][0]["parts"][0]["text"] == strip_stress_marks(STRESSED)

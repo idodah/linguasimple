@@ -26,6 +26,7 @@ from typing import Any
 
 from livekit import rtc  # pyright: ignore[reportMissingImports]
 from livekit.agents import (  # pyright: ignore[reportMissingImports]
+    DEFAULT_API_CONNECT_OPTIONS,
     NOT_GIVEN,
     Agent,
     AgentServer,
@@ -56,6 +57,7 @@ from linguasimple.core.types import Lang
 from linguasimple.orchestrator import Orchestrator, use_system_tls
 from linguasimple.providers.asr import ASRProvider, RoutedASR, Transcript
 from linguasimple.providers.tts import GeminiTTS
+from linguasimple.speech_prep.g2p import strip_stress_marks
 from linguasimple.voice.gemini_tts import GeminiLiveKitTTS
 from linguasimple.voice.replies import GREETING, voice_reply
 
@@ -166,12 +168,20 @@ class LinguaAgent(Agent):
         """Hebrew replies go to tts.hebrew_provider (Gemini, with an OpenAI fallback); the rest,
         and fixed messages such as the greeting, to the session TTS."""
         plugin = self._voice.routed(self._language)
+        if not self._voice.stress_marks(self._language):
+            text = without_stress_marks(text)
         if plugin is None:
             frames = Agent.default.tts_node(self, text, model_settings)
         else:
             frames = synthesize_with(plugin, text, self.session.conn_options.tts_conn_options)
         async for frame in frames:
             yield frame
+
+
+async def without_stress_marks(text: AsyncIterable[str]) -> AsyncIterator[str]:
+    """`text` without stress marks, for a voice that is not sent them."""
+    async for chunk in text:
+        yield strip_stress_marks(chunk)
 
 
 async def display_transcript(display: str | None, text: AsyncIterable[Any]) -> AsyncIterator[Any]:
@@ -205,6 +215,19 @@ class _Voice:
     tts: Any  # a LiveKit TTS plugin
     set_speed: Callable[[float], None]
     set_language: Callable[[Lang], None]
+    # Sent the stress marks of speech preparation: only Gemini (its client applies
+    # tts.gemini.stress_marks; its OpenAI fallback removes them itself).
+    stress_marks: bool = False
+
+
+class _OpenAIVoice(openai.TTS):
+    """LiveKit's OpenAI TTS, without stress marks: as the Gemini fallback it gets the same
+    text as Gemini, one sentence at a time (the adapter does not stream)."""
+
+    def synthesize(
+        self, text: str, *, conn_options: APIConnectOptions = DEFAULT_API_CONNECT_OPTIONS
+    ) -> Any:
+        return super().synthesize(strip_stress_marks(text), conn_options=conn_options)
 
 
 def _voice(provider: str, config: AppConfig, secrets: Secrets) -> _Voice:
@@ -230,7 +253,7 @@ def _voice(provider: str, config: AppConfig, secrets: Secrets) -> _Voice:
 
     if secrets.openai_api_key is None:
         raise RuntimeError("OPENAI_API_KEY is not set (put it in .env)")
-    tts = openai.TTS(
+    tts = _OpenAIVoice(
         model=config.tts.openai.model,
         voice=config.tts.openai.voice,
         api_key=secrets.openai_api_key.get_secret_value(),
@@ -259,6 +282,11 @@ class VoiceTTS:
         voice = self.by_language.get(language) if language is not None else None
         return voice.tts if voice is not None else None
 
+    def stress_marks(self, language: Lang | None) -> bool:
+        """Whether the voice for `language` is sent stress marks."""
+        voice = self.by_language.get(language) if language is not None else None
+        return (voice or self.default).stress_marks
+
     def set_speed(self, speed: float) -> None:
         for voice in self.voices:
             voice.set_speed(speed)
@@ -280,7 +308,7 @@ def _gemini_voice(config: AppConfig, secrets: Secrets) -> _Voice | None:
     def set_speed(speed: float) -> None:
         tts.speed = speed  # becomes the pace hint in speech_metadata (see gemini_style)
 
-    return _Voice(tts, set_speed, lambda language: None)
+    return _Voice(tts, set_speed, lambda language: None, stress_marks=True)
 
 
 def _with_fallback(primary: _Voice, fallback: _Voice) -> _Voice:
@@ -295,7 +323,7 @@ def _with_fallback(primary: _Voice, fallback: _Voice) -> _Voice:
         fallback.set_language(language)
 
     adapter = lk_tts.FallbackAdapter([primary.tts, fallback.tts], max_retry_per_tts=1)
-    return _Voice(adapter, set_speed, set_language)
+    return _Voice(adapter, set_speed, set_language, stress_marks=primary.stress_marks)
 
 
 def build_tts(config: AppConfig) -> VoiceTTS:

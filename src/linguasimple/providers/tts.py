@@ -21,6 +21,7 @@ from linguasimple.core.gate import SpeakableText, require_speakable
 from linguasimple.core.settings import ElevenLabsConfig, GeminiTTSConfig, OpenAITTSConfig
 from linguasimple.core.types import Lang
 from linguasimple.providers.llm import Cache
+from linguasimple.speech_prep.g2p import strip_stress_marks
 from linguasimple.speech_prep.nikud import has_nikud
 
 log = logging.getLogger(__name__)
@@ -66,25 +67,26 @@ class _CachedProvider:
     def synthesize(self, speakable: SpeakableText, speed: float = 1.0) -> AudioResult:
         speakable = require_speakable(speakable)
         voice = self._voice()
+        text = self.spoken_text(speakable.speech_text)
         key = _cache_key(
             self.name,
             self._model_id(),
             voice,
             round(speed, 2),
             speakable.language.value,
-            speakable.speech_text,
+            text,
         )
         if self._cache is not None and (hit := self._cache.get(key)) is not None:
             return AudioResult(hit, self.mime_type, self.name, voice, 0.0, cached=True)
         start = time.perf_counter()
-        audio = self._request(speakable, voice, speed)
+        audio = self._request(speakable, text, voice, speed)
         latency = time.perf_counter() - start
         log.info(
             "tts: provider=%s model=%s lang=%s chars=%d latency=%.2fs",
             self.name,
             self._model_id(),
             speakable.language.value,
-            len(speakable.speech_text),
+            len(text),
             latency,
         )
         if self._cache is not None:
@@ -97,7 +99,12 @@ class _CachedProvider:
     def _model_id(self) -> str:
         raise NotImplementedError
 
-    def _request(self, speakable: SpeakableText, voice: str, speed: float) -> bytes:
+    def spoken_text(self, text: str) -> str:
+        """The text this voice is sent. Stress marks (U+05AB) are removed: only a voice that
+        reads them keeps them (GeminiTTS, with tts.gemini.stress_marks)."""
+        return strip_stress_marks(text)
+
+    def _request(self, speakable: SpeakableText, text: str, voice: str, speed: float) -> bytes:
         raise NotImplementedError
 
 
@@ -124,9 +131,9 @@ class ElevenLabsTTS(_CachedProvider):
     def _model_id(self) -> str:
         return self._config.model_id
 
-    def _request(self, speakable: SpeakableText, voice: str, speed: float) -> bytes:
+    def _request(self, speakable: SpeakableText, text: str, voice: str, speed: float) -> bytes:
         body: dict[str, Any] = {
-            "text": speakable.speech_text,
+            "text": text,
             "model_id": self._config.model_id,
             # ElevenLabs accepts speeds in roughly [0.7, 1.2].
             "voice_settings": {"speed": max(0.7, min(1.2, speed))},
@@ -174,15 +181,15 @@ class OpenAITTS(_CachedProvider):
     def _model_id(self) -> str:
         return self._config.model
 
-    def _request(self, speakable: SpeakableText, voice: str, speed: float) -> bytes:
+    def _request(self, speakable: SpeakableText, text: str, voice: str, speed: float) -> bytes:
         pace = "slowly and clearly" if speed < 0.95 else "at a natural pace"
         instructions = f"Read the text in {speakable.language.english_name}, {pace}."
-        if has_nikud(speakable.speech_text):
+        if has_nikud(text):
             instructions += " Pronounce words that carry nikud (vowel points) as marked."
         response = self._client.audio.speech.create(
             model=self._config.model,
             voice=voice,
-            input=speakable.speech_text,
+            input=text,
             response_format="mp3",
             speed=max(0.25, min(4.0, speed)),
             instructions=instructions,
@@ -264,8 +271,11 @@ class GeminiTTS(_CachedProvider):
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech},
         }
 
-    def _request(self, speakable: SpeakableText, voice: str, speed: float) -> bytes:
-        return self.request_audio(speakable.speech_text, speed, voice)
+    def spoken_text(self, text: str) -> str:
+        return text if self._config.stress_marks else strip_stress_marks(text)
+
+    def _request(self, speakable: SpeakableText, text: str, voice: str, speed: float) -> bytes:
+        return self.request_audio(text, speed, voice)
 
     def request_audio(self, text: str, speed: float = 1.0, voice: str | None = None) -> bytes:
         """WAV audio for `text`, with the same request, retries and errors as synthesize().
@@ -273,6 +283,7 @@ class GeminiTTS(_CachedProvider):
         For the LiveKit voice agent, whose plugins take plain strings: the text it passes has
         already been through the speech gate (voice/replies.py). App code uses synthesize(),
         which takes only a SpeakableText. Not cached."""
+        text = self.spoken_text(text)
         if not self._config.style_supported:
             speed = 1.0
         body = self.request_body(text, voice or self._voice(), speed)

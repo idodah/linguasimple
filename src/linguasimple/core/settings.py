@@ -86,6 +86,8 @@ class GeminiTTSConfig(BaseModel):
     # there is no pace control.
     style_supported: bool = True
     language_code: str | None = None  # speechConfig.languageCode; he-IL is not in the list
+    # Send the stress marks (U+05AB) of speech preparation. Other voices never get them.
+    stress_marks: bool = True
     base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     timeout_s: float = 60
     max_retries: int = 3  # on 429 / 5xx / timeouts, exponential backoff (Retry-After honored)
